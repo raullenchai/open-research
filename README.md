@@ -2,13 +2,15 @@
 
 Open research papers, reproducible artifacts, formal verification suites, and cryptographic/systems implementations by **Raullen Chai** and collaborators at **MachineFi Labs**.
 
-Each subdirectory is a self-contained publication package containing the manuscript PDF, LaTeX source, reproducible code, verified artifacts, and license notices.
+Each subdirectory is a publication package with manuscripts, code, and supporting artifacts as available; project READMEs state the scope and verification status.
 
 ## Publications & Artifacts
 
 | Year | Project | Preprint / Venue | Artifact & Links | Summary |
 | :--- | :--- | :--- | :--- | :--- |
 | **2026** | **[Packing Stern into L2: GPU-Accelerated Primal-Shortened ISD for High-Codimension Binary Goppa Key Recovery](tii-mceliece-gpu/)** | [IACR ePrint 2026/2993](https://eprint.iacr.org/2026/2993) | [PDF](tii-mceliece-gpu/paper/main.pdf) · [Directory](tii-mceliece-gpu/) · [Visual Explainer](https://raullenchai.github.io/tii-mceliece-gpu/explainer.html) · [Standalone Repo](https://github.com/raullenchai/tii-mceliece-gpu) | Cooperative L2-sized GPU Stern-style ISD (`v4`/`v5`), solving **5/5** TII McEliece Track-2 key-recovery challenges up to $mt=153$ (`TII-245`, `TII-228`, `TII-237`, `TII-235`, `TII-185`) with 174,796 verified codewords and zero-dependency witness verification. |
+| **2026** | **[FRI Soundness Above the Johnson Bound via Threshold Halving](rs-proximity-gaps/paper1/)** | [IACR ePrint 2026/858](https://eprint.iacr.org/2026/858) | [PDF](rs-proximity-gaps/paper1/paper.pdf) · [Directory](rs-proximity-gaps/paper1/) · [Scope & Status](rs-proximity-gaps/README.md#scope--honest-status) · [Lean Status](rs-proximity-gaps/paper1/lean/STATUS.md) · [Standalone Repo](https://github.com/iotexproject/rs-proximity-gaps) | Unconditional above-Johnson FRI bound via RVW13 threshold halving, with ~2× query overhead versus the conjectured zero-loss baseline. Partial Lean 4 formalization (`0 sorry`, `0` project axioms; 2/~22 paper labels proved via generalization, helpers for ~12/~22). |
+| **2026** | **[Action-Orbit FRI Soundness above Johnson: Universal $K$-Bounds at Ethereum-Deployed Reed–Solomon Parameters](rs-proximity-gaps/paper2/)** | [IACR ePrint 2026/861](https://eprint.iacr.org/2026/861) | [PDF](rs-proximity-gaps/paper2/paper.pdf) · [Directory](rs-proximity-gaps/paper2/) · [Scope & Status](rs-proximity-gaps/README.md#scope--honest-status) · [Standalone Repo](https://github.com/iotexproject/rs-proximity-gaps) | At rate $1/4$, unconditional sparse-pencil bounds $K \le 10$, $K_4 \le 12$, $K_3 \le 9$ universal in $n_0$. Layer 2 depends on Conjecture Q1 (rigorous $d \in \{4, 8, 12\}$; empirical $d \in \{16, 32, 64\}$); general-$f$ Layer 3 remains open, so the ABF §6.3 80.4 KiB / $2\times$ projection is conditional on closing Layers 2–3. |
 
 ## Repository Conventions
 
