@@ -17,17 +17,26 @@ Johnson bound. Their proved results, conditional extensions, and formalization
 coverage are distinguished below.
 
 The permanent [standalone repository](https://github.com/iotexproject/rs-proximity-gaps)
-is the repository cited in the ePrint PDFs. This open-research edition fixes the
-swapped ePrint IDs and adds calibrated scope notes; the manuscript PDFs are
-preserved unchanged.
+is the repository cited in the original May 2026 ePrint PDFs. This
+`open-research` edition hosts the **November 2026 (v2)** manuscripts
+(`paper1/main.tex`, `paper1/paper.pdf`, `paper2/main.tex`, `paper2/paper.pdf`),
+fixes the swapped ePrint IDs, adds calibrated scope notes, and includes two
+fast exact-arithmetic verification scripts (`better_codes_benchmark.py` and
+`layer1_algebraic_cert.py`).
 
 ## Scope & Honest Status
 
-**Paper 1 (ePrint 2026/858).** Under the paper's hypotheses, RVW13 threshold
+**Paper 1 (ePrint 2026/858, v2).** Under the paper's hypotheses, RVW13 threshold
 halving gives the unconditional soundness bound
 $nR/|F| + (1 - \delta/2)^q$ above Johnson. This entails approximately **2× query
 overhead** relative to the conjectured zero-loss baseline; the halved-threshold
-bound is immune to the open-zone counterexamples to that baseline.
+bound is immune to the open-zone counterexamples to that baseline. On the
+`better.codes` spot-check metric ($t=128$, $\rho=1/2$), threshold halving spans
+the open interval $(29.24, 53.12)$ bits (unique-decoding supremum
+$128\log_2(4/3) \approx 53.12$ bits) across both `koalaIRS12` and `binary-irs`,
+compared to Johnson ($64.00$ bits) and the `better.codes` `koalaIRS12`
+machine-checked interval ($69.69$ lower to $116.13$ upper as of Nov 28, 2026;
+reproducible via `paper1/scripts/better_codes_benchmark.py`).
 
 The Lean 4 formalization has **0 `sorry` and 0 project axioms**, and is a
 partial formalization rather than an end-to-end protocol-level proof. It covers
@@ -117,11 +126,13 @@ Run commands from this directory unless indicated otherwise.
 )
 ```
 
-**Run a verification script**:
+**Run fast verification scripts** (Python standard library, `< 1s`):
 
 ```bash
-python3 paper1/scripts/op1-barrier/op1_scaling.py
-python3 paper2/scripts/deployment-l3/issue419_action_orbit_check.py
+python3 -B paper1/scripts/better_codes_benchmark.py
+python3 -B paper1/scripts/deployment_params.py
+python3 -B paper2/scripts/layer1_algebraic_cert.py
+python3 -B paper2/scripts/deployment-l3/issue419_action_orbit_check.py
 ```
 
 **Regenerate Paper 1's deployment-parameter table or proximity-gap figure**:
