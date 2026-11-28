@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Packing Stern into L2 — Visual Explainer for GPU-Accelerated Binary Goppa Key Recovery</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --surface: #121a2f;
+    --surface2: #18233f;
+    --border: rgba(148, 163, 184, 0.18);
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent2: #a78bfa;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --rose: #fb7185;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.12), transparent 40%),
+                radial-gradient(circle at 85% 20%, rgba(167, 139, 250, 0.10), transparent 42%),
+                var(--bg);
+    color: var(--text);
+    line-height: 1.68;
+    padding: 32px 18px 80px;
+  }
+  .container { max-width: 1020px; margin: 0 auto; }
+  header {
+    text-align: center;
+    padding: 36px 24px 32px;
+    background: linear-gradient(145deg, rgba(24, 35, 63, 0.9), rgba(18, 26, 47, 0.7));
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    margin-bottom: 30px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+  }
+  .badge-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 16px; }
+  .badge {
+    font-size: 12px; font-weight: 600; letter-spacing: 0.4px;
+    padding: 4px 12px; border-radius: 999px;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    background: rgba(56, 189, 248, 0.12); color: var(--accent);
+  }
+  .badge.green { border-color: rgba(52, 211, 153, 0.4); background: rgba(52, 211, 153, 0.12); color: var(--green); }
+  .badge.purple { border-color: rgba(167, 139, 250, 0.4); background: rgba(167, 139, 250, 0.12); color: var(--accent2); }
+  h1 {
+    font-size: clamp(24px, 3.6vw, 38px);
+    font-weight: 800; line-height: 1.22; margin-bottom: 14px;
+    background: linear-gradient(90deg, #f8fafc, #7dd3fc, #c4b5fd);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  header p { color: var(--muted); max-width: 780px; margin: 0 auto; font-size: 15.5px; }
+  .header-links { margin-top: 16px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .header-links a {
+    color: #e2e8f0; text-decoration: none; font-size: 13px; font-weight: 600;
+    padding: 6px 14px; border-radius: 8px; background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border); transition: border-color 0.15s;
+  }
+  .header-links a:hover { border-color: var(--accent); color: var(--accent); }
+
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px; margin-bottom: 28px;
+  }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 18px 20px;
+  }
+  .kpi .label { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+  .kpi .val { font-size: 27px; font-weight: 800; margin: 4px 0; color: #f8fafc; }
+  .kpi .val.accent { color: var(--accent); }
+  .kpi .val.green { color: var(--green); }
+  .kpi .sub { font-size: 12.5px; color: var(--muted); }
+
+  section {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 18px; padding: 28px 30px; margin-bottom: 26px;
+  }
+  .sec-tag {
+    display: inline-block; font-size: 11.5px; font-weight: 700;
+    color: var(--accent); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px;
+  }
+  h2 { font-size: 22px; font-weight: 700; margin-bottom: 14px; color: #f8fafc; }
+  h3 { font-size: 17px; font-weight: 700; margin: 20px 0 8px; color: #e2e8f0; }
+  p { margin-bottom: 12px; color: #cbd5e1; }
+  .highlight {
+    background: rgba(56, 189, 248, 0.08);
+    border-left: 3px solid var(--accent);
+    padding: 14px 18px; border-radius: 0 10px 10px 0;
+    margin: 16px 0; color: #e2e8f0; font-size: 14.5px;
+  }
+  .highlight.green { background: rgba(52, 211, 153, 0.08); border-left-color: var(--green); }
+  .highlight.amber { background: rgba(251, 191, 36, 0.08); border-left-color: var(--amber); }
+
+  .diagram-box {
+    background: #0d1426; border: 1px solid var(--border);
+    border-radius: 14px; padding: 18px; margin: 18px 0; overflow-x: auto;
+  }
+  svg { width: 100%; height: auto; display: block; }
+
+  .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin-top: 14px; }
+  .card {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 14px; padding: 18px 20px;
+  }
+  .card h4 { font-size: 15px; font-weight: 700; margin-bottom: 8px; color: #f8fafc; }
+  .card p { font-size: 13.8px; margin-bottom: 0; color: #cbd5e1; }
+
+  /* Interactive version switcher */
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 16px; }
+  .tab-btn {
+    background: var(--surface2); color: var(--muted); border: 1px solid var(--border);
+    padding: 8px 16px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 13.5px;
+    transition: all 0.18s ease;
+  }
+  .tab-btn:hover { border-color: var(--accent); color: #f8fafc; }
+  .tab-btn.active { background: rgba(56, 189, 248, 0.18); border-color: var(--accent); color: var(--accent); }
+  .ver-panel {
+    background: #0d1426; border: 1px solid var(--border); border-radius: 14px; padding: 20px;
+  }
+  .bar-row { display: flex; align-items: center; gap: 12px; margin: 10px 0; }
+  .bar-label { width: 138px; font-size: 13px; color: var(--muted); flex-shrink: 0; }
+  .bar-track { flex: 1; height: 22px; background: rgba(255,255,255,0.06); border-radius: 6px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 6px; transition: width 0.45s cubic-bezier(.22,1,.36,1); display: flex; align-items: center; padding-left: 10px; font-size: 12px; font-weight: 700; color: #0b1020; }
+
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13.5px; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.5px; }
+  tr.ours { background: rgba(52, 211, 153, 0.10); }
+  tr.ours td { color: #ecfdf5; font-weight: 600; }
+  code {
+    font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 0.88em;
+    background: rgba(148, 163, 184, 0.14); padding: 2px 6px; border-radius: 5px; color: #7dd3fc;
+  }
+  footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 28px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="badge-row">
+      <span class="badge">Post-Quantum Cryptanalysis</span>
+      <span class="badge purple">L2-Sized Cooperative CUDA</span>
+      <span class="badge green">5/5 Verified · Up to mt = 153 ✓</span>
+    </div>
+    <h1>Packing Stern into L2:<br/>GPU-Accelerated Binary Goppa Key Recovery</h1>
+    <p>An intuitive visual guide to how we moved high-codimension Primal-Shortened ISD from multi-thousand-core CPU clusters to a handful of serverless GPUs — recovering equivalent private keys across five TII McEliece Track-2 challenges up to <code>TII-185</code> (<code>mt = 153</code>, crossing the 128-bit packing ceiling via truncated 16-byte range pre-filtering).</p>
+    <div class="header-links">
+      <a href="https://eprint.iacr.org/2026/2993">IACR ePrint 2026/2993</a>
+      <a href="https://github.com/raullenchai/tii-mceliece-gpu">GitHub Repo</a>
+      <a href="paper/main.pdf">Read Paper (PDF)</a>
+      <a href="codewords/RUN_MANIFEST.md">Run Manifest</a>
+    </div>
+  </header>
+
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="label">Highest Verified Codimension</div>
+      <div class="val green">mt = 153 ✓</div>
+      <div class="sub">TII-185 · v5 truncated 16B prefilter · check = 1</div>
+    </div>
+    <div class="kpi">
+      <div class="label">TII-235 Wall-Clock &amp; Cost</div>
+      <div class="val accent">4.30 hours</div>
+      <div class="sub">10× Modal L40S · 39.62 GPU-h (~$79) · 17.97s lift</div>
+    </div>
+    <div class="kpi">
+      <div class="label">TII-228 Head-to-Head</div>
+      <div class="val green">18.9 min ✓</div>
+      <div class="sub">8× L40S (2.15 GPU-h, ~$4.30) · 3.0× faster than EPYC</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Full Verified Sweep</div>
+      <div class="val">5/5 PASS</div>
+      <div class="sub">245 (108) · 228 (126) · 237 (135) · 235 (144) · 185 (153)</div>
+    </div>
+  </div>
+
+  <div class="highlight green">
+    <strong>Verified 5-Instance Sweep (All Pass Official TII SageMath Checker &amp; Pure-Python Verifier — 174,796 Codewords):</strong><br/>
+    • <strong><code>TII-245</code> (<code>mt=108</code>)</strong>: 1× Colab L4 in <strong>19.6 min</strong> (1,175.5s harvest + 9.78s lift, 24,500 words, ~1.91× target-normalized over 64-core Xeon)<br/>
+    • <strong><code>TII-228</code> (<code>mt=126</code>)</strong>: 8× Modal L40S in <strong>18.9 min</strong> (2.15 GPU-h / ~$4.30, 37,084 words + 24.64s lift) — <strong>3.0× faster</strong> wall-clock than MiniMax's 2,048–5,120-core EPYC run (57.1 min / 2,463 core-hours)<br/>
+    • <strong><code>TII-237</code> (<code>mt=135</code>)</strong>: Colab L4 workers in <strong>~22.1 GPU-h</strong> (29,742 words + 23.23s lift)<br/>
+    • <strong><code>TII-235</code> (<code>mt=144</code>)</strong>: 10× Modal L40S in <strong>4.30 h</strong> (39.62 GPU-h / ~$79, 40,353 words + <strong>17.97s lift</strong>) — 127 of 128 lossless packed bits<br/>
+    • <strong><code>TII-185</code> (<code>mt=153</code>)</strong>: Hybrid 7× Modal L40S + 3× Colab L4 via <code>v5</code> truncated 16B prefilter in <strong>21.1 h</strong> (140.4 L40S-h + 60.0 L4-h, 43,117 words + <strong>39.01s lift</strong>, <code>check=1</code>)
+  </div>
+
+  <!-- SECTION 1 -->
+  <section>
+    <span class="sec-tag">Part 01 · The Problem in Plain English</span>
+    <h2>1. McEliece &amp; Binary Goppa Codes: A Geometric Lock Disguised as Noise</h2>
+    <p>Unlike RSA and elliptic curves (which Shor's algorithm breaks on a quantum computer), the <strong>McEliece cryptosystem</strong> (1978) hides a structured binary Goppa error-correcting code behind a scrambled binary parity-check matrix <code>H_pub</code>. Classic McEliece reached Round 4 of NIST's post-quantum standardization (NIST selected HQC in March 2025) and remains one of the most conservative post-quantum designs.</p>
+    <p>The intuition is simple: <strong>take a precision algebraic lock and scramble its rows so it looks like random 0/1 noise</strong>.</p>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 920 230" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+          </marker>
+          <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+          </marker>
+          <marker id="arrR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb7185"/>
+          </marker>
+        </defs>
+        <!-- Secret Key -->
+        <rect x="20" y="30" width="235" height="120" rx="14" fill="#172542" stroke="#34d399" stroke-width="1.8"/>
+        <text x="137" y="58" text-anchor="middle" fill="#34d399" font-size="14" font-weight="700">Secret Key (g, L)</text>
+        <text x="137" y="84" text-anchor="middle" fill="#e2e8f0" font-size="12.5">• Degree-t polynomial g(X)</text>
+        <text x="137" y="106" text-anchor="middle" fill="#e2e8f0" font-size="12.5">• n field support points L</text>
+        <text x="137" y="132" text-anchor="middle" fill="#94a3b8" font-size="11.5">Enables fast algebraic decoding</text>
+
+        <!-- Arrow 1 -->
+        <line x1="255" y1="90" x2="335" y2="90" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#arr)"/>
+        <text x="295" y="76" text-anchor="middle" fill="#7dd3fc" font-size="11.5" font-weight="600">Expand + RREF</text>
+        <text x="295" y="108" text-anchor="middle" fill="#94a3b8" font-size="11">Hides structure</text>
+
+        <!-- Public Key -->
+        <rect x="342" y="30" width="248" height="120" rx="14" fill="#172542" stroke="#38bdf8" stroke-width="1.8"/>
+        <text x="466" y="58" text-anchor="middle" fill="#38bdf8" font-size="14" font-weight="700">Public Key H_pub</text>
+        <text x="466" y="84" text-anchor="middle" fill="#e2e8f0" font-size="12.5">mt × n binary parity-check</text>
+        <text x="466" y="106" text-anchor="middle" fill="#cbd5e1" font-size="12">(e.g., TII-235: 144 × 502)</text>
+        <text x="466" y="132" text-anchor="middle" fill="#94a3b8" font-size="11.5">Looks like a random linear code</text>
+
+        <!-- Arrow 2 -->
+        <line x1="590" y1="90" x2="670" y2="90" stroke="#34d399" stroke-width="2.2" marker-end="url(#arrG)"/>
+        <text x="630" y="76" text-anchor="middle" fill="#34d399" font-size="11.5" font-weight="600">Encrypt</text>
+        <text x="630" y="108" text-anchor="middle" fill="#94a3b8" font-size="11">Add t errors</text>
+
+        <!-- Ciphertext -->
+        <rect x="678" y="30" width="222" height="120" rx="14" fill="#172542" stroke="#a78bfa" stroke-width="1.8"/>
+        <text x="789" y="58" text-anchor="middle" fill="#c4b5fd" font-size="14" font-weight="700">Post-Quantum Security</text>
+        <text x="789" y="84" text-anchor="middle" fill="#e2e8f0" font-size="12.5">Only (g, L) removes</text>
+        <text x="789" y="106" text-anchor="middle" fill="#e2e8f0" font-size="12.5">the t errors efficiently</text>
+        <text x="789" y="132" text-anchor="middle" fill="#94a3b8" font-size="11.5">Resists classical &amp; quantum attacks</text>
+
+        <!-- Attack arrow underneath -->
+        <path d="M 466 152 C 466 205, 137 205, 137 156" fill="none" stroke="#fb7185" stroke-width="2.4" stroke-dasharray="6,4" marker-end="url(#arrR)"/>
+        <rect x="180" y="182" width="248" height="28" rx="8" fill="#2a1423" stroke="#fb7185" stroke-width="1.2"/>
+        <text x="304" y="201" text-anchor="middle" fill="#fda4af" font-size="12" font-weight="700">Goal: TII Track-2 Key Recovery!</text>
+      </svg>
+    </div>
+
+    <div class="highlight">
+      <strong>What is the TII McEliece Track-2 Challenge?</strong><br/>
+      The Technology Innovation Institute (TII) published 204 non-toy McEliece public-key recovery instances (plus 2 toy checks): given only <code>H_pub</code>, recover an equivalent private key <code>(g, L)</code> whose Goppa parity-check matrix has the exact same row space and passes <code>check_solution_track2.sage</code> with output <code>1</code>.
+    </div>
+  </section>
+
+  <!-- SECTION 2: BOSS-FIGHT ESCALATION LADDER -->
+  <section>
+    <span class="sec-tag">Part 02 · The 2026 Escalation Ladder ("Boss-Fight Progression")</span>
+    <h2>2. Climbing the Ladder: From mt = 63 to mt = 144 (and the Wall Beyond)</h2>
+    <p>One thing trips up almost every newcomer to TII Track-2: <strong>why is <code>TII-235</code> much harder than <code>TII-237</code> even though 235 &lt; 237?</strong><br/>
+    TII's challenge IDs were estimated in 2023 under older attacks. Under 2026 <strong>Primal-Shortened ISD</strong>, the true "boss level" is governed primarily by the <strong>codimension <code>mt = m × t</code></strong> (each +9 bits multiplies search space by roughly 4–5×) and the shortened dimension <code>k' = n' - mt</code>.</p>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 920 332" xmlns="http://www.w3.org/2000/svg">
+        <text x="16" y="24" fill="#e2e8f0" font-size="14" font-weight="700">2026 TII McEliece Track-2 Key-Recovery Escalation Ladder (Qualitative Progression by Codimension mt)</text>
+
+        <!-- Grid baseline -->
+        <line x1="45" y1="275" x2="895" y2="275" stroke="#334155" stroke-width="1.5"/>
+        <line x1="45" y1="45" x2="45" y2="275" stroke="#334155" stroke-width="1.5"/>
+        <text x="38" y="60" text-anchor="end" fill="#64748b" font-size="10.5">Exp. Wall</text>
+        <text x="38" y="130" text-anchor="end" fill="#64748b" font-size="10.5">100s+ GPU-h</text>
+        <text x="38" y="195" text-anchor="end" fill="#64748b" font-size="10.5">10s GPU-h</text>
+        <text x="38" y="255" text-anchor="end" fill="#64748b" font-size="10.5">Minutes</text>
+
+        <!-- Curve path -->
+        <path d="M 85 260 L 195 242 L 315 224 L 435 198 L 560 158 L 690 105 L 835 58"
+              fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="5,4"/>
+
+        <!-- Lv 1: mt=63 -->
+        <circle cx="85" cy="260" r="7" fill="#64748b"/>
+        <text x="85" y="294" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="700">Lv.1 · mt=63</text>
+        <text x="85" y="310" text-anchor="middle" fill="#64748b" font-size="10">CRYPTO'26 / Hemmert</text>
+        <text x="85" y="246" text-anchor="middle" fill="#cbd5e1" font-size="10.5">TII-210 / 248</text>
+
+        <!-- Lv 2: mt=96-110 -->
+        <circle cx="195" cy="242" r="7" fill="#818cf8"/>
+        <text x="195" y="294" text-anchor="middle" fill="#a5b4fc" font-size="11" font-weight="700">Lv.2 · mt=96–110</text>
+        <text x="195" y="310" text-anchor="middle" fill="#64748b" font-size="10">Saarinen / Ours (245)</text>
+        <text x="195" y="226" text-anchor="middle" fill="#c7d2fe" font-size="10.5">TII-254 / 252 / 245</text>
+
+        <!-- Lv 3: mt=126 (TII-228) -->
+        <circle cx="315" cy="224" r="9" fill="#38bdf8" stroke="#bae6fd" stroke-width="1.5"/>
+        <text x="315" y="294" text-anchor="middle" fill="#7dd3fc" font-size="11" font-weight="700">Lv.3 · mt=126 ✓</text>
+        <text x="315" y="310" text-anchor="middle" fill="#7dd3fc" font-size="10">MiniMax: 57.1m EPYC</text>
+        <text x="315" y="324" text-anchor="middle" fill="#34d399" font-size="10">Ours: 18.9m (8×L40S)</text>
+        <text x="315" y="206" text-anchor="middle" fill="#7dd3fc" font-size="11" font-weight="700">TII-228</text>
+
+        <!-- Lv 4: mt=135 (TII-237 DONE) -->
+        <circle cx="435" cy="198" r="10" fill="#10b981" stroke="#a7f3d0" stroke-width="2"/>
+        <text x="435" y="294" text-anchor="middle" fill="#34d399" font-size="11.5" font-weight="800">Lv.4 · mt=135 ✓</text>
+        <text x="435" y="310" text-anchor="middle" fill="#34d399" font-size="10">Solved (22.1 L4-h)</text>
+        <rect x="378" y="164" width="114" height="22" rx="6" fill="#064e3b" stroke="#34d399"/>
+        <text x="435" y="179" text-anchor="middle" fill="#a7f3d0" font-size="11" font-weight="700">TII-237 Solved</text>
+
+        <!-- Lv 5: mt=144 (TII-235 DONE!) -->
+        <circle cx="560" cy="158" r="12" fill="#10b981" stroke="#a7f3d0" stroke-width="2.5"/>
+        <text x="560" y="294" text-anchor="middle" fill="#34d399" font-size="11.5" font-weight="800">Lv.5 · mt=144 ✓★</text>
+        <text x="560" y="310" text-anchor="middle" fill="#34d399" font-size="10">4.30h · 39.6 L40S-h</text>
+        <text x="560" y="324" text-anchor="middle" fill="#a7f3d0" font-size="10">127/128 packed bits</text>
+        <rect x="492" y="116" width="136" height="26" rx="6" fill="#064e3b" stroke="#34d399" stroke-width="1.8"/>
+        <text x="560" y="133" text-anchor="middle" fill="#a7f3d0" font-size="11.5" font-weight="800">TII-235 Solved!</text>
+
+        <!-- Lv 6: mt=153 (TII-185 DONE!) -->
+        <circle cx="690" cy="105" r="12" fill="#10b981" stroke="#a7f3d0" stroke-width="2.5"/>
+        <text x="690" y="294" text-anchor="middle" fill="#34d399" font-size="11.5" font-weight="800">Lv.6 · mt=153 ✓★</text>
+        <text x="690" y="310" text-anchor="middle" fill="#34d399" font-size="10">v5: 140h L40S + 60h L4</text>
+        <text x="690" y="324" text-anchor="middle" fill="#a7f3d0" font-size="10">Crossed 128b ceiling!</text>
+        <rect x="622" y="64" width="136" height="26" rx="6" fill="#064e3b" stroke="#34d399" stroke-width="1.8"/>
+        <text x="690" y="81" text-anchor="middle" fill="#a7f3d0" font-size="11.5" font-weight="800">TII-185 Solved!</text>
+
+        <!-- Lv 7: Classic McEliece (Endgame) -->
+        <circle cx="835" cy="58" r="9" fill="#a78bfa" stroke="#ddd6fe" stroke-width="2"/>
+        <text x="835" y="294" text-anchor="middle" fill="#c4b5fd" font-size="11.5" font-weight="800">Endgame · mt ≥ 768</text>
+        <text x="835" y="310" text-anchor="middle" fill="#94a3b8" font-size="10">Classic McEliece</text>
+        <text x="835" y="324" text-anchor="middle" fill="#94a3b8" font-size="10">mceliece348864+</text>
+        <rect x="765" y="32" width="140" height="20" rx="5" fill="#2e1065" stroke="#a78bfa"/>
+        <text x="835" y="46" text-anchor="middle" fill="#e9d5ff" font-size="10.5" font-weight="700">Far Beyond Reach</text>
+      </svg>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Tier</th>
+          <th>Instance &amp; (n, m, t)</th>
+          <th>mt</th>
+          <th>Prior Baseline / Status</th>
+          <th>Our Verified GPU Result</th>
+          <th>Check</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Control</strong></td>
+          <td><code>TII-245</code> (493, 9, 12)</td>
+          <td>108</td>
+          <td>MiniMax 64-core Xeon: 2,510s (44.6 core-h)</td>
+          <td><strong>1× L4: 19.6 min</strong> (1,185.3s total · ~1.91× normalized)</td>
+          <td><span style="color:var(--green);font-weight:700">1 (PASS)</span></td>
+        </tr>
+        <tr>
+          <td><strong>Benchmark</strong></td>
+          <td><code>TII-228</code> (500, 9, 14)</td>
+          <td>126</td>
+          <td>MiniMax: 57.1 min (2,463 EPYC core-h)</td>
+          <td><strong>8× L40S: 18.9 min</strong> (2.15 GPU-h / ~$4.30 · <strong>3.0× faster</strong>)</td>
+          <td><span style="color:var(--green);font-weight:700">1 (PASS)</span></td>
+        </tr>
+        <tr class="ours">
+          <td><strong>New ★</strong></td>
+          <td><code>TII-237</code> (500, 9, 15)</td>
+          <td>135</td>
+          <td>Previously undocumented</td>
+          <td><strong>Colab L4: ~22.1 GPU-h</strong> (29,742 words + 23.23s lift)</td>
+          <td><span style="color:var(--green);font-weight:800">1 (PASS)</span></td>
+        </tr>
+        <tr class="ours">
+          <td><strong>New ★</strong></td>
+          <td><code>TII-235</code> (502, 9, 16)</td>
+          <td>144</td>
+          <td>Previously undocumented (10 punctures)</td>
+          <td><strong>10× L40S: 4.30 h</strong> (39.62 GPU-h / ~$79 · <strong>17.97s lift</strong>)</td>
+          <td><span style="color:var(--green);font-weight:800">1 (PASS)</span></td>
+        </tr>
+        <tr class="ours">
+          <td><strong>New ★</strong></td>
+          <td><code>TII-185</code> (511, 9, 17)</td>
+          <td>153</td>
+          <td>Previously undocumented (&gt;128-bit ceiling)</td>
+          <td><strong>v5 (7×L40S+3×L4): 21.1 h</strong> (140.4 L40S-h + 60 L4-h · <strong>39.01s lift</strong>)</td>
+          <td><span style="color:var(--green);font-weight:800">1 (PASS)</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="highlight amber">
+      <strong>Security Margin Disclaimer:</strong> Proposed Classic McEliece parameter sets begin at <code>mt ≥ 768</code> (<code>m=12, t=64</code>). Because ISD search work scales exponentially with codimension, these experiments <strong>do not</strong> demonstrate practical key recovery against Classic McEliece.
+    </div>
+  </section>
+
+  <!-- SECTION 3 -->
+  <section>
+    <span class="sec-tag">Part 03 · How It Works Under the Hood</span>
+    <h2>3. Two-Stage Relay: L2-Resident GPU Harvesting + 10–40 s Algebraic Lift</h2>
+    <p>We keep MiniMax's algebraic polar-lifting algorithm and Mode-6 Stern parameters (<code>p = 3+3, l = 17</code>, 16 KB occupancy bitmap) untouched. Why? Because at <code>mt ≥ 108</code>, <strong>over 99% of total runtime is spent harvesting minimum odd-weight (<code>w = 2t + 1</code>) codewords</strong>, while SageMath finishes the algebraic lift in 10–40 seconds.</p>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 920 205" xmlns="http://www.w3.org/2000/svg">
+        <!-- Step 1 -->
+        <rect x="14" y="25" width="198" height="150" rx="12" fill="#152b3c" stroke="#34d399" stroke-width="1.8"/>
+        <text x="113" y="52" text-anchor="middle" fill="#34d399" font-size="13" font-weight="700">1. Optimal Shortening</text>
+        <text x="113" y="78" text-anchor="middle" fill="#e2e8f0" font-size="12">Widen prefix n' past CPU</text>
+        <text x="113" y="100" text-anchor="middle" fill="#cbd5e1" font-size="11.5">TII-228: 395 · TII-235: 425</text>
+        <text x="113" y="124" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">−34% to −47% GPU-h</text>
+        <text x="113" y="154" text-anchor="middle" fill="#34d399" font-size="11.5" font-weight="700">Ours (Mod. 4)</text>
+
+        <line x1="212" y1="100" x2="242" y2="100" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr)"/>
+
+        <!-- Step 2 -->
+        <rect x="249" y="25" width="232" height="150" rx="12" fill="#152b3c" stroke="#34d399" stroke-width="2.2"/>
+        <text x="365" y="52" text-anchor="middle" fill="#34d399" font-size="13" font-weight="800">2. L2-Sized GPU-ISD</text>
+        <text x="365" y="78" text-anchor="middle" fill="#e2e8f0" font-size="12">16B zero-index ulonglong2</text>
+        <text x="365" y="100" text-anchor="middle" fill="#cbd5e1" font-size="11.5">G ∈ {4, 8} L2-resident tables</text>
+        <text x="365" y="124" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">64G batched full-SM k_sys</text>
+        <text x="365" y="154" text-anchor="middle" fill="#34d399" font-size="11.5" font-weight="700">Ours (Mods. 1–3)</text>
+
+        <line x1="481" y1="100" x2="511" y2="100" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr)"/>
+
+        <!-- Step 3 -->
+        <rect x="518" y="25" width="188" height="150" rx="12" fill="#172542" stroke="#38bdf8" stroke-width="1.6"/>
+        <text x="612" y="52" text-anchor="middle" fill="#7dd3fc" font-size="13" font-weight="700">3. Polar Lifting</text>
+        <text x="612" y="78" text-anchor="middle" fill="#e2e8f0" font-size="12">GF(2) M4RI on F(d) cols</text>
+        <text x="612" y="100" text-anchor="middle" fill="#cbd5e1" font-size="11.5">Quotient dim m+1 → m</text>
+        <text x="612" y="124" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="700">10–25 s in SageMath</text>
+        <text x="612" y="154" text-anchor="middle" fill="#94a3b8" font-size="11.5">MiniMax Route A</text>
+
+        <line x1="706" y1="100" x2="736" y2="100" stroke="#34d399" stroke-width="2" marker-end="url(#arrG)"/>
+
+        <!-- Step 4 -->
+        <rect x="743" y="25" width="163" height="150" rx="12" fill="#172542" stroke="#38bdf8" stroke-width="1.6"/>
+        <text x="824" y="52" text-anchor="middle" fill="#7dd3fc" font-size="13" font-weight="700">4. Extend &amp; Verify</text>
+        <text x="824" y="78" text-anchor="middle" fill="#e2e8f0" font-size="12">O(n) support extension</text>
+        <text x="824" y="100" text-anchor="middle" fill="#cbd5e1" font-size="11.5">Bit-exact RREF match</text>
+        <text x="824" y="124" text-anchor="middle" fill="#34d399" font-size="12" font-weight="800">check_solution = 1</text>
+        <text x="824" y="154" text-anchor="middle" fill="#94a3b8" font-size="11.5">MiniMax + TII</text>
+      </svg>
+    </div>
+
+    <h3>Four Coupled GPU-Aware Modifications</h3>
+    <div class="two-col">
+      <div class="card">
+        <h4>1. Lossless 16-Byte Zero-Index Packing</h4>
+        <p>The 17-bit bucket index fixes the low 17 syndrome bits. For any <code>mt ≤ 145</code>, all remaining <code>mt − 17 ≤ 128</code> bits fit losslessly into one 16-byte <code>ulonglong2</code>. Because the weight-filter pass probability is tiny (<code>2^-27.02</code> to <code>2^-35.74</code>), we drop left-triple indices from the hot bucket table and reconstruct them only on exact hits.</p>
+      </div>
+      <div class="card">
+        <h4>2. Cooperative L2-Sized Tables (G = 4 / G = 8)</h4>
+        <p>Assigning one hash table per SM allocates 1.04–1.49 GB and thrashes global memory. Instead, all SMs cooperate on <code>G=4</code> tables on L4 (<code>35.7 MB &lt; 50.3 MB</code> L2) or <code>G=8</code> tables on L40S (<code>71.4 MB &lt; 100.7 MB</code> L2, 144 cooperative blocks).</p>
+      </div>
+      <div class="card">
+        <h4>3. Batched Full-SM Systematic Reduction</h4>
+        <p>CUDA event profiling on <code>v3</code> revealed that unbatched Gaussian elimination (<code>k_sys&lt;&lt;&lt;4,256&gt;&gt;&gt;</code>) consumed <strong>74.0% of runtime</strong> while leaving 54/58 SMs idle. Batching <code>64G</code> random reductions per launch (256 on L4, 512 on L40S) raised L4 throughput <strong>3.5×</strong> to 9,462 it/s on <code>TII-237</code> and 11,035 it/s on <code>TII-245</code>.</p>
+      </div>
+      <div class="card">
+        <h4>4. GPU-Aware Optimal Shortening Window n'</h4>
+        <p>Narrow CPU-oriented prefixes hit coupon-collector duplication late in the run. Widening <code>n'</code> (<code>TII-228: 395</code>, <code>TII-235: 425</code>) keeps SageMath M4RI under 25 s while cutting modeled GPU-hours by <strong>34%–47%</strong> and holding 10-GPU cross-worker overlap to <strong>2.06%</strong>.</p>
+      </div>
+    </div>
+
+    <h3>Interactive Kernel Evolution (Single NVIDIA L4 Throughput)</h3>
+    <div class="tabs">
+      <button class="tab-btn" onclick="showVer('v1', this)">v1 Per-SM</button>
+      <button class="tab-btn" onclick="showVer('v2', this)">v2 16B Pack</button>
+      <button class="tab-btn" onclick="showVer('v3', this)">v3 L2 Coop</button>
+      <button class="tab-btn active" onclick="showVer('v4', this)">v4 Batched (Final)</button>
+    </div>
+    <div class="ver-panel" id="verPanel"></div>
+  </section>
+
+  <footer>
+    Raullen Chai &amp; Xinxin Fan (MachineFi Labs) · <code>github.com/raullenchai/tii-mceliece-gpu</code> · Apache-2.0 (derived from MiniMax)
+  </footer>
+</div>
+
+<script>
+const VERS = {
+  v1: {
+    title: "v1: Naive Per-SM Port (58 blocks, 6 slots × 32B = 1.49 GB)",
+    desc: "Direct GPU port where each SM owns a private hash table. At 1.49 GB total (~30× L4's 50.3 MB L2 cache), every random probe stalls on GDDR6 global memory.",
+    t245: 3536, t237: 2208,
+    bottleneck: "Bottleneck: 1.49 GB of live hash tables completely blows out L2 cache"
+  },
+  v2: {
+    title: "v2: 16-Byte ulonglong2 Packing + 2 blocks/SM (116 blocks = 1.04 GB)",
+    desc: "Shrinking entries to 16B with 4 slots while doubling concurrency to 116 blocks still exceeded L2 by >20× and worsened cache-line contention, dropping throughput.",
+    t245: 2730, t237: 1872,
+    bottleneck: "Key insight: shrinking entries isn't enough — total active tables must fit inside L2"
+  },
+  v3: {
+    title: "v3: Cooperative L2-Sized Execution (G = 4 tables = 35.7 MB)",
+    desc: "All SMs cooperate on just 4 tables (< 50.3 MB L4 L2). Build + probe dropped to 23.5 ms per 256 iterations, but CUDA profiling exposed k_sys taking 68.0 ms (74.0%).",
+    t245: 3478, t237: 2671,
+    bottleneck: "Profiling discovery: unbatched k_sys<<<4, 256>>> left 54 of 58 SMs idle for 74.0% of runtime"
+  },
+  v4: {
+    title: "v4 (Final): Batched Full-SM k_sys (64G) + L2 Cooperation (G=4 L4 / G=8 L40S)",
+    desc: "Launching 64G reductions in one k_sys batch (256 on L4, 512 on L40S) ahead of 64 cooperative build/probe steps saturates all SMs. Scales cleanly to 12,081 it/s (TII-228) and 10,934–15,593 it/s (TII-235) on L40S.",
+    t245: 11035, t237: 9462,
+    bottleneck: "Result: 4.3× speedup on TII-237 (L4) · 18.9 min on TII-228 · 4.30 h on TII-235 (mt = 144)!"
+  }
+};
+
+function showVer(k, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const v = VERS[k];
+  const p245 = Math.round((v.t245 / 11500) * 100);
+  const p237 = Math.round((v.t237 / 11500) * 100);
+  document.getElementById('verPanel').innerHTML = `
+    <div style="font-size:15.5px;font-weight:700;color:#f8fafc;margin-bottom:6px">${v.title}</div>
+    <div style="font-size:13.8px;color:#cbd5e1;margin-bottom:14px">${v.desc}</div>
+    <div class="bar-row">
+      <div class="bar-label">TII-245 (mt=108)</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${p245}%;background:linear-gradient(90deg,#38bdf8,#7dd3fc)">${v.t245.toLocaleString()} it/s</div></div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">TII-237 (mt=135)</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${p237}%;background:linear-gradient(90deg,#10b981,#34d399)">${v.t237.toLocaleString()} it/s</div></div>
+    </div>
+    <div style="margin-top:12px;font-size:13px;color:${k==='v4'?'#34d399':'#fbbf24'};font-weight:600">${v.bottleneck}</div>
+  `;
+}
+showVer('v4');
+</script>
+</body>
+</html>
