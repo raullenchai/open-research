@@ -1,0 +1,27 @@
+| Bound / benchmark | Effective radius | koalaIRS12 bits | binary-irs bits |
+|---|---|---:|---:|
+| Unique decoding | 1/4 | 53.12 | 53.12 |
+| Threshold halving (open endpoints) | (delta_J/2, 1/4) | (29.24, 53.12) | (29.24, 53.12) |
+| Johnson | 1 - 1/sqrt(2) | 64.00 | 64.00 |
+| better.codes lower (Nov 24 snapshot) | external certificate | 69.61 | -- |
+| better.codes lower (Nov 28 checked) | external certificate | 69.69 | -- |
+| better.codes attack upper | 122369/262144 | 116.13 | -- |
+| Capacity benchmark | 1/2 | 128.00 | 128.00 |
+
+Commit term nR/|F| (R = log2(k_row); not the Toy IOP combination certificate):
+koalaIRS12: n=262144, k_row=131072, s=8, R=17, |F|=93571093019388561295270373781649880353786165192103559169; bits=163.84
+binary-irs: n=2097152, k_row=1048576, s=64, R=20, |F|=6277101735386680763835789423207666416102355444464034512896; bits=166.68
+
+LaTeX rows:
+Unique decoding & 1/4 & 53.12 & 53.12 \\
+Threshold halving (open endpoints) & (delta\_J/2, 1/4) & (29.24, 53.12) & (29.24, 53.12) \\
+Johnson & 1 - 1/sqrt(2) & 64.00 & 64.00 \\
+better.codes lower (Nov 24 snapshot) & external certificate & 69.61 & -- \\
+better.codes lower (Nov 28 checked) & external certificate & 69.69 & -- \\
+better.codes attack upper & 122369/262144 & 116.13 & -- \\
+Capacity benchmark & 1/2 & 128.00 & 128.00 \\
+
+PASS: exact probability identities and rounding inequalities.
+53.13 is a loose upward approximation; nearest 0.01 bit is 53.12.
+Threshold-halving bounds hold throughout the open zone, including characteristic 2.
+Scores are spot-check quantities, not total protocol security; no binary champion is inferred.

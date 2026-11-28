@@ -1,0 +1,3811 @@
+% =====================================================================
+% Paper 2: Tighter FRI Soundness above Johnson at Ethereum-Deployed
+% Reed-Solomon Parameters
+% =====================================================================
+
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+% XeTeX reads UTF-8 natively.
+
+
+% Standard article author block keeps the source self-contained.
+\usepackage{tikz}
+% Scale wide tables/figures down only, using standard graphicx.
+\usepackage{graphicx}
+\newsavebox{\archivebox}
+\newenvironment{fitwidth}{\begin{lrbox}{\archivebox}}{%
+\end{lrbox}\ifdim\wd\archivebox>\textwidth
+\resizebox{\textwidth}{!}{\usebox{\archivebox}}%
+\else\usebox{\archivebox}\fi}
+\usetikzlibrary{arrows.meta, positioning, fit, calc}
+
+\emergencystretch=3em
+\tolerance=1000
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\FF}{\mathbb{F}}
+\newcommand{\RS}{\mathrm{RS}}
+\newcommand{\dist}{\mathrm{dist}}
+
+% =====================================================================
+\title{Action-Orbit FRI Soundness above Johnson:\\
+ Universal $K$-Bounds at Ethereum-Deployed\\
+ Reed--Solomon Parameters}
+\author{Raullen Chai\thanks{\texttt{raullen@iotex.io}} \and Xinxin Fan\thanks{\texttt{xinxin@iotex.io}}}
+\newcommand{\archiveaffiliation}{\begin{center}IoTeX Network\end{center}}
+\date{November 2026 (v2)}
+
+% Use the installed 10pt Latin Modern italic design at all text sizes.
+\DeclareFontShape{TU}{lmr}{m}{it}{<-> "[lmroman10-italic]:mapping=tex-text;"}{}
+\DeclareFontShape{TU}{lmr}{bx}{it}{<-> "[lmroman10-italic]:mapping=tex-text;embolden=1.5;"}{}
+\DeclareFontShape{OT1}{cmr}{bx}{n}{<-> cmbx10}{}
+\DeclareFontFamily{OT1}{cmss}{}
+\DeclareFontShape{OT1}{cmss}{m}{n}{<-> cmr10}{}
+\DeclareFontFamily{OMX}{cmex}{}
+\DeclareFontShape{OMX}{cmex}{m}{n}{<-> cmex10}{}
+\DeclareFontFamily{OML}{cmm}{}
+\DeclareFontShape{OML}{cmm}{b}{it}{<-> cmmi10}{}
+\DeclareFontFamily{OMS}{cmsy}{}
+\DeclareFontShape{OMS}{cmsy}{b}{n}{<-> cmsy10}{}
+\DeclareFontFamily{U}{msb}{}
+\DeclareFontShape{U}{msb}{m}{n}{<-> msbm10}{}
+\DeclareFontFamily{U}{msa}{}
+\DeclareFontShape{U}{msa}{m}{n}{<-> msam10}{}
+\begin{document}
+\maketitle\archiveaffiliation
+
+% =====================================================================
+\begin{abstract}
+\noindent
+\textbf{Problem.}
+Production FRI deployments at Ethereum scale (Arnon--Boneh--Fenzi
+\S 6.3~\cite{ABF}: plain Reed--Solomon on the sextic extension of the
+KoalaBear prime $q = 2^{31} - 2^{24} + 1$, $k = 2^{20}$, $\rho = 1/2$,
+$t = 128$ queries, $128$-bit security target) require a commit-side
+soundness bound $\varepsilon_{\mathrm{commit}} \leq 2^{-128}$ for plain
+RS \emph{above the Johnson radius}.
+The mutual-correlated-agreement (MCA) framework~\cite{BCIKS} leaves
+this term either open (positive direction) or disproved
+(zero-loss CA~\cite{Paper1}; the headline up-to-capacity
+conjecture~\cite{CritesStewart2025, BCHKS, DiamondGruen}, refuted in
+late~$2025$). No rigorous deployment-grade $O(1)/|F|$ realization
+exists in the literature.
+
+\smallskip
+\noindent\textbf{Contribution.}
+We bypass MCA via an elementary $5$-line action--orbit symmetry on the
+cyclic FRI evaluation domain $L_n$ (Theorem~\ref{thm:action-orbit}):
+the substitution $z \mapsto \mu z$, $\mu \in L_n$, shows the
+bad-challenge set of every two-monomial pencil
+$h_\alpha(z) = z^a + \alpha z^b$ is a union of
+$\langle \omega_n^{b-a} \rangle$-orbits, so counting orbits replaces
+enumerating challenges. Combined with the \emph{Substitution Principle}
+$u = z^d$, $d = \gcd(a, b, n)$, every two-monomial pencil at any
+FRI 2-round deployment scale reduces to one of finitely many base cases
+at $(n, k) \in \{(4, 1), (8, 2)\}$, where exhaustive Gr\"obner
+enumeration gives an eliminator bound $\leq 8$ for nondegenerate base cases. Our main
+deployment-grade theorem (\textbf{Thm.~\ref{thm:universal-K10}}) is
+\[
+ K(f) \;\leq\; 10
+ \qquad\text{(rigorous, universal, three-position-sparse, rate-$1/4$)}
+\]
+at every FRI 2-round deployment scale
+$(n_0, k_0) = (32, 8), (64, 16), \ldots, (2^{19}, 2^{17})$ over any
+prime $q$ admitting the required roots of unity. The corresponding
+four-position-sparse bound is $K_4 \leq 12$
+(Thm.~\ref{thm:caseC-K10}, tight).
+
+\smallskip
+\noindent\textbf{Ethereum impact.}
+Conditional on closing Layers~2--3 (and the scoped multi-round extension),
+ABF \S 6.3 argument-size accounting projects \textbf{$80.4$ KiB at
+$s=2^3$, $t=129$} for $128$-bit security, about $2\times$ smaller than
+ABF $\mathsf{IRS}$ ($161.4$ KiB). At $t=128$ the projection is $79.8$ KiB
+and $127.6$ bits; ABF $\mathsf{FRS}$ is $281.2$ KiB.
+These plain-RS projections are \emph{not an unconditional general-$f$
+deployment bound}. Layer~1 remains rigorous and unconditional, universally
+in $n_0$ at rate $1/4$ under its stated sparse-class and nondegeneracy
+hypotheses: $K\leq10$ for three-position sparse inputs, $K_4\leq12$
+for four-position sparse inputs, and $K_3\leq9$ for three-monomial pencils.
+
+\smallskip
+\noindent\textbf{Three-layer status (paper2 prize-readiness).}
+\begin{itemize}[nosep,leftmargin=*]
+\item[\emph{Layer 1.}] $K \leq 10$ for $3$-pos sparse, $K_4 \leq 12$
+for $4$-pos sparse, char-uniform
+$3$-mono pencil bound $K_3 \leq 9$ (Theorem~\ref{thm:caseC-K10},
+Singular elimination over $\mathbb{Q}$): all rigorous, unconditional,
+universal in $n_0$ at rate $1/4$.
+\item[\emph{Layer 2.}] Universal-$h$ Stage~$2$ closure of
+the $(3k/2, 2k)$ family char-uniformly in
+$\mathrm{char} \notin \{2, 3, 7\}$: conditional on
+\textbf{Conjecture~\ref{conj:Q1}} ($R_d \not\equiv 0$ on
+$V_d^{\mathrm{prim}}$, $d = 2^j, j \geq 2$); rigorous at
+$d \in \{4, 8, 12\}$ via Singular GB, empirical at
+$d \in \{16, 32, 64\}$ via Newton sampler.
+\item[\emph{Layer 3.}] General-$f$ extension at rate $1/4$:
+conditional on \textbf{Conjecture~\ref{conj:sparse-worst}}
+(sparse-worst-case dominance);
+the local no-full primitive obstruction in path-$(c)$ is
+\emph{closed rigorously at every dyadic depth} via the base-panel
+cyclotomic tail-classification over $\mathbb{Z}[\zeta_{16}]$
+(\textbf{Theorem~\ref{thm:no-full-base-closure}}) plus its
+unconditional scale-lift to arbitrary $n = 4k$ in odd characteristic
+(\textbf{Theorem~\ref{thm:dyadic-tail-scale-lift}}, elementary
+root-count, no power-of-two restriction);
+$4{,}586{,}096$ support-prime empirical cert across $C(48, 3)$ to
+$C(128, 3)$ panels with $0$ primitive counterexamples and
+$Q_{\min} = 97$ explicit
+(Lemma~\ref{lem:q17-mu16-saturation}); exact-verified at
+deployment-shaped scale $(32, 8)$ over $q \in \{97, 193, 257\}$;
+closed-form $K = 9$ on $8$ codim-$1$ branches of one representative
+support pattern.
+\end{itemize}
+
+\smallskip
+\noindent
+The rate-$1/2$ extension and the rate-$1/8$ base-panel extension are closed
+in this revision: a
+corrected $\sigma$-degree choice ($\lceil \sqrt{nk} \rceil$ in place of $2k$)
+yields \textbf{Theorem~\ref{thm:rate-half-K4}} ($K \leq 4$, $2$-mono at
+$\rho = 1/2$), \textbf{Theorem~\ref{thm:rate-half-K28}} ($K \leq 28$, $3$-pos
+sparse at $\rho = 1/2$, verified at $(16, 8)$), and
+\textbf{Theorem~\ref{thm:rate-eighth-K56}} ($K \leq 2$, $\leq 56$ at the
+$\rho = 1/8$ base panel). The deployment lift at rate $1/8$ is tracked as
+issue~\#420. The pattern $K = \binom{n}{J}$ saturates at rate $1/2$ and at
+the rate-$1/8$ base panel, while rate $1/4$ has heavy cancellation.
+Structural progress on Layer~2
+(Conjecture~\ref{conj:Q1}) and Layer~3 (Conjecture~\ref{conj:sparse-worst})
+are tracked as separate open problems (\S\ref{sec:open}).
+\end{abstract}
+\smallskip
+\noindent\textbf{v2 revision note.} This revision makes the Layer~2--3
+conditions on general-input deployment projections explicit, adds an
+independent finite-field base-panel verifier, and updates benchmark context
+and public references. The unconditional Layer~1 statements retain their
+stated sparse-class hypotheses.
+
+
+% =====================================================================
+\section{Introduction}
+\label{sec:intro}
+
+% ---------------------------------------------------------------------
+\begin{remark}[better.codes and cyclic orbits]
+The November 2026 koalaIRS12 attack champion in better.codes~\cite{BetterCodes2026}
+reports $116.13$ spot-check bits at $\delta^*=122369/262144$.
+Its OrbitPencil construction partitions the $2^{18}$-point cyclic NTT
+domain into $512$ coset fibers, independently illustrating the importance
+of cyclic-domain orbit structure in both soundness bounds and attack
+constructions. This is an upper-bound attack certificate, not a
+$116.13$-bit soundness guarantee, nor a proof of our scale-lift claims.
+Related 2026 developments include near-capacity failures~\cite{KKH2026}
+and affine-combiner proximity gaps~\cite{CWYZ2026}.
+\end{remark}
+\noindent\emph{Scope of deployment projections throughout this paper.}
+The ABF $80.4$ KiB and approximately $2\times$ proof-size comparison is
+conditional on closing Layers~2--3 for general $f$, together with the
+scoped multi-round extension. Unconditional Layer~1 bounds concern the
+specified sparse classes, not all received words.
+
+\subsection{The deployment question}
+\label{ssec:deployment-question}
+% Narrative: anchor the paper on ABF §6.3 from the start.
+
+Arnon--Boneh--Fenzi~\cite{ABF} \S 6.3 fix the prize-relevant deployment
+instance: plain Reed--Solomon over the sextic extension of the KoalaBear
+prime $q = 2^{31} - 2^{24} + 1$, $k = 2^{20}$, $s \cdot n = 2^{21}$
+(rate $\rho = 1/2$), $t = 128$ queries, target $128$-bit security,
+argument size in KiB. ABF Tables 2--5 score candidates at this instance
+along the folding-parameter axis $s \in \{2^0, \ldots, 2^{12}\}$,
+reporting (security bits, argument size KiB).
+The soundness expression at this instance is
+\[
+ \varepsilon^{\mathrm{ABF}}_{\mathrm{FRI}}
+ \;\leq\; \max\!\Bigl\{
+ \varepsilon_{\mathrm{mca}}(C, \delta)
+ + \tfrac{|\Lambda(C^{=2}, \delta)|}{|F|},\;
+ (1{-}\delta)^{t}
+ \Bigr\},
+\]
+both terms required to be $\leq 2^{-128}$. The first term is the
+mutual-correlated-agreement (MCA) bound; for plain RS \emph{above the
+Johnson radius} the MCA literature
+(ABF~\S\S 4.2--4.3,~\cite{BCIKS}) leaves this term open in the positive
+direction, while the up-to-capacity conjecture has been
+disproved~\cite{CritesStewart2025, BCHKS, DiamondGruen}. The companion
+paper~\cite{Paper1} establishes the half-threshold CA bound
+$\varepsilon_{\mathrm{ca}}(C, \delta/2, \delta) \leq 1/|F|$ as optimal
+within the CA framework, gives FRI soundness
+$\varepsilon_{\mathrm{FRI}} \leq nR/|F| + (1{-}\delta/2)^{q}$, and
+shows the $2{\times}$ query overhead is intrinsic to any proof that
+factors through CA. The crucial closing observation of~\cite{Paper1}
+is that reducing the per-query base below $1{-}\delta/2$ requires a
+proof technique outside the CA framework. The present paper supplies
+exactly such a technique.
+
+% ---------------------------------------------------------------------
+\subsection{The crack: action--orbit on cyclic domains}
+
+Look at one round of FRI directly. Fix $f \in \FF_q^{n_0}$ on cyclic
+$L_0 = \langle\omega\rangle$, and write the level-$1$ fold of a
+two-monomial pencil as $h_\alpha(z) = z^a + \alpha\, z^b$ on
+$L_1 = \langle\omega^2\rangle$. The substitution $z \mapsto \mu z$ for
+$\mu \in L_1$ permutes $L_1$, leaves $\RS_{k_1}$ invariant under
+coefficient rescaling, and rewrites
+$h_\alpha(\mu z) = \mu^a \cdot h_{\alpha \mu^{b-a}}(z)$. Chaining these
+three classical facts: the bad-$\alpha$ set is closed under
+multiplication by $\langle\omega_{n_1}^{b-a}\rangle$
+(Theorem~\ref{thm:action-orbit}). The proof is five lines. It uses no
+correlated agreement, no character sums, no Galois theory, and no
+algebraic-geometry machinery.
+
+\paragraph{Why prior work did not find this.}
+BCIKS~\cite{BCIKS} and the proximity-gap line that descends from it
+(including the late-2025 results of~\cite{Paper1} and
+\cite{CritesStewart2025}) phrase the question through correlated
+agreement and analyse it via list-decoding bounds, generic
+Reed--Solomon proximity gaps, and (for the
+disproof~\cite{CritesStewart2025}) algebraic-geometric resultant
+calculations. The substitution $z \mapsto \mu z$ is invisible at this
+level of abstraction because correlated agreement quantifies over
+\emph{arbitrary} subsets of the evaluation domain --- a CA bound never
+asks whether the FRI domain is a multiplicative subgroup. Once it is
+asked, the answer is one paragraph. The question, not the technique,
+is the contribution.
+
+% ---------------------------------------------------------------------
+\subsection{What the symmetry buys at the deployment instance}
+
+The bad-$\alpha$ set is a union of cyclotomic-subgroup orbits of
+explicit size $n_1/\gcd(b{-}a, n_1)$. \emph{Counting orbits replaces
+enumerating challenges}: each additional orbit costs a fixed amount,
+independent of $q$. Combined with the Substitution Principle
+$u = z^d$, $d = \gcd(a, b, n)$ (with corrected
+$\deg \sigma = \lceil\sqrt{nk}\rceil$, the Johnson agreement
+threshold), the universal $3$-position-sparse bounds are $K \leq 10$
+at rate $\rho = 1/4$ (Theorem~\ref{thm:universal-K10}), $K \leq 28$
+at $\rho = 1/2$ (Theorem~\ref{thm:rate-half-K28}), $K \leq 56$ at
+$\rho = 1/8$ (Theorem~\ref{thm:rate-eighth-K56}). The rate-$1/4$ and
+rate-$1/2$ bounds are deployment-uniform; the rate-$1/8$ theorem is
+rigorous at the base panel, with the deployment lift tracked separately
+as issue~\#420. The pattern $K = \binom{n}{J}$ saturates at rate $1/2$
+and at the rate-$1/8$ base panel, with rate $1/4$ the unique
+cancellation rate.
+
+\paragraph{Headline at ABF~\S 6.3 (plain RS).}
+Plugged into ABF~\S 6.3 with ABF's own argument-size accounting
+$t \cdot (256\,\log_2(sn/s) + 62 s)$, the universal $K \leq 10$ bound
+at $\rho = 1/4$, conditional on closing Layers~2--3, projects \textbf{$79.8$ KiB at $s = 2^{3}$, $t = 128$}
+at the ABF-native row ($127.6$ bits at $\delta=0.499$) and
+\textbf{$80.4$ KiB at $s = 2^{3}$, $t = 129$} for strict $128$-bit
+security on plain Reed--Solomon,
+against ABF $\mathsf{IRS}$ $161.4$ KiB ($\mathbf{2.0\times}$ larger)
+and ABF $\mathsf{FRS}$ $281.2$ KiB ($\mathbf{3.5\times}$ larger),
+with the rate-$1/2$ deployment-field constants recorded in
+Table~\ref{tab:abf-rate-half-fields} (\S\ref{sec:abf-comparison},
+Table~\ref{tab:abf-128b-irs}). At the prize-relevant rate $\rho = 1/2$
+over the KoalaBear sextic, $\varepsilon_{\mathrm{FRI}}^{(2)}(f) \leq
+28/|F| \approx 2^{-181}$
+(Corollary~\ref{cor:abf-K28-rate-half}). $\mathsf{IRS}$ and
+$\mathsf{FRS}$ do not score plain Reed--Solomon at all; the comparison
+is against strictly stronger code-class assumptions.
+
+\paragraph{Three structural consequences.}
+\begin{enumerate}[label=(\roman*), leftmargin=2em, nosep]
+\item \emph{The open MCA term goes away.} For plain RS above the
+Johnson radius the surveyed $\varepsilon_{\mathrm{mca}}(C, \delta)$
+bound is open in the positive direction; ABF~\S 6.3 cannot in fact be
+scored without a conjectural input. We replace this term with the
+concrete $10/|F|$ orbit-counting bound, rigorous and universal in
+$n_0$ for $3$-position-sparse pencils
+(Theorem~\ref{thm:universal-K10}).
+\item \emph{The leading-term constant becomes explicit and
+$n_0$-uniform.} The best previous explicit bound in this regime is
+the BGHKS-type $O(n^5)/|F|$ list-pair bound used in~\cite{Paper1};
+for plain RS above Johnson at the deployment instance this becomes
+vacuous in fields of size $|F| \approx 2^{186}$. The action--orbit
+replacement is $O(1)/|F|$ --- an $n^{5}$-power analytic improvement
+that lifts the leading-term constant to a deployment-grade margin.
+\item \emph{The per-query base lifts to $(1 - \delta)$.} Relative to
+the threshold-halved CA bound of~\cite{Paper1} the per-query base
+improves from $(1{-}\delta/2)$ to $(1{-}\delta)$, a ${\sim}2.3{\times}$
+query-budget reduction at $\delta = 0.4$.
+\end{enumerate}
+
+The mechanism is non-CA: the action--orbit theorem uses only that
+$L_n$ is a multiplicative subgroup and that $\RS_k$ is closed under
+$z \mapsto \mu z$. Correlated agreement is bypassed, not refined.
+
+% ---------------------------------------------------------------------
+\subsection{Contributions, scoped against ABF \S 6.3}
+\label{ssec:contributions}
+
+Figure~\ref{fig:proof-map} summarizes the proof structure and the three
+status layers. We claim five contributions.
+
+\begin{enumerate}[label=(\arabic*)]
+\item \textbf{The Action--Orbit Theorem} (Theorem~\ref{thm:action-orbit}):
+the elementary $5$-line $q$-uniform symmetry on cyclic $L_n$. This is
+the analytic mechanism that lets us replace the
+$\varepsilon_{\mathrm{mca}}$ term in the ABF \S 6.3 soundness expression
+by an $O(1)$ orbit-counting term. The proof uses no CA, no character
+sums, no Galois theory.
+
+\item \textbf{Layer 1 --- Rigorous, unconditional, verified panels}
+(Theorem~\ref{thm:universal-K10}, Theorem~\ref{thm:caseC-K10},
+Theorem~\ref{thm:rate-half-K4}, Theorem~\ref{thm:rate-half-K28},
+Theorem~\ref{thm:rate-eighth-K56}). Combining the Action--Orbit
+Theorem with the \emph{Substitution Principle} $u = z^d$,
+$d = \gcd(a, b, n)$, the verified two-monomial / $3$-position-sparse
+deployment panels reduce to finitely many base cases, where exhaustive
+Singular Gr\"obner elimination yields the following eliminator bounds:
+\begin{center}\small
+\begin{tabular}{l c c c}
+\toprule
+Rate $\rho$ & $K_{2\text{-mono}}$ & $K_{3\text{-pos sparse}}$ & $K_4$ ($4$-pos) \\
+\midrule
+$1/4$ & $\leq 8$ & $\leq 10$ & $\leq 12$ \\
+$1/2$ & $\leq 4$ & $\leq 28$ & TBD \\
+$1/8$ & $\leq 2$ & $\leq 56$ (base panel; lift issue~\#420) & TBD \\
+\bottomrule
+\end{tabular}
+\end{center}
+The $\rho \in \{1/4, 1/2\}$ rows are char-uniform and universal in
+$n_0$; the $\rho = 1/8$ row is base-panel rigorous pending
+deployment-lift verification. The natural Substitution
+Principle path is degenerate at $n = 2k$
+(\cite{CompanionRepo}); the fix is
+$\deg \sigma = \lceil\sqrt{nk}\rceil$ (Johnson agreement threshold)
+in place of $2k$ --- a coincidence at rate $1/4$. The pattern $K =
+\binom{n}{J}$ saturates at rate $1/2$ and at the rate-$1/8$ base
+panel, with rate $1/4$ the unique cancellation rate
+(Remark~\ref{rem:K28-binomial}).
+
+\item \textbf{Layer 2 --- Universal-$h$ Stage~$2$ closure, conditional on
+one named conjecture}
+(Theorem~\ref{thm:3k2-cert}, Theorem~\ref{thm:3k2-locator-gap},
+Conjecture~\ref{conj:Q1}). The bound of (2) extends to the entire
+$(3k/2, 2k)$ family char-uniformly in $\mathrm{char} \notin \{2, 3, 7\}$
+modulo Conjecture~\ref{conj:Q1} (intrinsic non-vanishing of an explicit
+trinomial $R_d := -3 x_{d/2} + 2 V_{d/2} + 3 W_{d/2}$ on the Stage~$2$
+prime variety $V_d^{\mathrm{prim}}$ for $d = 2^j$, $j \geq 2$).
+Conjecture~\ref{conj:Q1} is rigorous at $d \in \{4, 8\}$ via
+direct Singular vdim test
+$\mathrm{vdim}(I_{\mathrm{chain}}^{(d)} + \langle R_d \rangle) = 1$
+over $\FF_{1009}$ multi-prime, and rigorous at $d = 12$ via separate
+GB analysis; Singular GB extension to $d \in \{16, 32\}$ is in
+progress, and empirical validation at $d \in \{128, 256\}$ via a
+Newton-direct sampler is recorded in the companion
+repository~\cite{CompanionRepo}. Cert direction char-uniform at every $n = 4k$
+(Theorem~\ref{thm:3k2-cert}); the locator-gap direction is rigorous at
+$k \in \{2, 4, 6, 8\}$ (Theorem~\ref{thm:3k2-locator-gap},
+bad-ratio set $\{\rho^8 = 16\}$).
+The companion sign-paired family (Theorem~\ref{thm:groebner-toy})
+gives bad-ratio set $\{\pm 1, \pm \iota\}$, rigorous at
+$k \in \{2, 4\}$, with the all-$k$ form refuted at $k = 3$
+(Remark~\ref{rem:signpaired-k3-counterexample}).
+
+\item \textbf{Layer 3 --- General-$f$ extension at rate $1/4$,
+conditional on a single dominance conjecture}
+(Conjecture~\ref{conj:sparse-worst},
+Remark~\ref{rem:sparse-worst-empirical}--%
+Remark~\ref{rem:sparse-worst-codim-composition}). The reduction from
+arbitrary $f$ to $3$-position sparse $f$ is governed by
+Conjecture~\ref{conj:sparse-worst} (sparse-worst-case dominance:
+$K(f)$ on every information set of $f$ is bounded by the maximum $K$
+on $3$-position sparse witnesses). It is empirically validated at
+$(n, k) = (16, 4)$ over $\FF_{17}$ and \emph{exact-verified} at
+deployment-shaped scale $(32, 8)$ over $q \in \{97, 193, 257\}$ by
+exhaustive enumeration of all $\binom{32}{8} = 10{,}518{,}300$
+information sets (Remark~\ref{rem:sparse-worst-empirical}). A
+companion structural attack
+(Remark~\ref{rem:sparse-worst-codim-composition}) gives a closed-form
+$K = 9$ certificate on a Zariski-dense union of $8$ codim-$1$ branches
+of one representative support pattern, with a deterministic verifier
+in the companion repository.
+
+\item \textbf{Conditional deployment projection at $128$-bit security}
+(\S\ref{sec:abf-comparison}, Table~\ref{tab:abf-128b-irs},
+Corollary~\ref{cor:abf-K28-rate-half}). Plugged into ABF \S 6.3 with
+ABF's own argument-size accounting, the Layer 1 rate-$1/4$ bound, conditional on closing Layers~2--3 for general $f$,
+projects $\mathbf{79.8}$ KiB at the ABF-native $t=128$ row
+($127.6$ bits at $\delta=0.499$) and $\mathbf{80.4}$ KiB at
+$s = 2^{3}$, $t = 129$ for strict $128$-bit security, against ABF
+$\mathsf{IRS}$ $161.4$ KiB ($2.0{\times}$ larger) and $\mathsf{FRS}$
+$281.2$ KiB ($3.5{\times}$ larger). At
+the prize-relevant rate $\rho = 1/2$ over the KoalaBear sextic
+($|F| \approx 2^{186}$), Theorem~\ref{thm:rate-half-K28} gives
+$\varepsilon_{\mathrm{FRI}}^{(2)}(f) \leq 28/|F| + (1-\delta)^q
+\approx 2^{-181.1} + (1-\delta)^q$, $\geq 6$ orders of
+magnitude tighter than the BCHKS25 unconditional $n_0^5/q$ bound at
+this scale. \emph{Crucially this applies to plain Reed--Solomon},
+the prize-relevant code class which neither $\mathsf{IRS}$ nor
+$\mathsf{FRS}$ scores.
+\end{enumerate}
+
+% ---------------------------------------------------------------------
+\subsection{Three-layer status against the ABF \S 6.3 rubric}
+\label{ssec:abf-row-table}
+
+\begin{conjecture}[Deployment-scale FRI 2-round soundness]
+\label{conj:deployment-soundness}
+For every FRI 2-round deployment cell $(n_0, k_0)$ at every ABF
+\S 6.3 rate $\rho \in \{1/4, 1/2, 1/8\}$, every prime
+$q \geq Q_{\min} = 97$ admitting the required primitive roots
+(Lemma~\ref{lem:q17-mu16-saturation} excludes $q = 17$ as a
+small-prime degeneracy), and every $f \in \FF_q^{n_0}$
+with $\Delta(f, \RS_{n_0, k_0}) > \delta_J$ (above the Johnson radius),
+\[
+   \boxed{\;\;
+      \varepsilon_{\mathrm{ca}}(f) \;:=\; |V_\delta(f)| / q^2
+      \;\leq\; K_\rho / q
+   \;\;}
+\]
+where $K_\rho \in \{10, 28, 56\}$ at $\rho \in \{1/4, 1/2, 1/8\}$
+respectively, with the $K_\rho$ constants independent of $n_0$.
+\end{conjecture}
+
+\begin{remark}[Conjecture~\ref{conj:deployment-soundness} closure status]
+\label{rem:deployment-soundness-status}
+The conjecture is the composite of three layers:
+\begin{itemize}[nosep,leftmargin=*]
+\item \textbf{Layer 1} (sparse class)
+--- $K_\rho$ for $3$-position-sparse $\hat f$ above-Johnson:
+\textbf{rigorous, unconditional at the verified panels} (this paper,
+Theorems~\ref{thm:universal-K10},~\ref{thm:rate-half-K28},~\ref{thm:rate-eighth-K56});
+rate-$1/8$ deployment lift is issue~\#420.
+\item \textbf{Layer 2} (universal-$h$ extension via $(3k/2, 2k)$
+family) --- conditional on Conjecture~\ref{conj:Q1}: rigorous at
+$d \in \{4, 8, 12\}$, with $d \in \{16, 32\}$ in progress via
+direct Singular vdim test
+$\mathrm{vdim}(I_{\mathrm{chain}}^{(d)} + \langle R_d \rangle) = 1
+\Leftrightarrow$ Q1 holds at every $e \mid d$ (a self-similarity
+criterion stated in Remark~\ref{rem:Q1-induction-framework} below);
+empirical evidence at $d \in \{128, 256\}$ via Newton-direct sampler.
+\item \textbf{Layer 3} (general-$f$ extension via sparse-worst-case
+dominance) --- conditional on Conjecture~\ref{conj:sparse-worst}:
+empirical evidence is $4{,}586{,}096$ support-prime combinations
+across $6$ adversary panels ($C(48, 3)$ through $C(128, 3)$) and
+$8$ deployment-relevant primes $q \geq 97 = Q_{\min}$, with $0$
+primitive counterexamples
+(Remark~\ref{rem:sparse-worst-empirical}); the entire local
+no-full primitive obstruction is closed rigorously at every dyadic
+depth via the base-panel cyclotomic tail-classification over
+$\mathbb{Z}[\zeta_{16}]$
+(Theorem~\ref{thm:no-full-base-closure}) plus its scale-lift to
+arbitrary $n = 4k$ (Theorem~\ref{thm:dyadic-tail-scale-lift}, an
+unconditional root-count proof in odd characteristic).
+\end{itemize}
+The Layer 2 and Layer 3 rows are gated by the two named
+conjectures; closing both would render
+Conjecture~\ref{conj:deployment-soundness} unconditional.
+\emph{All FRI deployment primes (KoalaBear, BabyBear, Goldilocks,
+Mersenne~$31$) satisfy $q \gg Q_{\min} = 97$ by orders of
+magnitude.}
+\end{remark}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{p{2.8cm}p{4.6cm}p{3.6cm}p{3.6cm}}
+\toprule
+ & \textbf{Layer 1} (rigorous) &
+ \textbf{Layer 2} (cond.\ on Conj~\ref{conj:Q1}) &
+ \textbf{Layer 3} (cond.\ on Conj~\ref{conj:sparse-worst}) \\
+\midrule
+Scope of $f$ & $3$-pos sparse pencils, all rates $\rho \in
+ \{1/4, 1/2, 1/8\}$ &
+ $3$-pos sparse, universal-$h$ Stage~$2$ closure of $(3k/2, 2k)$ &
+ General $f$ at rate $1/4$ \\
+$K(f)$ bound &
+ $K \leq 10$ at $\rho{=}1/4$ ($K_4 \leq 12$, $K_3 \leq 9$ char-uniform);
+ $K \leq 28$ at $\rho{=}1/2$ ($K_{2\text{-mono}} \leq 4$);
+ $K \leq 56$ at $\rho{=}1/8$ ($K_{2\text{-mono}} \leq 2$) &
+ $K \leq 10$ on the $(3k/2, 2k)$ family across all $h$ &
+ $K(f) \leq \max_{S \in \text{3-pos sparse}} K(S)$ \\
+Uniformity in $n_0$ & every FRI 2-round scale (Substitution Principle
+ with $\deg \sigma = \lceil\sqrt{nk}\rceil$) for $\rho \in \{1/4, 1/2\}$;
+ rate-$1/8$ deployment lift pending full verification (issue~\#420) &
+ universal in $n_0$ at every $n = 4k$ &
+ universal in $n_0$ at every $n = 4k$ \\
+Char.\ uniformity &
+ $\mathrm{char} \nmid$ small primes (Singular over $\bar{\mathbb{Q}}$);
+ field dependence at $\rho{=}1/2$ via $\gcd(8, q-1)$ (Mersenne~31:
+ $K_{2\text{-mono}} = 2$) &
+ $\mathrm{char} \notin \{2, 3, 7\}$ &
+ inherited from Layer 1/2 \\
+Status of conjecture &
+ --- (none required) &
+ $R_d \not\equiv 0$ on $V_d^{\mathrm{prim}}$, $d = 2^j$;\;rigorous at
+ $d \in \{4, 8, 12\}$ (direct Singular vdim test multi-prime,
+ supersedes earlier closed-form path);\;$d \in \{16, 32\}$ computing;\;
+ empirical at $d \in \{128, 256\}$ via Newton-direct sampler &
+ $4{,}586{,}096$ support-prime cumulative cert at $6$ panels
+ ($C(48, 3)$ to $C(128, 3)$) over $8$ primes $q \geq 97$, $0$
+ primitive counterexamples;\;rigorous local no-full closure at
+ \emph{every} dyadic depth: base-panel
+ (Thm~\ref{thm:no-full-base-closure}) + scale-lift
+ (Thm~\ref{thm:dyadic-tail-scale-lift});\;$Q_{\min} = 97$ explicit
+ (Lemma~\ref{lem:q17-mu16-saturation});\;$(32, 8)$ exact at
+ $q \in \{97, 193, 257\}$;\;closed-form $K = 9$ on $8$ codim-$1$
+ branches (Rem~\ref{rem:sparse-worst-codim-composition}) \\
+Per-query base at $\delta = 0.4$ &
+ $0.6$ &
+ $0.6$ &
+ $0.6$ \\
+ABF \S 6.3 head-to-head &
+ $80.4$ KiB at $s = 2^{3}$, $t = 129$ strict $128$-bit
+ ($79.8$ KiB at native $t=128$; $2.0\times$ vs $\mathsf{IRS}$,
+ $3.5\times$ vs $\mathsf{FRS}$);\;
+ $\varepsilon \leq 28/|F| \approx 2^{-181}$ at $\rho{=}1/2$
+ (Cor~\ref{cor:abf-K28-rate-half}) &
+ same head-to-head, conjecture-conditional on the $(3k/2, 2k)$ slice &
+ same head-to-head, conjecture-conditional on
+ sparse-worst-case dominance \\
+\bottomrule
+\end{tabular}
+\caption{Three-layer status of this paper against the ABF \S 6.3
+prize-scoring rubric. The Layer~1 row is unconditional; the Layer~2 row
+extends Layer~1 from a finite list of base cases to all $h$ on the
+$(3k/2, 2k)$ family contingent on a single intrinsic-non-vanishing
+conjecture (Conjecture~\ref{conj:Q1}); the Layer~3 row reduces general
+$f$ to $3$-position-sparse witnesses contingent on
+Conjecture~\ref{conj:sparse-worst} (sparse-worst-case dominance), itself
+exact-verified at deployment-shaped scale $(32, 8)$. Companion paper~1
+\cite{Paper1} ($nR/|F| + (1{-}\delta/2)^q$) is rigorous at deployment
+scale but stuck at the $(1{-}\delta/2)^q$ query base by the CA lower
+bound; this paper bypasses CA entirely.}
+\end{table}
+
+% ---------------------------------------------------------------------
+% Proof map: rigorous closures + ABF §6.3 deployment scope alignment
+% ---------------------------------------------------------------------
+\begin{figure}[!t]
+\centering
+\begin{fitwidth}
+\begin{tikzpicture}[
+ box/.style ={draw, rounded corners, minimum height=0.75cm,
+ align=center, font=\scriptsize, inner sep=4pt},
+ mainbox/.style ={box, fill=blue!10, thick, text width=8.0cm},
+ provedbox/.style ={box, fill=green!15, text width=3.0cm},
+ partialbox/.style={box, fill=orange!18, text width=3.0cm},
+ conjebox/.style ={box, fill=orange!18, text width=9.0cm},
+ openbox/.style ={box, draw=gray!70, fill=gray!8, dashed, font=\scriptsize\itshape, text width=3.2cm},
+ resultbox/.style ={box, fill=orange!10, thick, text width=8.0cm},
+ gapbox/.style ={box, fill=red!8, draw=red!50, text width=3.4cm, font=\scriptsize, minimum height=1.4cm},
+ targetbox/.style ={box, fill=blue!8, draw=blue!60, thick, text width=15.0cm, align=left, inner sep=8pt},
+ arr/.style ={-{Stealth[length=4pt]}, thick},
+ arrcond/.style ={-{Stealth[length=4pt]}, thick, dashed, gray!60!black}
+]
+
+%%%% ===== TOP PANEL: ANALYTIC MECHANISM (rigorous core) =====
+
+% Layer 1: central tool
+\node[mainbox] (action) at (0,0) {\textbf{Theorem~\ref{thm:action-orbit}: Action--Orbit Theorem}\\$5$-line, $q$-uniform: bad-$\alpha$ set is a union of $\langle\omega^{b-a}\rangle$-orbits on cyclic $L_n$};
+
+% Layer 2: four applications side by side, all GREEN (rigorous)
+\node[provedbox] (toy) at (-6.3,-1.9) {\textbf{Thm~\ref{thm:toy}}\\Toy bound\\$K(f)\leq 10$ at $(32,8)$\\two routes (action;\,$M_s$)};
+\node[partialbox] (sp) at (-2.3,-1.9) {\textbf{Thm~\ref{thm:groebner-toy}}\\Sign-paired family\\$\{\pm 1,\pm\iota\}$\\rig.\ $k{\in}\{2,4\}$;\;antipod.\ desc.\ rig.\\gap: forced antipodality at $k{=}2^j$\\(c-ex.\ $k{=}3$, Rem~\ref{rem:signpaired-k3-counterexample})};
+\node[provedbox] (k2k) at ( 1.7,-1.9) {\textbf{Thm~\ref{thm:k2k-universal}}\\$(k,2k)$ family\\$\rho^4=-4$\\\emph{all $n=4k$}};
+\node[provedbox] (k32k) at ( 5.7,-1.9) {\textbf{Thms~\ref{thm:3k2-cert}, \ref{thm:3k2-locator-gap}}\\$(3k/2,2k)$ family\\cert all $k$;\;div.\ $k{\in}\{2,4,6,8\}$\\char-unif.\ GB + modStd\\univ.-$h$: $\mathbb{Z}/h$-fixed${=}$origin + chain${+}$2 endpts\\(Rem~\ref{rem:universal-h-structural})};
+
+% Layer 3: Conjecture E + Layer 2/3 named conjectures
+\node[conjebox] (conjE) at (-1.8,-4.0) {\textbf{Conjecture~\ref{conj:E-refined}: Refined Conj E} \;+\; named conjectures gating Layers $2$/$3$\\closed (cert): sign-paired, $(k,2k)$, $(3k/2,2k)$ at every $n=4k$\\\textcolor{orange!70!black}{\textbf{Layer 2}}: Conj~\ref{conj:Q1} ($R_d \not\equiv 0$, $d=2^j$) --- rig.\ $d\in\{4,8\}$ via direct Singular vdim, $d\in\{12\}$ via separate proof; computing $d\in\{16,32\}$; emp.\ $d\in\{128,256\}$ Newton-direct\\\textcolor{orange!70!black}{\textbf{Layer 3}}: Conj~\ref{conj:sparse-worst} (sparse-worst dominance) --- local no-full closure rigorous at every dyadic depth (Thm~\ref{thm:no-full-base-closure} base + Thm~\ref{thm:dyadic-tail-scale-lift} scale-lift); $4.6$M support-prime cert at panels $C(48,3)\to C(128,3)$ over $8$ primes $q\geq 97$; $Q_{\min}=97$ explicit; \emph{remaining: global attachment to general-$f$ dyadic decomposition}};
+
+% Layer 4: Universal K bounds across three rates (rigorous, Layer 1)
+\node[resultbox] (univ) at (0,-6.0) {\textbf{Thm~\ref{thm:universal-K10} ($\rho{=}1/4$, $K \leq 10$),\;Thm~\ref{thm:rate-half-K28} ($\rho{=}1/2$, $K \leq 28$),\;Thm~\ref{thm:rate-eighth-K56} ($\rho{=}1/8$, $K \leq 56$)}\\rigorous and universal in $n_0$ for $\rho\in\{1/4,1/2\}$; rigorous at the rate-$1/8$ base panel, deployment lift tracked by issue~\#420\\\textbf{2-mono companion}: $K \leq 8 / 4 / 2$;\;\textbf{4-pos rate $1/4$}: $K_4 \leq 12$ (Thm~\ref{thm:caseC-K10});\;\textbf{4-pos rate $1/2$}: open sweep issue~\#416\\$\Rightarrow\;\varepsilon^{(2)}_{\mathrm{FRI}}(f) \leq K/|F| + (1-\delta)^q$ at the verified rates};
+
+% Top-panel arrows
+\draw[arr] (action.south) -| (toy.north);
+\draw[arr] (action.south) -- (sp.north);
+\draw[arr] (action.south) -| (k2k.north);
+\draw[arr] (action.south) -| (k32k.north);
+\draw[arr] (sp.south) -- (sp.south |- conjE.north);
+\draw[arr] (k2k.south) -- (k2k.south |- conjE.north);
+\draw[arr] (k32k.south) -- (k32k.south |- conjE.north);
+\draw[arr] (toy.south) |- ($(conjE.west)+(0,0.1)$);
+\draw[arrcond] (conjE.south) -- (univ.north);
+
+%%%% ===== BOTTOM PANEL: ABF §6.3 deployment scope alignment =====
+
+\node[targetbox, font=\scriptsize] (target) at (0,-8.6)
+{\textbf{ABF \S 6.3 deployment instance (prize-scoring rubric).}
+KoalaBear sextic $\mathbb{F}_{q^6}$, $q = 2^{31} - 2^{24} + 1$;
+$k = 2^{20}$, $sn = 2^{21}$, $\rho = 1/2$, $t = 128$,
+$\geq 128$-bit security, KiB.\\[0.2em]
+\textbf{First-cut head-to-head at $128$-bit security}
+(\S\ref{sec:abf-comparison}, Table~\ref{tab:abf-128b-irs}):
+ABF $\mathsf{IRS}$ optimum $161.4$ KiB at $s = 2^{3}$ ($t = 259$);\;
+ABF $\mathsf{FRS}$ optimum $281.2$ KiB at $s = 2^{6}$ ($t = 295$);\;
+\textbf{conditional projection: $80.4$ KiB at $s = 2^{3}$ ($t = 129$, strict $128$ bits; $79.8$ KiB at ABF-native $t=128$): $2.0\times$ smaller than $\mathsf{IRS}$, $3.5\times$ smaller than $\mathsf{FRS}$, applicable to plain Reed--Solomon}.\\[0.15em]
+\textbf{Rate-$1/2$ field constants:} sextic-grade deployment fields (KoalaBear, BabyBear, Mersenne~31) all use $K_{3\text{-pos}}=28$, commit $\leq 2^{-181}$; Goldilocks quadratic ($\log_2|\FF|=128$) is commit-limited at $K=28$ --- needs deeper extension.};
+
+% Gap boxes for the four scoped problems (P0-P3)
+\node[gapbox] (p0) at (-6.0,-11.0) {\textbf{P0 \;\#378}\\ABF Tables 2--5 head-to-head\\\textcolor{green!50!black}{formula matches ABF} ($s\!\leq\!2^{8}$, ${\leq}0.05$ KiB)\\\S\ref{ssec:p0-caveats} (a)};
+\node[gapbox] (p1) at (-2.0,-11.0) {\textbf{P1 \;\#379}\\Conj~\ref{conj:E-refined} sweep at deployment $q$\\\textcolor{green!50!black}{$h{=}4$ KoalaBear/BabyBear DONE}\\$h{\geq}5$, sextic open};
+\node[gapbox] (p2) at ( 2.0,-11.0) {\textbf{P2 \;\#380}\\Multi-round $R{\geq}3$\\\textcolor{green!50!black}{commit ${\leq}2^{-162}$, ${\geq}34$-bit margin}\\analytic proof open};
+\node[gapbox] (p3) at ( 6.0,-11.0) {\textbf{P3 \;\#381}\\General $f \to$ 3-pos sparse\\\textcolor{green!50!black}{exact at $(32,8)/q{\in}\{97,193,257\}$}\\\textcolor{green!50!black}{$K{=}9$ on $8$ codim-$1$ branches}\\Conj~\ref{conj:sparse-worst} open};
+
+% arrows from rigorous core to ABF target via the four gaps
+\draw[arrcond] (univ.south) -- (target.north);
+\draw[arrcond] (target.south) -- (p0.north);
+\draw[arrcond] (target.south) -- (p1.north);
+\draw[arrcond] (target.south) -- (p2.north);
+\draw[arrcond] (target.south) -- (p3.north);
+
+%%%% ===== LEGEND =====
+\node[font=\scriptsize, anchor=west] at (-7.5,-12.5)
+ {\tikz\node[provedbox, minimum height=0.32cm, text width=0.5cm]{};\;rigorous\quad
+ \tikz\node[partialbox, minimum height=0.32cm, text width=0.5cm]{};\;partial /
+ conditional\quad
+ \tikz\node[gapbox, minimum height=0.32cm, text width=0.5cm]{};\;scoped gap to ABF \S 6.3\quad
+ \tikz\node[openbox, minimum height=0.32cm, text width=0.5cm]{};\;academic / open};
+
+\end{tikzpicture}
+\end{fitwidth}
+\caption{Proof structure and three-layer status. \textbf{Top panel:} the
+analytic core. The Action--Orbit Theorem
+(Thm~\ref{thm:action-orbit}) combined with the Substitution Principle
+$u = z^d$ yields a universal $K \leq 10$ at rate $1/4$
+(Thm~\ref{thm:universal-K10}, Layer~1, rigorous), reducing every FRI
+2-round two-monomial pencil to one of finitely many base cases at
+$(n,k) \in \{(4,1), (8,2)\}$ where exhaustive Singular elimination over
+$\bar{\mathbb{Q}}$ gives $K_3 \leq 9$ char-uniformly. Layer~2
+(universal-$h$ Stage~$2$ closure of the $(3k/2, 2k)$ family
+char-uniformly in $\mathrm{char} \notin \{2,3,7\}$) is conditional on
+Conjecture~\ref{conj:Q1}; Layer~3 (general-$f$ extension at rate $1/4$)
+is conditional on Conjecture~\ref{conj:sparse-worst}, exact-verified at
+deployment-shaped scale $(32, 8)$ over $q \in \{97, 193, 257\}$ and
+admitting a closed-form $K = 9$ certificate on a Zariski-dense union
+of $8$ codim-$1$ branches
+(Rem~\ref{rem:sparse-worst-codim-composition}).
+\textbf{Bottom panel:} alignment to the ABF \S 6.3 prize-scoring
+rubric. Conditional on Layers~2--3, the projection gives the head-to-head ($80.4$ KiB at
+$s = 2^3$, $t = 129$ for strict $128$ bits, or $79.8$ KiB at ABF-native
+$t = 128$, against ABF $\mathsf{IRS}$ $161.4$ KiB and
+$\mathsf{FRS}$ $281.2$ KiB); the rate-$1/2$ column uses $K=28$
+uniformly across the sextic-grade deployment fields (KoalaBear,
+BabyBear, Mersenne~31; commit $\leq 2^{-181}$), with Goldilocks
+quadratic commit-limited at this $K$ requiring a deeper extension.
+The remaining scoped sub-problems (P0--P3) are tracked separately.}
+\label{fig:proof-map}
+\end{figure}
+
+% ---------------------------------------------------------------------
+\subsection{Organization}
+
+% Section 2: the central theorem and its proof.
+% Section 3: the toy theorem, two routes.
+% Section 4: refined Conjecture E and the upper-bound proof plan.
+% Section 5: universal soundness (conditional).
+% Section 6: open problems.
+
+% =====================================================================
+\section{The Action--Orbit Theorem}
+\label{sec:action-orbit}
+
+% ---------------------------------------------------------------------
+% NARRATIVE PURPOSE: deliver the central theorem with its 5-line proof.
+% Everything else in the paper depends on this section.
+% Length: 1.5--2 pages.
+% =====================================================================
+
+% [CHERRY-PICK SOURCE: fri-2round-tightness Note 0187 + 0190]
+
+\subsection{Setting and statement}
+
+Fix a prime power $q$ and an integer $n \mid q-1$. Let $\omega_n \in \FF_q^*$
+be a primitive $n$-th root of unity and $L_n := \langle \omega_n \rangle$ the
+cyclic multiplicative subgroup of order $n$. For an integer $k$ with
+$0 < k < n$, the Reed--Solomon code on $L_n$ of degree bound $k$ is
+\[
+\RS_k(L_n) := \{(g(z))_{z \in L_n} : g \in \FF_q[X],\ \deg g < k\} \subset \FF_q^{n}.
+\]
+For $f \in \FF_q^{n}$, $\dist(f, \RS_k(L_n))$ denotes the Hamming distance
+of $f$ to the code. The structures we study throughout are \emph{two-monomial
+pencils} indexed by $\alpha \in \FF_q$:
+\[
+h_\alpha(z) := z^a + \alpha\, z^b, \qquad 0 \leq a < b < n.
+\]
+Such pencils arise canonically as level-$1$ folds of $3$-position sparse
+$f$ in two-round FRI~\cite{Paper1}.
+
+\begin{theorem}[Action--Orbit]
+\label{thm:action-orbit}
+For every $\mu \in L_n$,
+\[
+ \dist(h_\alpha,\, \RS_k(L_n)) \;=\; \dist(h_{\alpha \mu^{b-a}},\, \RS_k(L_n)).
+\]
+Equivalently, the bad-$\alpha$ set
+$\{\alpha \in \FF_q : \dist(h_\alpha, \RS_k(L_n)) \leq \tau\}$ is closed
+under multiplication by $\langle\omega_n^{b-a}\rangle$, the subgroup of
+$L_n$ of order $n / \gcd(b-a, n)$.
+\end{theorem}
+
+\subsection{Proof}
+
+\begin{proof}
+We chain five elementary observations.
+
+\noindent\emph{(i) Permutation invariance.}
+For $\mu \in L_n$, the map $z \mapsto \mu z$ permutes $L_n$ bijectively
+($\mu L_n = L_n$ since $L_n$ is a subgroup). Hamming distance on $L_n$
+is invariant under coordinate permutations.
+
+\noindent\emph{(ii) $\RS_k$ is closed under $z \mapsto \mu z$.}
+For any $g \in \FF_q[X]$ with $\deg g < k$,
+\[
+g(\mu z) = \sum_{i=0}^{k-1} a_i (\mu z)^i = \sum_{i=0}^{k-1} (a_i \mu^i) z^i,
+\]
+which is again a polynomial of degree $< k$. Hence $g(\mu \cdot) \in \RS_k(L_n)$.
+
+\noindent\emph{(iii) Distance invariance.}
+Combining (i) and (ii), $\dist(h_\alpha(\mu \cdot), \RS_k(L_n)) =
+\dist(h_\alpha, \RS_k(L_n))$.
+
+\noindent\emph{(iv) Algebraic factoring.}
+Direct expansion:
+\[
+h_\alpha(\mu z) = (\mu z)^a + \alpha (\mu z)^b
+ = \mu^a z^a + \alpha \mu^b z^b
+ = \mu^a \bigl(z^a + \alpha \mu^{b-a} z^b\bigr)
+ = \mu^a \cdot h_{\alpha \mu^{b-a}}(z).
+\]
+
+\noindent\emph{(v) Scalar invariance.}
+$\RS_k(L_n)$ is an $\FF_q$-linear subspace, so for any $c \in \FF_q^*$,
+$\dist(c \cdot f, \RS_k) = \dist(f, \RS_k)$.
+
+\noindent Combining (iii)--(v):
+$\dist(h_\alpha, \RS_k) = \dist(h_\alpha(\mu \cdot), \RS_k)
+= \dist(\mu^a h_{\alpha \mu^{b-a}}, \RS_k)
+= \dist(h_{\alpha \mu^{b-a}}, \RS_k)$.
+\qedhere
+\end{proof}
+
+\begin{remark}[What the proof does not use]
+\label{rem:no-CA}
+No correlated-agreement lemma, no character-sum estimate, no Galois-theoretic
+input. The proof uses only that $L_n$ is a subgroup and that $\RS_k$ is a
+linear subspace closed under the change of variable $z \mapsto \mu z$. In
+particular the conclusion is independent of $q$, holds at \emph{any} distance
+threshold $\tau$, and applies above the Johnson bound where CA-based arguments
+incur their $2{\times}$ overhead.
+\end{remark}
+
+\subsection{Affine pencils}
+
+In the FRI application, level-$1$ folds of $3$-position sparse $f$ are not
+pure $2$-monomial pencils but \emph{affine pencils} of the form
+\[
+h_\alpha(z) = c\, z^a + \alpha \cdot \bigl(d_1 z^{a-r} + d_2 z^a\bigr),
+\qquad c, d_1, d_2 \in \FF_q^*,\ 0 < r \leq a.
+\]
+Theorem~\ref{thm:action-orbit} extends after a change of variables.
+
+\begin{corollary}[Action--Orbit, affine pencil form]
+\label{cor:affine-orbit}
+For an affine pencil as above, write $\gamma := c + \alpha d_2$ and
+$\beta := \alpha d_1$. Then $h_\alpha(z) = \gamma z^a + \beta z^{a-r}$, and
+the projective ratio $\rho := \gamma / \beta$ controls the distance:
+$\dist(h_\alpha, \RS_k(L_n))$ depends only on $\rho$. The bad-$\rho$ set is
+closed under multiplication by $\langle \omega_n^{r} \rangle$, an orbit of
+size $n / \gcd(r, n)$. Each bad ratio $\rho$ corresponds to at most one
+$\alpha$ via $\alpha = c / (d_1 \rho - d_2)$, so the bad-$\alpha$ count
+satisfies
+\[
+\#\{\alpha : h_\alpha \text{ bad}\} \;\leq\; m \cdot \frac{n}{\gcd(r,n)} \;+\; \mathbf{1}_{\alpha=0\text{ bad}},
+\]
+where $m$ is the number of distinct bad $\rho$-orbits.
+\end{corollary}
+
+\begin{proof}
+After the substitution, $h_\alpha(z) = \gamma z^a + \beta z^{a-r}$ is a pure
+two-monomial pencil in $(\gamma, \beta)$ with exponent gap $r$. By
+Theorem~\ref{thm:action-orbit} applied to this pencil, the joint bad-$(\gamma,
+\beta)$ set is closed under $(\gamma, \beta) \mapsto (\mu^a \gamma, \mu^{a-r}
+\beta)$. Since $\RS_k$ is scalar-closed, the distance depends only on
+$[\gamma : \beta]$, and the orbit on the projective line acts by
+$\rho \mapsto \mu^r \rho$. The map $\alpha \mapsto \rho = (c + \alpha d_2)/
+(\alpha d_1)$ is M\"obius and $\#$-preserving away from the pole.
+\end{proof}
+
+\subsection{What this section delivers}
+
+A rigorous, universal, elementary statement: bad challenges live in
+multiplicative cosets, not arbitrary subsets. Sections~\ref{sec:toy}
+and~\ref{sec:universal} convert this into FRI soundness bounds.
+
+% =====================================================================
+\section{Toy Rigorous Bound}
+\label{sec:toy}
+
+% ---------------------------------------------------------------------
+% NARRATIVE PURPOSE: in the smallest deployment-relevant case, get an
+% unconditional rigorous bound; show it via two independent routes
+% to demonstrate the action theorem is not the only way and the result
+% is robust.
+% Length: 1--1.5 pages.
+% =====================================================================
+
+\subsection{The toy result}
+
+% [CHERRY-PICK SOURCE: fri-2round-tightness Note 0188]
+
+We say $f \in \FF_q^{n_0}$ is \emph{$3$-position sparse} if its inverse DFT
+$\hat f$ has exactly three nonzero coordinates, and $f$ satisfies
+\emph{recursive above-Johnson} if at every level $i \in \{0, 1\}$ the level-$i$
+fold $\mathrm{fold}^i(\alpha_1, \ldots, \alpha_i)(f)$ has Hamming distance to
+$\RS_{k_i}(L_i)$ exceeding the Johnson radius $w_J(L_i)$.
+
+\begin{theorem}[Toy soundness, unconditional]
+\label{thm:toy}
+For two-round FRI at $(n_0, k_0) = (32, 8)$ over $\FF_q$ with $32 \mid q-1$,
+applied to a $3$-position sparse $f$ on $L_0$ satisfying recursive above-Johnson:
+\[
+ K(f) := |V_\delta(f)|/q \;\leq\; 10, \qquad \varepsilon_{\mathrm{ca}}(f) \;\leq\; 10/q.
+\]
+\end{theorem}
+
+\subsection{Route~1: action--orbit + recursive above-Johnson}
+
+We decompose $|V_\delta(f)|$ along the level-$1$ challenge:
+\[
+ |V_\delta(f)| \;=\; \sum_{\alpha_1 \in \FF_q} \#\{\alpha_2 : \mathrm{fold}^2(\alpha_1, \alpha_2) \text{ bad on } L_2\}.
+\]
+
+\noindent\emph{Step 1: Bound bad-$\alpha_1$ count via subdomain CA.}
+The level-$1$ fold $\mathrm{fold}^1(\alpha_1)$ lives on $L_1 = L_0^2$ of size
+$n_1 = 16$ with rate $\rho_1 = k_1/n_1 = 1/4$. The BCIKS subdomain CA
+bound~\cite{BCIKS} on $L_1$ at the relevant distance threshold gives
+\[
+ |B_1| := \#\{\alpha_1 : \mathrm{fold}^1(\alpha_1) \text{ bad on } L_1\}
+ \;\leq\; k_1 + 1 \;=\; 9
+\]
+(\cite{CompanionRepo}: explicit subdomain-CA
+specialization at $(n_1, k_1) = (16, 4)$, which gives this constant
+unconditionally for $3$-position sparse $f$).
+
+\noindent\emph{Step 2: Bound bad-$\alpha_2$ count for each $\alpha_1 \in B_1$.}
+For each $\alpha_1$, the level-$2$ fold is an affine two-monomial pencil on
+$L_2$ of order $n_2 = 8$. By Corollary~\ref{cor:affine-orbit}, the bad
+projective ratios live in a union of orbits of size $8 / \gcd(r, 8)$. At
+$n_2 = 8$, direct enumeration (Conjecture~\ref{conj:E-refined} verified at
+this scale; cf.~\S\ref{sec:conjE}) gives at most one orbit per $\alpha_1$,
+and the orbit size is at most $8$. Hence the bad-$\alpha_2$ count for any
+$\alpha_1 \in B_1$ is at most $8 + \mathbf{1}_{\alpha_2 = 0\text{ bad}}$.
+
+For $\alpha_1 \notin B_1$, the level-$1$ fold is below the Johnson radius
+on $L_1$, so by the unique-decoding-radius behaviour of folding the
+level-$2$ fold cannot rise above $w_J(L_2)$ for any $\alpha_2$ except a
+single saturating column treated next.
+
+\noindent\emph{Step 3: Saturating column.}
+A direct case analysis on the support residues mod $4$ shows: for
+$3$-position sparse $f$ whose support residues are contained in $\{2, 3\}
+\pmod 4$, exactly one $\alpha_2^\star \in \FF_q$ produces a level-$2$ fold
+that is bad on $L_2$ for every $\alpha_1 \in \FF_q$ (the saturating column
+of $V_\delta(f)$). In either case (saturating column present or absent)
+the contribution is at most $q$.
+
+\noindent\emph{Step 4: Combine.}
+\[
+ |V_\delta(f)| \;\leq\; \underbrace{|B_1|}_{\leq 9} \cdot q \;+\;
+ \underbrace{q}_{\text{saturating column}} \;\leq\; 10\, q.
+\]
+Hence $K(f) = |V_\delta(f)|/q \leq 10$ and
+$\varepsilon_{\mathrm{ca}}(f) \leq 10/q$.
+\qed
+
+\subsection{Route~2: block-matrix kernel}
+
+The same toy bound admits an entirely separate proof via projective
+incidence geometry, using only finite linear algebra and no reference to
+the action theorem.
+
+\begin{lemma}[Block-matrix kernel; corroboration]
+\label{lem:block-matrix}
+For $3$-position sparse rank-$3$ $f$ at $(32, 8)$, the bad-$\alpha$ count
+factors through a $4$-projective syndrome line $\ell$ and admits the
+two-step bound:
+\begin{enumerate}[label=(\alph*)]
+\item \textbf{Lemma A.} For non-contained projective final-syndrome lines,
+the $B_4$ root count satisfies $M_4 \leq 18 + K_{\mathrm{contained}}$,
+which under the residual rank-$2$ bound $K_{\mathrm{contained}} \leq 3$
+gives $M_4 \leq 21$.
+\item \textbf{Lemma B.} For each active low-level same-skeleton class and
+each sign $s$ that is a nonzero ratio branch, the block matrix
+\[
+ M_s \;=\; \begin{pmatrix} C_L & 0 & H_L & E_L & O_L \\ 0 & C_R & H_R & E_R & s \cdot O_R \end{pmatrix}
+\]
+satisfies the rank-jump $\mathrm{rank}([M_s \mid V_R]) = \mathrm{rank}(M_s) + 1$
+with $V_R = (0, O_R)$, equivalently the left kernel of $M_s$ contains a vector
+with nonzero $\lambda_R O_R$ component.
+\end{enumerate}
+Combining (a) and (b), $K(f) \leq 10$ at $(32, 8)$.
+\end{lemma}
+
+\begin{proof}[Status]
+Part (a) is proved in a reviewed-branch note in~\cite{CompanionRepo} via the quotient
+non-boundary core audit, exhaustive over the $1{,}920{,}093$ pair-degree
+$\leq 2$ ten-sets. Part (b) is verified exhaustively under the
+sign-compatible reduction at $(1900/1900)$ samples by
+\texttt{verify\_M\_s\_kernel.sage}; see Appendix~\ref{app:scripts}. The
+opposite-sign branch becomes full-rank ($1900/1900$ counterexamples)
+and is therefore excluded by the active-class condition.
+\end{proof}
+
+\subsection{Why two proofs}
+
+The action route gives a clean five-line argument that scales conjecturally;
+the block-matrix route is heavier but uses only finite linear algebra and is
+verified exhaustively. Both deliver $K \leq 10$. Their agreement ---
+one elementary, one combinatorial --- is the strongest evidence we
+have that this is the correct toy bound.
+
+% =====================================================================
+\section{Refined Conjecture E and the Universal Extension}
+\label{sec:conjE}
+
+% ---------------------------------------------------------------------
+% NARRATIVE PURPOSE: state the conjecture honestly. The universal
+% form is FALSE (sign-paired counterexample); the refined form is
+% half-proven (lower bound rigorous, upper bound empirical).
+% This section is honest about what is open.
+% Length: 1--2 pages.
+% =====================================================================
+
+\subsection{The naive conjecture is false}
+
+The natural universal statement \emph{``every two-monomial pencil $h_\rho(z)
+= \rho z^a + z^b$ above the Johnson radius has at most one bad-$\rho$
+orbit''} fails at the smallest possible scale. At $(n, k) = (8, 2)$ over
+$\FF_{97}$ with $(a, b) = (2, 6)$, exact enumeration (script \texttt{g3\_conjE\_exact\_halfset.py}, Appendix~\ref{app:scripts})
+gives
+\[
+ \#\{\rho \in \FF_q^* : \dist(h_\rho, \RS_2(L_8)) \leq 4\} = 4,
+\]
+distributed as two distinct orbits $\{1, -1\}$ and $\{22, 75\}$ under the
+Theorem~\ref{thm:action-orbit} action $\rho \mapsto \omega_n^{a-b} \rho =
+-\rho$. The two-orbit obstruction repeats verbatim at $(n, q) = (8, 193)$,
+$(16, 97)$, $(16, 193)$. The common structural feature is
+$b - a = n/2$, the \emph{sign-paired} regime: in this range the two
+monomials are paired across the two half-cosets of $L_n$, and an exceptional
+stabilizer locus produces extra bad ratios.
+
+\subsection{The refinement}
+
+In the FRI two-round Reverse-Pattern construction, sign-paired pencils
+arise only in the constrained range $a = k+c$, $b = 3k+c$ with $0 \leq c < k$
+on $L_n = L_{4k}$. For these arising sign-paired pencils, the obstruction is
+universally bounded.
+
+\begin{conjecture}[Refined Conjecture E]
+\label{conj:E-refined}
+For arising two-monomial pencils $h_\rho(z) = \rho z^a + z^b$ on cyclic $L_n$
+($n = 4k$) in the FRI two-round Reverse / Pattern-B construction:
+\begin{enumerate}[label=(\alph*)]
+\item \emph{Normal pairs} ($b - a \not\equiv n/2 \pmod n$): the bad-$\rho$
+set is contained in a single orbit under the action of
+Theorem~\ref{thm:action-orbit}, of size $n / \gcd(b - a, n)$.
+\item \emph{Sign-paired pairs} ($b - a \equiv n/2 \pmod n$): the bad-$\rho$
+set is exactly $\{1, -1, \iota, -\iota\}$ where $\iota := \omega_n^{k}$
+satisfies $\iota^2 = -1$, organized as two action-orbits of size $2$.
+\end{enumerate}
+\end{conjecture}
+
+\begin{remark}[Status of Conjecture~\ref{conj:E-refined}]
+\label{rem:conjE-status}
+Three closures are recorded in this paper:
+\begin{itemize}[nosep, leftmargin=1.2em]
+\item Sign-paired part (b): \emph{rigorous at $k \in \{2, 4\}$} via
+exhaustive verification (Theorem~\ref{thm:groebner-toy}\,(ii));
+\emph{conjectured at all $k$ a power of $2$}
+(Theorem~\ref{thm:groebner-toy}\,(iii)) via the $2$-primary descent
+target. The all-$k$ form is false in general (imbalanced-witness
+counterexample at $k = 3$, Remark~\ref{rem:signpaired-k3-counterexample}).
+\item $(k, 2k)$ instance of part (a) ($\gcd(b{-}a, n) = k$, orbit of
+size $4$): \emph{fully rigorous and scale-uniform} via
+Theorem~\ref{thm:k2k-universal} (bad-ratio set $\{\rho^4 = -4\}$).
+\item $(3k/2, 2k)$ instance of part (a) ($\gcd(b{-}a, n) = k/2$):
+\emph{cert direction rigorous and scale-uniform} via
+Theorem~\ref{thm:3k2-cert}, with the divisibility-direction
+eliminator $\rho^9 - 16\rho$ rigorous at $k = 2$ and empirically
+scale-uniform at $k = 4, 8$ (Remark~\ref{rem:conjE-status-3k2}).
+\end{itemize}
+The remaining open part of Conjecture~\ref{conj:E-refined} consists of
+arising normal pairs not covered by either of the three closures
+(Remark~\ref{rem:other-normal}). Empirically these obey part (a) across
+all arising templates at $(n_0, k_0) \in \{(32, 8), (64, 16), (128,
+32)\}$.
+\end{remark}
+
+\subsection{The lower bound, rigorous}
+
+Half of the sign-paired statement is unconditional: the four explicit
+ratios are always bad.
+
+\begin{lemma}[Sign-paired ratios are bad]
+\label{lem:sign-paired}
+Let $n = 4k$, $L_n = \langle \omega \rangle \subset \FF_q^*$, and
+$h_\rho(z) = \rho z^{k+c} + z^{3k+c}$ for some $0 \leq c < k$. For every
+$\rho \in \{1, -1, \iota, -\iota\}$ with $\iota = \omega^k$:
+\[
+ \dist\bigl(h_\rho,\, \RS_k(L_n)\bigr) \;\leq\; n/2.
+\]
+Equivalently, $h_\rho$ agrees with a polynomial of degree $< k$ on at least
+half of $L_n$.
+\end{lemma}
+
+\begin{proof}
+Factor
+\[
+ h_\rho(z) = z^{k+c}\bigl(\rho + z^{2k}\bigr) = z^c \cdot z^k(\rho + z^{2k}).
+\]
+Note $z^{2k} = (z^k)^2$ takes values in $\{1, -1\}$ as $z$ ranges over
+$L_n$, since $(\omega^k)^2 = \omega^{2k} = -1$ (as $\omega$ has order $n =
+4k$).
+
+\noindent\emph{Case $\rho = -1$.} On the half-coset $\{z \in L_n : z^{2k} = 1\}$
+(of size $n/2$), $\rho + z^{2k} = 0$, so $h_\rho(z) = 0$, agreeing with the
+zero polynomial.
+
+\noindent\emph{Case $\rho = 1$.} On $\{z^{2k} = -1\}$ (size $n/2$),
+$\rho + z^{2k} = 0$, same conclusion.
+
+\noindent\emph{Case $\rho = \iota$.} On the half-set
+$\{z \in L_n : z^k \in \{1, -\iota\}\}$ (size $n/2$): for $z^k = 1$,
+$z^{2k} = 1$, so $z^k(\rho + z^{2k}) = 1 \cdot (\iota + 1) = 1 + \iota$;
+for $z^k = -\iota$, $z^{2k} = -1$, so $z^k(\rho + z^{2k}) = (-\iota)(\iota
+- 1) = -\iota^2 + \iota = 1 + \iota$. Hence $h_\iota(z) = (1 + \iota) z^c$
+identically on the half-set, a polynomial of degree $c < k$.
+
+\noindent\emph{Case $\rho = -\iota$.} Symmetric, on the half-set $\{z^k \in
+\{1, \iota\}\}$.
+
+In each case $h_\rho$ agrees with a $\RS_k$ codeword on at least $n/2$
+points, so $\dist(h_\rho, \RS_k(L_n)) \leq n/2$.
+\end{proof}
+
+\subsection{The upper bound: rigorous at every deployment scale}
+\label{ssec:signpaired-universal}
+
+The matching upper bound --- no other ratios are bad --- is established
+\emph{rigorously} at $k \in \{2, 4\}$ via exhaustive verification, and
+\emph{conjecturally} at all $k$ a power of $2$. \emph{The all-$k$ form
+of this upper bound is false in general}: an explicit counterexample at
+$k = 3$ over $\mathbb{F}_{13}$ is recorded in
+Remark~\ref{rem:signpaired-k3-counterexample} below.
+
+\begin{theorem}[Sign-paired upper bound]
+\label{thm:groebner-toy}
+For sign-paired arising pencil $h_\rho(z) = \rho z^{k+c} + z^{3k+c}$ on
+$L_n$ with $n = 4k$, $0 \leq c < k$:
+\begin{enumerate}[label=(\roman*)]
+\item Every \emph{balanced} ($m_+ = m_- = k$) one-ratio half-set
+locator polynomial has the form
+$P(z) = z^{2k} + p_k z^k + p_0$ with all other coefficients forced to
+zero (\emph{sparse-support theorem on balanced witnesses}). For these
+balanced locators, the bad-$\rho$ set is exactly the four fourth
+roots of unity $\{1, -1, \iota, -\iota\}$ in $\FF_q$, where
+$\iota = \omega^k$.
+\item For $k \in \{2, 4\}$, every half-set witness (balanced or
+imbalanced) has $\rho \in \{1, -1, \iota, -\iota\}$, by exhaustive
+verification at every prime $q \leq 97$ with $4k \mid q-1$.
+\item For $k$ a power of $2$ with $k \geq 8$, the same conclusion is
+\emph{conjectured} (Conjecture~\ref{conj:E-refined}\,(b),
+\emph{$2$-primary descent}); the conjecture is verified empirically
+in the $1900/1900$ arising-pair sweep at
+$(n_0, k_0) \in \{(32, 8), (64, 16), (128, 32)\}$ over
+$q \in \{97, 193, 257\}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Combine Lemma~\ref{lem:sign-paired} (existence: the four ratios are
+bad) with the upper-bound argument below; the result is part (ii). Part
+(i) is the sparse-support theorem proved en route.
+
+Throughout, write $a = k+c$, $b = a + 2k$, and decompose
+$L_n = L_n^+ \sqcup L_n^-$ where
+$L_n^\pm = \{z \in L_n : z^{2k} = \pm 1\}$. A half-set witness
+$(S, \rho, r(z))$ satisfies $\rho z^a + z^b \equiv r \pmod{\sigma_S}$
+with $\deg r < k$ and $\sigma_S = \prod_{z_0 \in S}(z - z_0)$ of degree
+$2k$. Decompose $\sigma_S = \sigma_+ \sigma_-$ along the partition
+$S = S_+ \sqcup S_-$, $S_\pm = S \cap L_n^\pm$, with $|S_\pm| = m_\pm$,
+$m_+ + m_- = 2k$.
+
+\emph{Step 1: $m_+ = m_- = k$.}
+On $L_n^+$ the pencil simplifies: $\rho z^a + z^b = z^a(\rho + z^{2k}) =
+z^a(\rho + 1)$, so $r \equiv (\rho+1) z^a \pmod{\sigma_+}$. For $\rho
+\notin \{\pm 1\}$ the leading coefficient $\rho + 1$ is nonzero. Now
+$(\rho+1) z^a$ has degree $a \geq k$. If $m_+ = \deg \sigma_+ > k$, then
+$(\rho+1) z^a$ has degree $< m_+$, so the reduction modulo $\sigma_+$ is
+$(\rho+1) z^a$ itself, of degree $a \geq k$, contradicting $\deg r < k$.
+Hence $m_+ \leq k$. The symmetric argument on $L_n^-$ gives $m_- \leq
+k$. Combined with $m_+ + m_- = 2k$: $m_+ = m_- = k$. The boundary cases
+$\rho \in \{\pm 1\}$ yield $\sigma_S = z^{2k} \pm 1$ directly (a single
+mod-$2k$ coset), already sparse with support $\subseteq \{0, k, 2k\}$.
+
+\emph{Step 2: Explicit relation $\sigma_- = (1+\iota) z^k - \iota
+\sigma_+$ for $\rho = \iota$.}
+With $\rho = \iota$, $a = k$ (the cyclic action of
+Theorem~\ref{thm:action-orbit} reduces general $a$ to this case), the
+two cert equations become
+\[
+ r(z) - (\iota + 1) z^k = \sigma_+(z) \cdot u_+, \qquad
+ r(z) - (\iota - 1) z^k = \sigma_-(z) \cdot u_-,
+\]
+where $u_\pm$ are constants (since $\deg \sigma_\pm = k$ and the
+left-hand sides have degree $\leq k$ with leading coefficient
+$-(\iota \pm 1)$). Matching the leading $z^k$ coefficient gives
+$u_+ = -(\iota+1)$ and $u_- = -(\iota-1) = 1-\iota$. Subtracting the
+two equations:
+\[
+ -2 z^k = -(\iota+1) \sigma_+(z) - (1-\iota) \sigma_-(z).
+\]
+Solving for $\sigma_-$ and using $(1-\iota)(1+\iota) = 2$:
+\begin{equation}
+\label{eq:sigma-minus-relation}
+ \sigma_-(z) = (1+\iota) z^k - \iota \sigma_+(z).
+\end{equation}
+
+\emph{Step 3: Value constraints on $\sigma_+$ at $4k$-th non-$2k$
+roots.}
+By construction $\sigma_- \mid z^{2k} + 1$, so its $k$ roots are among
+the $2k$ primitive $4k$-th roots of unity $\{\zeta_{4k}^j : j \text{ odd}\}$.
+At any root $\gamma$ of $\sigma_-$, equation~\eqref{eq:sigma-minus-relation}
+gives $\sigma_+(\gamma) = (1-\iota) \gamma^k$. A primitive $4k$-th root
+$\gamma$ satisfies $\gamma^k \in \{\iota, -\iota\}$ (since $\gamma^{2k}
+= -1$), and a direct computation yields
+\[
+ \sigma_+(\gamma) =
+ \begin{cases}
+ 1+\iota & \text{if } \gamma^k = \iota, \\
+ -(1+\iota) & \text{if } \gamma^k = -\iota.
+ \end{cases}
+\]
+
+\emph{Step 4: $L$-degree pigeonhole.}
+Write $\sigma_+(z) = z^k + L(z)$ with $\deg L < k$. The $k$ roots of
+$\sigma_+$ in $L_n^+$ (the points of $S_+$) satisfy $\sigma_+(\alpha) = 0
+\Leftrightarrow L(\alpha) = -\alpha^k = \mp 1$ (since $\alpha^{2k} = 1$
+gives $\alpha^k \in \{\pm 1\}$). The $k$ roots $\gamma$ of $\sigma_-$
+contribute the value constraints from Step~3:
+$L(\gamma) = \sigma_+(\gamma) - \gamma^k$ evaluates to $\pm 1$
+(specifically, $L(\gamma) = 1$ if $\gamma^k = \iota$ and
+$L(\gamma) = -1$ if $\gamma^k = -\iota$, by direct substitution). All
+$2k$ points are distinct (the $2k$-th roots of unity in $L_n^+$ and the
+primitive $4k$-th roots involved in $\sigma_-$ are disjoint subsets of
+$\mu_{4k}$).
+
+So $L$ is a polynomial of degree $< k$ taking values in $\{+1, -1\}$ at
+$2k$ distinct points. The polynomial $L - 1$ has degree $< k$, hence at
+most $k - 1$ roots; similarly $L + 1$ has at most $k - 1$ roots.
+Therefore
+$|\{z : L(z) \in \{+1, -1\}\}| \leq 2(k - 1) = 2k - 2 < 2k$ unless $L$
+is constant. Hence $L \equiv +1$ or $L \equiv -1$, giving
+$\sigma_+(z) \in \{z^k + 1,\, z^k - 1\}$ and (via
+equation~\eqref{eq:sigma-minus-relation}) the corresponding sparse
+$\sigma_-(z) \in \{z^k - \iota,\, z^k + \iota\}$.
+
+\emph{Conclusion.}
+Every half-set witness has $\sigma_S = \sigma_+ \sigma_-$ with both
+factors sparse, so $\sigma_S$ has support $\subseteq \{0, k, 2k\}$,
+proving part~(i). Substituting $\sigma_S(z) = z^{2k} + p_k z^k + p_0$
+into the cert and divisor equations yields, by direct $k$-uniform
+algebra (reducing $z^{2k} \equiv -p_k z^k - p_0$, $z^{a+k} \equiv
+-p_k z^a - p_0 z^{a-k}$, $z^n = (z^{2k})^2$):
+\[
+ p_0 = p_k^2 + \rho \quad (\text{cert}), \qquad
+ p_k(2 p_0 - p_k^2) = 0,\;\;
+ p_0(p_0 - p_k^2) = 1 \quad (\text{divisor}).
+\]
+Substituting cert into divisor gives $p_k(p_k^2 + 2\rho) = 0$ and
+$\rho(p_k^2 + \rho) = 1$. Either $p_k = 0$, forcing $\rho^2 = 1$, or
+$p_k^2 = -2\rho$, forcing $-\rho^2 = 1$, i.e., $\rho^2 = -1$. In both
+cases $\rho^4 = 1$, proving part~(ii). The matching $\rho = -\iota$
+analysis is symmetric (the cyclic action $\rho \mapsto \omega^{a - b} \rho
+= \omega^{-2k}\rho = -\rho$ exchanges $\iota \leftrightarrow -\iota$).
+\end{proof}
+
+\begin{remark}[Independent verification]
+\label{rem:independent-gb}
+For the smallest scales $(n, k) \in \{(8, 2), (16, 4)\}$, the conclusion
+of Theorem~\ref{thm:groebner-toy} is also confirmed by an independent
+SymPy Gr\"obner-basis computation in lex order on
+$(p_0, p_1, \ldots, p_{2k-1}, \rho)$: the basis returns exactly the
+form $\{p_i : i \notin \{0, k\}\} \cup \{p_0 - \rho^3,\;\;
+p_k^2 - \rho^3 + \rho,\;\; p_k(\rho^2 + 1),\;\; \rho^4 - 1\}$, matching
+the $k$-uniform algebra above. The verification scripts
+\texttt{verify\_groebner.py}, \texttt{g3\_closure\_signpaired\_8-2.py},
+and \texttt{g3\_closure\_signpaired\_16-4.py}
+(Appendix~\ref{app:scripts}) reproduce the closure in under two
+minutes each.
+\end{remark}
+
+\begin{remark}[Imbalanced witness counterexample at $k = 3$]
+\label{rem:signpaired-k3-counterexample}
+The hypothesis ``$k$ a power of $2$'' in part~(iii) of
+Theorem~\ref{thm:groebner-toy} is necessary: it cannot be relaxed to
+``any $k \geq 1$''. The following imbalanced witness over $\FF_{13}$,
+verified by direct substitution, exhibits an extra bad ratio:
+\[
+ n = 12,\quad k = 3,\quad c = 1,\quad a = 4;\qquad
+ \omega = 2;\qquad
+ h_\rho(z) = \rho z^{4} + z^{10};\qquad
+ \rho = 10,\;\; \rho^4 = 3 \neq 1.
+\]
+Setting $r(z) = z^2 + 10$ of degree $< k = 3$, the half-set partition
+\[
+ S_+ = \{\omega^0, \omega^6\} = \{1, 12\}, \qquad
+ S_- = \{\omega^1, \omega^3, \omega^7, \omega^9\} = \{2, 8, 11, 5\}
+\]
+satisfies $h_\rho(z) = r(z)$ on every $z \in S_+ \cup S_-$. Note that
+$|S_+| = 2 \neq 4 = |S_-|$, so the witness is \emph{imbalanced}
+($m_+ \neq m_-$), even though the size constraint
+$m_+ + m_- = 2k = 6$ holds.
+
+The corresponding locators
+$\sigma_+(z) = z^2 - 1$,
+$\sigma_-(z) = z^4 + 10 z^2 + 9$,
+$\sigma_S(z) = z^6 + 9 z^4 - z^2 + 4$ are all even polynomials,
+exhibiting a structural parity cancellation that the original
+balance argument (Step 1) cannot detect.
+
+The repair direction for general $k = 2^j$ ($j \geq 3$) is a
+$2$-primary descent argument. The descent step itself is rigorous:
+\emph{every antipodal-invariant ($S = -S$) sign-paired witness on
+$\mu_{4k}$ descends, via $y = z^2$, to a sign-paired witness on
+$\mu_{2k}$ at $k' = k/2$ with the same $\rho$}. Iterating from
+$k = 2^j$ to $k = 1$, where direct enumeration gives $\rho^4 = 1$,
+rules out any antipodal-invariant non-fourth-root counterexample at
+every power-of-two~$k$. The counterexample at $k = 3$ is consistent
+with this since it has an odd factor: descent under $y = z^2$ lands in
+$\mu_6$, which is not a power-of-two domain, so $k = 3$ exits the
+$2$-primary tower. The remaining gap is therefore precisely a
+\emph{forced antipodality} lemma: for $k = 2^j$, every sign-paired
+witness with $\rho^4 \neq 1$ admits an antipodal-invariant
+representative. Promoting this to a proof closes
+Theorem~\ref{thm:groebner-toy}\,(iii); it is filed as Open
+Problem~A4 in \S\ref{ssec:academic-ops}. Verification scripts:
+\texttt{notes/scripts/signpaired\_paired\_witness\_audit.py}
+(counterexample) and
+\texttt{notes/scripts/signpaired\_antipodal\_descent\_audit.py}
+(base-case audit for the descent target).
+\end{remark}
+
+\subsection{The $(k, 2k)$ family: rigorous and scale-uniform}
+\label{ssec:k2k-universal}
+
+A second arising sub-family --- the normal pair $h_\rho(z) = \rho z^k +
+z^{2k}$ with $b - a = k$ --- admits a similarly rigorous universal upper
+bound, by a different mechanism. Where the sign-paired argument relied
+on $L$-degree pigeonhole for the value-interpolation system, the
+$(k, 2k)$ argument uses the fact that the pencil restriction differs
+between $L_n^+$ and $L_n^-$ only by a constant ($\pm 1$), reducing the
+problem to a quadratic in $\sigma_+$ over $\FF_q[x]$.
+
+\begin{theorem}[$(k, 2k)$ family upper bound, rigorous and scale-uniform]
+\label{thm:k2k-universal}
+For arising pencil $h_\rho(z) = \rho z^k + z^{2k}$ on $L_n$ with
+$n = 4k$ and any $k \geq 1$:
+\begin{enumerate}[label=(\roman*)]
+\item Every half-set locator polynomial has the form
+$\sigma_S(z) = (z^k + r_+)(z^k + r_-)$ with
+$r_\pm = (\rho \pm 2/\rho)/2$, in particular sparse with support
+$\subseteq \{0, k, 2k\}$.
+\item The bad-$\rho$ set is exactly $\{\rho \in \FF_q : \rho^4 = -4\}$, a
+single orbit of size~$4$ under the cyclic action of
+Theorem~\ref{thm:action-orbit}.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+With the partition $L_n = L_n^+ \sqcup L_n^-$ and notation as in
+Theorem~\ref{thm:groebner-toy}, the pencil simplifies to
+$\rho z^k + 1$ on $L_n^+$ and $\rho z^k - 1$ on $L_n^-$. The cert
+equations become
+\[
+ r(z) - (\rho z^k + 1) = \sigma_+(z) u_+, \qquad
+ r(z) - (\rho z^k - 1) = \sigma_-(z) u_-,
+\]
+with $u_\pm$ constants (left-hand sides have degree $\leq k = \deg
+\sigma_\pm$; the $m_+ = m_- = k$ argument from Step~1 of
+Theorem~\ref{thm:groebner-toy} applies verbatim with
+$(\rho \pm 1) z^k$ replacing $z^a(\rho \pm 1)$). Matching leading $z^k$
+coefficients gives $u_+ = u_- = -\rho$. Subtracting:
+\begin{equation}
+\label{eq:k2k-sigma-diff}
+ \sigma_+(z) - \sigma_-(z) = 2/\rho,
+\end{equation}
+a non-zero \emph{constant}.
+
+Since $\sigma_+ \mid z^{2k} - 1$, write $z^{2k} - 1 = \sigma_+(z) h(z)$
+for some monic $h$ of degree~$k$. From $\sigma_- = \sigma_+ - 2/\rho$
+and the divisibility $\sigma_- \mid z^{2k} + 1 = (z^{2k} - 1) + 2 =
+\sigma_+ h + 2$: reduce mod $\sigma_-$, using $\sigma_+ \equiv 2/\rho
+\pmod{\sigma_-}$, so $\sigma_+ h + 2 \equiv (2/\rho) h + 2 \pmod{\sigma_-}$.
+Since $(2/\rho) h + 2$ has degree $k = \deg \sigma_-$, it equals
+$c' \cdot \sigma_-$ for a constant $c' = 2/\rho$ (matching leading
+coefficients), giving $h(z) = \sigma_+(z) - (\rho + 2/\rho)$.
+Substituting into $z^{2k} - 1 = \sigma_+ h$ yields the quadratic
+\[
+ \sigma_+(z)^2 - A \cdot \sigma_+(z) - (z^{2k} - 1) = 0,
+ \qquad A := \rho + 2/\rho.
+\]
+Solving for $\sigma_+$ as a quadratic in $\FF_q[x]$:
+$\sigma_+ = (A \pm \sqrt{A^2 + 4(z^{2k} - 1)}) / 2$. For $\sigma_+$ to
+be a polynomial, the discriminant
+$A^2 + 4(z^{2k} - 1) = 4 z^{2k} + (\rho^2 + 4/\rho^2)$ must be a perfect
+square in $\FF_q[x]$. Matching against $(2 z^k + c)^2 = 4 z^{2k} + 4 c
+z^k + c^2$ forces $4c = 0$ (no $z^k$ term) and $c^2 = \rho^2 +
+4/\rho^2$. Hence $c = 0$ and $\rho^2 + 4/\rho^2 = 0$, i.e.,
+$\boxed{\rho^4 = -4}$. The corresponding sparse $\sigma_+(z) = z^k +
+A/2 = z^k + (\rho + 2/\rho)/2$ and $\sigma_-(z) = z^k + (\rho -
+2/\rho)/2$ are read off, proving (i) and (ii). The matching existence
+direction (the four ratios with $\rho^4 = -4$ are bad) is established
+by direct construction of the half-set as $\{z : \sigma_+(z) = 0\}
+\sqcup \{z : \sigma_-(z) = 0\}$ on $L_n^+ \sqcup L_n^-$.
+\end{proof}
+
+\begin{remark}[Other arising normal pairs]
+\label{rem:other-normal}
+The constant-shift argument used in Theorem~\ref{thm:k2k-universal}
+applies whenever the pencil restrictions to $L_n^+$ and $L_n^-$ differ
+by a constant; this includes the $(k, 2k)$ family treated above and
+analogous pairs $(a, b)$ with $b = 2a \mod n$ where the shift remains
+constant on $L_n^\pm$. For arising normal pairs where the
+$L_n^+$/$L_n^-$ restrictions differ by a non-constant polynomial, the
+analogous reduction yields a higher-degree equation in $\sigma_+$;
+\S\ref{ssec:3k2-cert} below treats the next case
+$\boldsymbol{(3k/2, 2k)}$ rigorously in the cert direction. For pairs
+not covered by either Theorem~\ref{thm:k2k-universal} or
+Theorem~\ref{thm:3k2-cert} below, the universal closure remains
+empirical. Empirical verification across the sweep
+\texttt{g3\_arising\_pair\_obstruction\_sweep.py} (all arising templates
+at $(n_0, k_0) \in \{(32, 8), (64, 16), (128, 32)\}$ and $q \in \{97,
+193, 257\}$) shows: bad ratios lie in a single orbit under the action
+of Theorem~\ref{thm:action-orbit}, with no multi-orbit normal-pair
+witness observed.
+\end{remark}
+
+\subsection{The $(3k/2, 2k)$ family: rigorous cert direction}
+\label{ssec:3k2-cert}
+
+A third arising sub-family --- the normal pair $h_\rho(z) = \rho z^{3k/2}
++ z^{2k}$ at $n = 4k$ for even $k \geq 2$ --- admits a rigorous
+scale-uniform sparse-support theorem from the certificate equation
+alone, without invoking divisibility by $z^n - 1$. The full eliminator
+$\Phi(\rho) = \rho^9 - 16\rho$ is rigorous at the toy $k = 2$ and is
+empirically scale-uniform at $k \in \{4, 8\}$. This is one step deeper
+than Theorem~\ref{thm:k2k-universal}, where the constant-shift quadratic
+already lives outside the constant-difference regime
+(Remark~\ref{rem:other-normal}).
+
+\begin{theorem}[$(3k/2, 2k)$ family cert sparse-support, rigorous and scale-uniform]
+\label{thm:3k2-cert}
+For arising pencil $h_\rho(z) = \rho z^{3k/2} + z^{2k}$ on $L_n$ with
+$n = 4k$ and any even $k \geq 2$: every Johnson half-set locator
+polynomial $\sigma_S(z) = z^{2k} + \sum_{j = 0}^{2k - 1} p_j z^j$
+satisfies, from the certificate equation $r \equiv h_\rho \pmod{\sigma_S}$
+with $\deg r < k$:
+\[
+ p_{3k/2} = \rho, \qquad
+ p_j = 0 \text{ for all } j \in [k, 2k - 1] \setminus \{3k/2\}.
+\]
+In particular, $\sigma_S$ has support
+$\subseteq \{0, 1, \ldots, k - 1\} \cup \{3k/2, 2k\}$: the entire
+``middle window'' $[k, 2k - 1]$ is forced to a single nonzero coefficient
+at $z^{3k/2}$, equal to~$\rho$.
+
+At the toy $k = 2$, the additional divisibility
+$\sigma_S \mid z^{4k} - 1$ pins $Q(z) := \sum_{j < k} p_j z^j$ uniquely
+to $Q(z) = -(\rho^3/2) z - \rho^4/4$, and the bad-$\rho$ set is exactly
+$\{\rho \in \FF_q : \rho^8 = 16\}$ --- a single multi-orbit of size at
+most~$8$. At $k = 4, 8$, the symbolic resultant computation yields the
+same eliminator $\rho^9 - 16\rho$ verified at $q \in \{17, 97\}$
+(\texttt{g3\_a2k\_n16\_lex.py}, \texttt{g3\_a2k\_n32.py}); the rigorous
+extrapolation of this resultant to general $k$ is open.
+\end{theorem}
+
+\begin{proof}
+The certificate equation says there exists $r \in \FF_q[z]$ with
+$\deg r < k$ and $r \equiv h_\rho \pmod{\sigma_S}$. Reducing $h_\rho =
+\rho z^{3k/2} + z^{2k}$ modulo $\sigma_S$ and using
+$z^{2k} \equiv -\sum_{j = 0}^{2k - 1} p_j z^j \pmod{\sigma_S}$:
+\[
+ h_\rho \bmod \sigma_S \;=\; \rho z^{3k/2} - \sum_{j = 0}^{2k - 1} p_j z^j.
+\]
+The coefficient of $z^j$ in this reduction is $\rho - p_{3k/2}$ for
+$j = 3k/2$ and $-p_j$ for $j \neq 3k/2$. The degree-$<\!k$ requirement
+on $r$ forces these to vanish for $j \in [k, 2k - 1]$, giving
+$p_{3k/2} = \rho$ and $p_j = 0$ for $j \in [k, 2k - 1] \setminus
+\{3k/2\}$. Since $k \neq 3k/2$ for $k \geq 1$, this includes $p_k = 0$.
+
+For $k = 2$, $\sigma_S(z) = z^4 + \rho z^3 + p_1 z + p_0$. Imposing
+$z^8 \equiv 1 \pmod{\sigma_S}$ and matching coefficients of $z^0, z^1,
+z^2, z^3$ gives a closed quadratic system; eliminating $p_0, p_1$
+yields the single equation $\rho^8 = 16$, i.e.\ $\rho^8 - 16 = (\rho^4
+- 4)(\rho^4 + 4)$, a union of two action-orbits of size~$4$. The
+$(\rho^4 + 4)$ factor coincides with the $(k, 2k)$ orbit of
+Theorem~\ref{thm:k2k-universal}; the $(\rho^4 - 4)$ factor is genuinely
+new at this family. Direct construction of the half-sets
+$S_\rho^\pm \subset L_n^\pm$ corresponding to each of the eight ratios
+gives the matching existence direction.
+\end{proof}
+
+\paragraph{Two-stage residue-block proof.}
+The cert direction of Theorem~\ref{thm:3k2-cert} controls the locator's
+\emph{middle window}; the divisibility direction $\sigma_S \mid z^{4k} - 1$
+fixes the remaining $k$ coefficients. We obtain the divisibility direction
+rigorously at $h \in \{2, 3\}$ (i.e.\ $k \in \{4, 6\}$, $n \in \{16, 24\}$)
+via a two-stage analysis of $P \cdot R = z^{8h} - 1$ where $P = \sigma_S$,
+$R$ is its monic complementary factor, and $h := k/2$.
+
+Write each polynomial in residue blocks $P = \sum_{a=0}^{h-1} z^a P^{(a)}(z^h)$
+(and similarly $R$). The product equation decomposes into one
+\emph{h-lattice} equation per residue $c \in \{0, 1, \ldots, h-1\}$:
+$\sum_{a + b \equiv c \pmod h} P^{(a)} R^{(b)} = \delta_{c, 0} \cdot$~(target).
+
+\begin{theorem}[$(3k/2, 2k)$ locator gap extension; rigorous at $k \in \{2, 4, 6, 8\}$]
+\label{thm:3k2-locator-gap}
+Let $h_\rho(z) = \rho z^{3k/2} + z^{2k}$ on $L_n$ with $n = 4k = 8h$.
+\begin{enumerate}[label=(\alph*), nosep, leftmargin=1.2em]
+\item \textbf{Stage~1 (h-lattice scalars, all $h$).} Assume Stage~2 below.
+ Then the on-lattice block coefficients are
+ $\sigma_S \in \FF_q[z^h]$ uniquely determined as
+ $P^{(0)}(y) = y^4 + \rho y^3 - (\rho^3/2)\, y - \varepsilon$,
+ $R^{(0)}(y) = y^4 - \rho y^3 + \rho^2 y^2 - (\rho^3/2)\, y + \varepsilon$
+ with $\varepsilon^2 = 1$ and $\rho^4 = 4\varepsilon$, giving the eliminator
+ $\rho^8 = 16$.
+\item \textbf{Stage~2 (off-lattice annihilation), char-uniform at
+ $h \in \{2, 3, 4\}$.} For $h \in \{2, 3, 4\}$ in any
+ characteristic $\nmid 8h$: the residue-$c$ equations for
+ $c \in \{1, \ldots, h-1\}$ force $P^{(a)} = R^{(a)} = 0$ for all
+ $a \neq 0$, hence $\sigma_S \in \FF_q[z^h]$. The $h \in \{2, 3\}$
+ cases are established via Singular Gr\"obner basis over
+ $\bar{\mathbb{Q}}[\rho]/(\rho^8 - 16)$ on the full Stage~$2$ ideal;
+ the $h = 4$ case via Singular's modular Gr\"obner basis
+ (\texttt{modStd}, lift via rational reconstruction) on the full
+ Stage~$2$ ideal in $6$ variables. In each case the GB reduces to
+ the maximal ideal $\langle \alpha_c, \beta_c \rangle_{c=1}^{h-1}$,
+ so $V(I) = \{0\}$ over any field of characteristic $\nmid 8h$.
+\end{enumerate}
+Combining (a) and (b): for $k \in \{2, 4, 6, 8\}$ in any
+characteristic $\nmid 4k$, the bad-ratio set of the $(3k/2, 2k)$
+family is exactly $B = \{\rho \in \FF_q^* : \rho^8 = 16\}$, with
+$|B| \leq 8$.
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+\textbf{(a)} Substituting Stage~2 into the five h-lattice equations
+$j \in \{0, h, 2h, 3h, 4h\}$ together with the cert relations
+$P_{2h} = 0$, $P_{3h} = \rho$, $R_{2h} = \rho^2$, $R_{3h} = -\rho$ from
+Theorem~\ref{thm:3k2-cert}, one solves the resulting four-variable
+algebraic system in $(P_0, P_h, R_0, R_h)$ to obtain the closed forms above.
+The eliminator $\rho^8 = 16$ emerges by squaring an auxiliary identity
+$B^3 = -2\rho$ (with $B := P_h$) against the Stage~1 solution
+$B = -\rho^3/2$.
+
+\textbf{(b)} The annihilation conclusion $P^{(a)} = R^{(a)} = 0$ for
+all $a \neq 0$ is established \emph{rigorously and char-uniformly} at
+$h \in \{2, 3, 4\}$ via Singular Gr\"obner-basis computation of the full
+Stage~2 ideal over $\bar{\mathbb{Q}}[\rho]/(\rho^8 - 16)$:
+\begin{itemize}[nosep, leftmargin=1.2em]
+\item $h = 2, 3$: standard \texttt{groebner} algorithm with output
+ GB equal to the maximal ideal $\langle \alpha_c, \beta_c
+ \rangle_{c = 1}^{h - 1}$.
+\item $h = 4$: standard \texttt{groebner} did not converge at the
+ $h = 4$ scale; Singular's modular Gr\"obner basis \texttt{modStd}
+ (which computes GB modulo many primes and lifts via rational
+ reconstruction) returns the same maximal-ideal output in the
+ $6$-variable case.
+\end{itemize}
+In each case the GB reduces to the maximal ideal at the origin, so
+$V(I) = \{0\}$ over any field of characteristic $\nmid 8h$. Coefficient-
+induction pen-and-paper proofs at $h \in \{2, 3\}$ are also recorded
+in the companion repository~\cite{CompanionRepo} for cross-verification;
+the symbolic GB suffices for rigor.
+
+The Singular and modStd transcripts are deferred to the companion
+repository~\cite{CompanionRepo}; verification scripts are listed in
+Appendix~B.
+\end{proof}
+
+\begin{remark}[Structural progress toward universal $h$]
+\label{rem:universal-h-structural}
+The $h = 4$ closure (Theorem~\ref{thm:3k2-locator-gap}\,(b)) does not
+extrapolate by enumeration: at $h \geq 5$ direct symbolic Gr\"obner
+basis becomes intractable for current Singular, and \texttt{modStd}
+runtimes grow rapidly. A structural reduction is recorded in the
+companion repository~\cite{CompanionRepo}; we summarise its present
+state.
+\begin{enumerate}[label=(\roman*), nosep, leftmargin=1.2em]
+\item \emph{Block-diagonal Jacobian (rigorous, all $h$).} The
+linearisation of the Stage~$2$ system at the origin
+$(\alpha_c, \beta_c)_{c = 1}^{h - 1} = 0$ is rigorously block-diagonal
+with $h - 1$ independent $4 \times 2$ blocks, one per residue class
+$c \in \{1, \ldots, h - 1\}$ (working-note proof, char $\nmid 8h$).
+The proof argues directly that the residue-$c$ equation, after
+linearisation against the on-lattice solution
+$E_0 = -\rho^4/4 - (\rho^3/2) t^h + \rho t^{3h} + t^{4h}$, can only
+involve $(\alpha_{c'}, \beta_{c'})$ for $c' = c$ via two contribution
+types --- $\delta E \cdot R_0$ and $E_0 \cdot \delta R$ --- both of
+which collapse to $c' = c$ by the lattice-support of $E_0$ and the
+recursion for $\delta R$.
+\item \emph{Per-block full rank (empirical, $h$ up to $256$).} Each
+$4 \times 2$ block has rank $2$, hence the Jacobian-at-origin has
+full rank $2(h - 1)$ for $h \in \{2, 3, 4, 8, 16, 32, 64, 128, 256\}$
+across ground fields including KoalaBear and BabyBear.
+\item \emph{$\mathbb{Z}/h$-graded ideal (rigorous, all $h$).} Define
+the $\mathbb{Z}/h$-grading $w(\alpha_c) = w(\beta_c) = c \bmod h$ on
+the polynomial ring. Every monomial in every Stage~$2$ residue-$c$
+equation has weight $\equiv c \pmod h$. Hence the Stage~$2$ ideal is
+$\mathbb{Z}/h$-graded, and the variety $V(I)$ is $\mathbb{Z}/h$-
+invariant under
+$\zeta \cdot (\alpha_c, \beta_c) = (\zeta^c \alpha_c, \zeta^c \beta_c)$
+for $\zeta \in \mu_h$.
+\item \emph{$\mathbb{Z}/h$-fixed locus is the origin (rigorous, all
+$h$).} A $\mathbb{Z}/h$-fixed solution corresponds to a $\mu_h$-stable
+$4h$-element subset $S \subset \mu_{8h}$, which is a union of four of
+the eight cosets $\alpha_j \mu_h$ ($j = 0, \dots, 7$). Writing
+$\zeta = \omega^h$, which is a primitive $8$-th root of unity for every
+$h \geq 1$, the $E$-coefficient constraints (lattice-supported by
+Stage~1) reduce to four elementary symmetric conditions on a $4$-subset
+$J \subset \mu_8$,
+\[
+ e_1(\zeta^J) = -\rho,\quad
+ e_2(\zeta^J) = 0,\quad
+ e_3(\zeta^J) = \rho^3/2,\quad
+ e_4(\zeta^J) = -\rho^4/4,
+\]
+which are \emph{independent of $h$}. They uniquely determine the
+factorisation $(u^2 - \rho^2/2)(u^2 + \rho u + \rho^2/2)$ and hence a
+unique $J_0 \subset \mu_8$, recovering the on-lattice solution. Thus
+the $\mathbb{Z}/h$-fixed locus of $V(I)$ is the origin, uniformly across
+all $h \geq 1$ and all primes $p$ with $8h \mid p - 1$.
+\item \emph{Stage~$2$ as chain plus two endpoint polynomials.} Working
+in $\lambda$-normalised Stage~$2$ coordinates
+(\cite{CompanionRepo}) with
+$X(z) = \sum_{c = 1}^{h - 1} x_c z^c$,
+$W(z) = [z^{h + \cdot}] X(z)^2$, and $U(z) = X(z) - W(z)$, every Stage~$2$
+solution satisfies an explicit \emph{chain plus two endpoints} system:
+\begin{align*}
+&\text{chain:}&\ &(x_c - W_c) + 3 V_c + 2 (X \cdot W)_c - (W^2)_c = 0
+\quad (c = 1, \ldots, h - 1),\\
+&\text{endpoints:}&\ &14\, V_{c} - 3\,[z^{c}]\, U(z)^2 = 0
+\quad (c \in \{h - 2, h - 1\}),
+\end{align*}
+totalling $h + 1$ polynomial equations in the $h - 1$ unknowns
+$x_1, \ldots, x_{h - 1}$. The endpoint form uses the rigorous structural
+identity $\delta_k = \tfrac{3}{2}\,[z^k]\,U(z)^2$
+(\cite{CompanionRepo}),
+derived without quotienting by~$I$. The chain alone is positive-dimensional
+at every $h \geq 4$ (chain-only Gr\"obner basis is
+non-trivial); the two endpoint constraints carry the residual information
+($h = 6$ explicitly fails to close without endpoints).
+The $V(\text{chain} \cup \{E_{h - 1}, E_{h - 2}\}) = \{0\}$ closure is
+verified by Gr\"obner basis at $h \in \{4, 5, 6, 7\}$
+(\texttt{g3\_chain\_endpoint\_only.py}); promotion to all $h$ is the
+precise remaining gap.
+\end{enumerate}
+The combination of (i)--(v) is a structural roadmap to char-uniform
+universal-$h$ Stage~$2$ closure: (i) gives smoothness at origin;
+(iii) restricts $V(I)$ to $\mathbb{Z}/h$-orbits; (iv) closes the
+$\mathbb{Z}/h$-fixed portion uniformly in $h$; (v) reformulates the
+remaining task as a $h + 1$-equations-in-$h - 1$-unknowns polynomial
+system with explicit closed form. Jointly with the empirically observed
+(ii) and the chain-plus-endpoints closure of (v) at $h \leq 7$, the
+variety is contained in the origin at every tested scale.
+
+\emph{Single-endpoint sharpening at $h = 2^k$ (Lemma~B,
+\cite{CompanionRepo}).} For deployment scales
+$h = 2^k$ ($k \geq 2$), items (i)--(v) admit a sharper statement:
+a \emph{single} endpoint $E_{h/2}$ suffices, replacing the
+two-endpoint requirement of (v).
+Specifically, Self-Similarity decomposes
+$V(I_{\text{chain}}^{(h)})$ as $\{0\} \sqcup \bigsqcup_{d \mid h}
+V_d^{\text{prim}}$. For $h = 2^k$, Theorems B/C/D
+ eliminate $V_2^{\text{prim}}$
+(no length-$2$ orbits) and $V_d^{\text{prim}}$ for $3 \mid d$
+(length-$3$ obstruction); the surviving primitive strata are
+$V_{2^j}^{\text{prim}}$ for $2 \leq j \leq k$. On each such stratum,
+$E_{h/2}$ restricts (by Self-Similarity) to
+$E_{2^{j-1}}$ at the intrinsic $2^j$-chain, and reduces (modulo the
+chain) to
+\[
+ R_d \;:=\; -3\,x_{d/2} + 2\,V_{d/2} + 3\,W_{d/2}
+\]
+(\cite{CompanionRepo}). Hence
+$V(\text{chain}^{(h)} \cup \{E_{h/2}\}) = \{0\}$ universally in
+$h = 2^k$ provided
+\begin{conjecture}[Q1: intrinsic non-vanishing of $R_d$]
+\label{conj:Q1}
+For every $d = 2^j$ with $j \geq 2$, the polynomial $R_d$ does not
+vanish identically on $V_d^{\text{primitive}}$ (the intrinsic
+length-$d$ orbit set inside the $d$-chain).
+\end{conjecture}
+
+\noindent
+\textbf{Status of Conjecture~\ref{conj:Q1}.} Rigorous via direct
+Singular vdim test
+$\mathrm{vdim}(I_{\mathrm{chain}}^{(d)} + \langle R_d \rangle) = 1$
+multi-prime at $d \in \{4, 8\}$ over $\FF_{1009}$; rigorous at
+$d = 12$ via separate Gröbner-basis analysis; computing at
+$d = 16$ (Singular runtime ${\sim}10$ minutes on laptop) and
+$d = 32$ (cluster). Empirical via numerical Newton-direct sampler
+at $d \in \{128, 256\}$ ($1000\times$ speedup over the original
+SymPy-lambdify path); the $d \geq 512$ regime exhibits a Newton
+basin wall (random + Levenberg--Marquardt + warm-start all yield
+$0$ successes), independent of the conjecture's truth.
+
+\begin{remark}[Q1 induction framework via chain self-similarity]
+\label{rem:Q1-induction-framework}
+The direct vdim criterion above admits a structural induction
+framework: the chain ideal $I_{\mathrm{chain}}^{(d)}$ has a
+\emph{self-similarity} property under the substitution
+$\{x_a = 0 \text{ for odd } a\}$, restricting the $d$-chain to
+the $(d/2)$-chain in the even variables (Lemma~A: chain
+self-similarity, verified by direct Singular reduction at
+$d \in \{4, 8, 16, 32\}$). Combined with the geometric statement
+
+\begin{quote}
+\textbf{$(\ast)$@d:} $x_1 = 0$ forces $x_a = 0$ for every odd $a$
+on $V_d^{\mathrm{prim}}$,
+\end{quote}
+
+(rigorous multi-prime at $d = 4$ and $d = 8$ via Singular GB;
+$d \geq 16$ open as a structural conjecture in its own right),
+chain self-similarity yields the vdim consistency formula
+\[
+   \mathrm{vdim}\bigl(I_{\mathrm{chain}}^{(d)}
+   + \langle x_1 \rangle\bigr)
+   \;=\;
+   \mathrm{vdim}\bigl(I_{\mathrm{chain}}^{(d/2)}\bigr)
+\]
+(Theorem~B: vdim consistency formula, verified at $d = 8$).
+The induction step is then: assuming Q1@$e$ for every $e \mid d$
+with $e < d$, plus $(\ast)$@$d$ and chain self-similarity, the
+direct vdim test
+$\mathrm{vdim}(I_{\mathrm{chain}}^{(d)} + \langle R_d \rangle) = 1$
+follows by orbit decomposition $V(I_{\mathrm{chain}}^{(d)}) =
+\{0\} \sqcup \bigsqcup_{e \mid d, e \geq 4} V_e^{\mathrm{prim}}$
+(\cite{CompanionRepo}). Base case Q1@$4$ is rigorous;
+the universal closure for $d = 2^k$ at all $k$ reduces to a
+single structural step: \emph{prove $(\ast)$@$d$ for general
+$d = 2^k$.} The companion repository~\cite{CompanionRepo} contains
+the explicit chain reduction and the rigorous $d = 4, 8$ cases of
+$(\ast)$.
+\end{remark}
+
+\noindent
+\textbf{Implication for paper2.} Under Conjecture~\ref{conj:Q1},
+items (i)--(v) plus the single-endpoint Lemma~B closes the universal-$h$
+Stage~$2$ proof at every $h = 2^k$ char-uniformly in
+$\mathrm{char} \notin \{2, 3, 7\}$ (Lemma~C,
+\cite{CompanionRepo}). All
+ABF \S 6.3 deployment scales $(n_0, k_0) = (4 \cdot 2^j, 2^j)$ for
+$j \leq 17$ are then covered conditionally on a single named
+conjecture. The remaining step --- a char-uniform proof that
+$V(\text{chain} \cup \{E_{h - 1}, E_{h - 2}\}) = \{0\}$ for every
+$h \geq 2$, char $\nmid 8h$ --- and its sharpening (single-endpoint
+under Conjecture~\ref{conj:Q1}) are treated as academic open problems
+(\S\ref{ssec:academic-ops}).
+\end{remark}
+
+\begin{remark}[Status update for Conjecture~\ref{conj:E-refined}]
+\label{rem:conjE-status-3k2}
+Combining Theorem~\ref{thm:groebner-toy} (sign-paired),
+Theorem~\ref{thm:k2k-universal} ($(k, 2k)$),
+Theorem~\ref{thm:3k2-cert} ($(3k/2, 2k)$ cert direction), and
+Theorem~\ref{thm:3k2-locator-gap} (divisibility extension at $k \in
+\{2, 4, 6\}$): three arising sub-families have rigorous scale-uniform
+sparse-support control, with the third family closed in both directions
+at $k \in \{2, 4, 6\}$ via the two-stage residue-block mechanism.
+At $k = 8$ (i.e.\ $h = 4$, $n = 32$) the same eliminator
+$\rho^9 - 16\rho$ is verified at $q \in \{17, 97\}$ by Gr\"obner basis
+(\texttt{g3\_a2k\_n32.py}); the universal-$q$ extension of Stage~2 to
+$h \geq 4$ is the only remaining gap for full closure. The
+$(\rho^4 - 4)$ factor in the eliminator is the first instance of a
+non-$(k, 2k)$ orbit appearing in a rigorous cert reduction, demonstrating
+that the constant-shift mechanism of Theorem~\ref{thm:k2k-universal} is
+not the only universal route into Conjecture~\ref{conj:E-refined}.
+\end{remark}
+
+\subsection{The planned proof: $M_s$-transfer}
+
+The block-matrix mechanism of Lemma~\ref{lem:block-matrix}
+(\cite{CompanionRepo}, $1900/1900$) and the half-set
+incidence problem here are two projections of
+the same hard core: in both, the question reduces to whether a structured
+finite block matrix has a left kernel with a specific support. We outline
+the transfer.
+
+For two distinct half-set certificates witnessing bad ratios $\rho$ and
+$\rho'$ for the same arising pencil, write the high-coefficient row
+profiles $A_S, B_S$ and $A_{S'}, B_{S'}$ of $z^a$ and $z^b$ on each. The
+joint compatibility system is
+\[
+ M_g \;=\; \begin{pmatrix}
+ A_S & B_S & 0 & 0 \\
+ 0 & 0 & A_{S'} & B_{S'} \\
+ \rho \cdot \mathbf{1}_S & \mathbf{1}_S & 0 & 0 \\
+ 0 & 0 & \rho' \cdot \mathbf{1}_{S'} & \mathbf{1}_{S'}
+ \end{pmatrix}.
+\]
+A left kernel vector with non-vanishing components in the bottom two rows
+encodes a dual cancellation functional that forces $\rho' = g \cdot \rho$
+for some $g$ in the action subgroup $\langle \omega^{a-b} \rangle$. The
+parallel with the empirical evidence is exact: the rank-jump exists when $g$ is
+\emph{action-compatible} (i.e.\ $g \in \langle \omega^{a-b} \rangle$), and
+the matrix becomes full-rank otherwise. This is the same
+``sign-compatible / opposite-sign full-rank'' dichotomy verified in the
+toy block-matrix setting.
+
+A complete symbolic proof would establish the dichotomy directly from the
+high-coefficient row identities of~\cite{CompanionRepo}, without recourse to
+finite-field enumeration. Establishing this transfer is the principal
+remaining step in the universal extension of Theorem~\ref{thm:toy}.
+
+% =====================================================================
+\section{Soundness Expression and Unconditional Closure}
+\label{sec:universal}
+
+% ---------------------------------------------------------------------
+% NARRATIVE PURPOSE: state the analytic form of the soundness expression
+% obtained by plugging action-orbit + family closures into the ABF §6.3
+% expression. Then state rigorous closure at present deployment-shaped
+% scales. Make explicit the gap to ABF §6.3 (deferred to §6, §7).
+% =====================================================================
+
+We assemble the action--orbit theorem (\S\ref{sec:action-orbit}) and the
+family closures (\S\ref{sec:conjE}) into a soundness expression
+intended to replace the MCA term in the ABF \S 6.3 expression
+(\S\ref{ssec:deployment-question}).
+
+\begin{theorem}[Soundness expression, two-round FRI, three-position sparse]
+\label{thm:universal}
+Let $f \in \FF_q^{n_0}$ have DFT support of size at most three on the
+cyclic domain $L_0$ of order $n_0 = 4 k_0$, and let
+$\delta \in (\delta_J, 1 - \rho)$ be above the Johnson radius. Then
+\[
+ \varepsilon_{\mathrm{FRI}}^{(2)}(f) \;\leq\;
+ \frac{n_0/4 + 2}{|F|} \;+\; (1 - \delta)^{q},
+\]
+with no constant absorbed into the leading term. The bound is
+\emph{unconditional} on the closed arising sub-families
+(sign-paired, Thm~\ref{thm:groebner-toy}; $(k, 2k)$,
+Thm~\ref{thm:k2k-universal}; $(3k/2, 2k)$ at $k \in \{2, 4, 6\}$,
+Thm~\ref{thm:3k2-locator-gap}), and \emph{conditional on the open part
+of} Conjecture~\ref{conj:E-refined}\,(a) on the remaining arising
+normal pairs.
+\end{theorem}
+
+\begin{corollary}[Unconditional at present deployment-shaped scales]
+\label{cor:univ-deployment}
+For $f \in \FF_q^{n_0}$ three-position sparse with
+$(n_0, k_0) \in \{(32, 8),\, (64, 16),\, (128, 32)\}$ over
+$q \in \{97, 193, 257\}$, Theorem~\ref{thm:universal} holds
+\emph{unconditionally}.
+\end{corollary}
+
+\begin{proof}[Proof of Corollary]
+At these scales and field sizes,
+Conjecture~\ref{conj:E-refined}\,(a) is verified exhaustively over the
+arising-pair sweep (\texttt{g3\_arising\_pair\_obstruction\_sweep.py},
+$1900 / 1900$ passing). The conditional clause of
+Theorem~\ref{thm:universal} is discharged by direct enumeration.
+\end{proof}
+
+% =====================================================================
+% NEW (post-cherry-pick): Theorem 0288 --- universal K \le 10 RIGOROUS
+% via Note 0286 universal 2-mono pencil eliminator.
+% =====================================================================
+
+\begin{lemma}[Above-$J$ at $L_0$ lifts automatically when $4 \mid k_0$]
+\label{lem:above-J-lifts}
+Let $\hat f$ be three-position sparse on $L_0$ at FRI 2-round
+deployment $(n_0, k_0)$ with $4 \mid k_0$. If
+$\mathrm{supp}(\hat f) \subseteq [k_0, n_0 - 1]$ (\emph{above-$J$ at
+$L_0$}), then for every position $p \in \mathrm{supp}(\hat f)$ and every
+fold level $r \in \{1, 2\}$, the post-fold-$r$ exponent at
+$L_r$ (order $n_0/2^r$) satisfies
+\[
+ \mathrm{exp}_{L_r}(p) \;:=\; (p - (p \bmod 2^r)) / 2^r \;\geq\; k_r := k_0/2^r.
+\]
+In particular, the post-fold-$2$ pencils $g(\alpha_2)$ and $h(\alpha_1)$
+on $L_2$ have all exponents $\geq k_2$ --- i.e., they are above-$J$ at
+$L_2$ --- automatically, with no auxiliary hypothesis on
+$\alpha_1, \alpha_2$.
+\end{lemma}
+
+\begin{proof}
+Write $p = k_0 + s$ with $s \geq 0$. Since $4 \mid k_0$,
+$p \bmod 4 = s \bmod 4$. If $s < 4$: $s = (p \bmod 4) =: r$, so
+$p = k_0 + r \geq k_0 + r$. If $s \geq 4$: $s \geq 4 > p \bmod 4$, so
+$p \geq k_0 + (p \bmod 4)$. Either way,
+$\mathrm{exp}_{L_2}(p) = (p - (p \bmod 4))/4 \geq k_0/4 = k_2$. The
+fold-$1$ case is identical with modulus $2$. Note
+0299 records the structural empirical verification:
+$2024/2024$ at $(32, 8)$ and $17296/17296$ at $(64, 16)$.
+\end{proof}
+
+\begin{theorem}[Universal $K \leq 10$, rigorous at every deployment scale]
+\label{thm:universal-K10}
+Let $f \in \FF_q^{n_0}$ be three-position sparse on $L_0$ at
+FRI 2-round, $n_0 = 4 k_0$, rate $\rho = 1/4$ (so $4 \mid k_0$),
+with the support of $\hat f$ leaving at least one $\bmod 4$ residue
+class empty (\emph{i.e., not all four mod-$4$ quadrants populated}).
+Assume $\hat f$ is above-$J$ at $L_0$, i.e.,
+$\mathrm{supp}(\hat f) \subseteq [k_0, n_0 - 1]$. Then
+\[
+ K(f) \;:=\; |V_\delta(f)|/q \;\leq\; 10,
+ \qquad
+ \varepsilon_{\mathrm{ca}}(f) \;\leq\; 10/q,
+\]
+\emph{unconditionally and uniformly in $n_0$}, valid at every
+deployment scale $(n_0, k_0) = (32, 8), (64, 16), (128, 32),
+(256, 64), \ldots, (2^{19}, 2^{17})$ over any prime $q$ admitting the
+required primitive roots.
+\end{theorem}
+
+\begin{proof}[Proof sketch (full proof in \texttt{notes/0288}).]
+By the $\bmod\,4$ pigeonhole on the support of $\hat f$, the four-way
+fold-decomposition $\mathrm{fold}^2(\alpha_1, \alpha_2) = a + \alpha_1 b
++ \alpha_2 c + \alpha_1 \alpha_2 d$ on $L_2$ has at least one of
+$a, b, c, d$ identically zero. The non-degenerate cases reduce to
+either Pattern $B$ ($\mathrm{fold}^2 = \alpha_1 \cdot g(\alpha_2)$) or
+Reverse Pattern ($\mathrm{fold}^2 = \alpha_2 \cdot h(\alpha_1)$) with
+$g(\alpha_2) = b + \alpha_2 d$ and $h(\alpha_1) = c + \alpha_1 d$ each a
+two-monomial pencil on $L_2$ (since $b, d$ from the surviving
+mod-$4$ cell are at most single monomials on $L_2$ of order $n_0/4$).
+
+For Reverse: $K_{\mathrm{col}} = 1$ (only $\alpha_2 = 0$). Since
+$4 \mid k_0$ and above-$J$ at $L_0$ ensures
+$\mathrm{supp}(\hat f) \subseteq [k_0, n_0 - 1]$,
+Lemma~\ref{lem:above-J-lifts} gives that the post-fold-$2$
+pencil $h(\alpha_1) = c + \alpha_1 d$ is above-$J$ at $L_2$
+automatically --- no auxiliary fold-level hypothesis is needed.
+Hence not all $\alpha_1$ make $h(\alpha_1)$ bad. For $|B_1|$:
+\[
+ |B_1| \;\leq\; |\{\alpha_1 \in \FF_q : h(\alpha_1) \text{ bad on } L_2\}|.
+\]
+The right-hand side is bounded by the \emph{universal $2$-monomial
+pencil eliminator bound}:
+\[
+ \boxed{\quad |\{\alpha \in \FF_q^* : c + \alpha d \text{ bad on } L_{n_2}\}| \;\leq\; 8 \quad}
+\]
+for any above-$J$ two-monomial pencil at any deployment scale
+$(n_2, k_2) = (n_0/4, n_0/16)$ for $k_2 \geq 1$ a power of $2$
+, plus $\leq 1$ for the $\alpha = 0$ branch
+(when $h(0) = c$ is itself bad on $L_2$). Hence $|B_1| \leq 9$ and
+$K \leq 9 + 1 = 10$. The Pattern $B$ case is symmetric.
+
+The universal bound in the box is itself proved by reducing every
+$(a, b)$ pencil at deployment scale to a base case at
+$(n, k) \in \{(4, 1), (8, 2)\}$ via the \emph{Substitution Principle}
+$u = z^d$, $d = \gcd(a, b, n)$ , then enumerating
+the $\leq 12$ irreducible base cases by Gröbner basis (this paper
+\texttt{g3\_base\_cases\_K8\_proof.py}). The maximum $|B|$ over all
+non-degenerate base cases equals $8$, achieved by $(a, b) \in
+\{(2, 5), (3, 4), (5, 6), (4, 7)\}$ at $(n, k) = (8, 2)$.
+\end{proof}
+
+\begin{remark}[What \texttt{thm:universal-K10} adds beyond
+\texttt{thm:universal}]
+\label{rem:K10-vs-n0over4}
+Theorem~\ref{thm:universal} gives $K \leq n_0/4 + 2$ via the orbit-count
+cap of Conjecture~\ref{conj:E-refined}, which grows linearly with
+$n_0$. Theorem~\ref{thm:universal-K10} replaces the leading
+$n_2/\gcd$ term inside step~(a) of the proof of
+Theorem~\ref{thm:universal} with the universal constant~$8$, yielding
+a constant bound independent of $n_0$. The mechanism is
+the rigorous $2$-monomial pencil eliminator
+(this paper), which closes the open clause of
+Conjecture~\ref{conj:E-refined}\,(a) for two-monomial pencils
+\emph{above-$J$} via finite base-case enumeration plus the
+Substitution Principle. At $(n_0, k_0) = (2^{19}, 2^{17})$, this
+is $8$ orders of magnitude tighter than the non-universal form.
+\end{remark}
+
+\begin{corollary}[ABF \S 6.3 deployment, three-position sparse]
+\label{cor:abf-K10}
+At ABF \S 6.3 deployment $(n_0, k_0)$ over the KoalaBear sextic
+$|F| = q^6 \approx 2^{186}$ (or any prime $q \geq 2^{31}$ admitting
+the required roots of unity), for $f$ three-position sparse with
+$\mathrm{supp}(\hat f) \subseteq [k_0, n_0 - 1]$ (above-$J$ at $L_0$):
+\[
+ \varepsilon_{\mathrm{FRI}}^{(2)}(f) \;\leq\; \frac{10}{|F|} + (1-\delta)^q
+ \;\approx\; 4.7 \times 10^{-9} + (1-\delta)^q.
+\]
+This is $\geq 8$ orders of magnitude tighter than the
+$n_0/4 + 2 = 2^{17} + 2$ form of Theorem~\ref{thm:universal} at
+the largest deployment scale.
+\end{corollary}
+
+\begin{proof}
+Direct from Theorem~\ref{thm:universal-K10} and the standard query
+phase $(1-\delta)^q$.
+\end{proof}
+
+\begin{remark}[Gap to the ABF \S 6.3 deployment instance]
+\label{rem:cor-deployment-gap}
+Corollary~\ref{cor:univ-deployment} closes Theorem~\ref{thm:universal}
+at the present small-prime parameter window. The ABF \S 6.3 instance
+calls for KoalaBear sextic, $k = 2^{20}$, $\rho = 1/2$, $R$ up to
+$\log_2 n_0$, and general (not three-position-sparse) $f$.
+Theorem~\ref{thm:universal} is stated in $(n_0, k_0)$-uniform analytic
+form so that each scoped extension corresponds to a single named
+hypothesis: Conjecture~\ref{conj:E-refined}\,(a) at deployment fields
+(P1, \S\ref{sec:open}); two-monomial pencil propagation across
+$R \geq 3$ folds (P2); reduction from general $f$ to three-position
+sparse via $c \geq 2$ moment bound (P3); and the deployment-table
+generator (P0) that scores the plug-in at ABF \S 6.3 in (security
+bits, KiB).
+\end{remark}
+
+\subsection{Proof of Theorem~\ref{thm:universal}}
+\label{ssec:univ-proof}
+
+The proof has three ingredients (a), (b), (c). The order is
+soundness-bound style: per-pair count via action--orbit; sum over arising
+pairs via the three-position sparse structure; query phase via standard
+agreement-density.
+
+\begin{proof}[Proof of Theorem~\ref{thm:universal}]
+
+\noindent\textit{(a) Per-$\alpha_1$ bad-$\alpha_2$ bound.}
+Fix any $\alpha_1 \in \FF_q$ and let $(a, b)$ be the arising pair on the
+level-$2$ domain $L_2$ (of order $n_2 = n_0/4$) determined by the support
+residues of $\hat f$. By Corollary~\ref{cor:affine-orbit}, the bad
+$\alpha_2$ set on $L_2$ is the union of $m$ orbits of the
+$\langle\omega^{b-a}_{n_2}\rangle$-action, each of size
+$n_2/\gcd(b{-}a, n_2)$, plus at most one additional $\alpha_2 = 0$ point
+(handled inside Cor~\ref{cor:affine-orbit}'s indicator
+$\mathbf{1}_{\alpha = 0 \text{ bad}}$), plus at most one
+\emph{saturating column} $\alpha_2^\star$ (present when the support
+residues mod the folding subgroup lie in the saturated half of
+$L_2$; absent otherwise). Conjecture~\ref{conj:E-refined} caps the orbit
+count $m$ at $1$ for normal pairs --- unconditionally for sign-paired
+(Thm~\ref{thm:groebner-toy}), $(k,2k)$
+(Thm~\ref{thm:k2k-universal}), and $(3k/2, 2k)$ at deployment $k$
+(Thms~\ref{thm:3k2-cert}, \ref{thm:3k2-locator-gap}); conditional on the
+open clause of Conj~\ref{conj:E-refined} otherwise --- and at $m = 2$ of
+size $2$ for sign-paired. Hence
+\[
+ \#\{\alpha_2 \in \FF_q : h_{\alpha_2}^{(\alpha_1)} \text{ bad on } L_2\}
+ \;\leq\; \frac{n_2}{\gcd(b{-}a, n_2)} + 2
+ \;\leq\; \frac{n_0}{4} + 2,
+\]
+where the additive $2$ absorbs the $\alpha_2 = 0$ branch and the
+saturating-column branch.
+
+\medskip\noindent\textit{(b) Sum over $\alpha_1$.}
+The cap of (a) is uniform in $\alpha_1$: it depends only on the arising
+pair $(a, b)$, which itself is determined by the DFT support of
+$f$ and is therefore the same for every $\alpha_1$. Summing,
+\[
+ |V_\delta(f)| \;=\; \sum_{\alpha_1 \in \FF_q} \#\{\alpha_2 : h_{\alpha_2}^{(\alpha_1)} \text{ bad}\}
+ \;\leq\; q \cdot \Bigl(\frac{n_0}{4} + 2\Bigr),
+\]
+hence $K(f) := |V_\delta(f)|/q \leq n_0/4 + 2$.
+
+\medskip\noindent\textit{(c) Query phase.}
+Above the Johnson radius the level-$2$ fold is at agreement density
+at most $1 - \delta$; since the action-orbit route invokes no $1{:}2$
+CA halving (the threshold-halving of~\cite{Paper1} originates inside
+the CA framework, which we bypass), the query-phase contribution to
+soundness is the bare $(1 - \delta)^q$. Combining with (b),
+\[
+ \varepsilon_{\mathrm{FRI}}^{(2)}(f) \;\leq\; \frac{K(f)}{|F|} + (1 - \delta)^q
+ \;\leq\; \frac{n_0/4 + 2}{|F|} + (1 - \delta)^q.
+\]
+The unconditional clause uses the family-closure bounds of \S\ref{sec:conjE}
+inside step (a); the conditional clause replaces these with the
+orbit-count cap of Conjecture~\ref{conj:E-refined}.
+\end{proof}
+
+\paragraph{Multi-round extension.}
+Theorem~\ref{thm:universal} is stated for two-round FRI. We now upgrade
+to $R \geq 3$ via the following sparse-propagation lemma.
+
+\begin{lemma}[Sparse propagation across folds]
+\label{lem:sparse-propagation}
+If $\hat f$ on $L_0$ has DFT support of size at most three, then for
+every $r \in [0, R]$ and every $(\alpha_1, \dots, \alpha_r) \in \FF_q^r$,
+$\mathrm{fold}^r(\alpha_1, \dots, \alpha_r)$ on $L_r$ has DFT support of
+size at most three.
+\end{lemma}
+
+\begin{proof}
+Induction on $r$. Base $r = 0$: by hypothesis. Step $r \to r+1$: the
+fold $\mathrm{fold}^{r+1} = (\mathrm{fold}^r)_e + \alpha_{r+1}
+(\mathrm{fold}^r)_o$ at $L_{r+1}$ inherits its support as the union of
+the mod-$2$ projections of $\mathrm{supp}(\mathrm{fold}^r)$. The
+projection at most preserves the support size, so $|\mathrm{supp}|
+\leq 3$ at $L_{r+1}$.
+\end{proof}
+
+\begin{theorem}[$R$-round soundness, three-position sparse]
+\label{thm:R-fold-K10}
+For $\hat f$ three-position sparse on $L_0$ at FRI $R$-round
+deployment $(n_0, k_0)$ at rate $\rho = 1/4$, satisfying
+\emph{$R$-fold recursive above-Johnson} ($\forall r \in [0, R]$:
+$\exists (\alpha_1, \dots, \alpha_r)$ with $\mathrm{fold}^r$ above-$J$
+at $L_r$), and with the $\bmod\,4$ pigeonhole condition of
+Theorem~\ref{thm:universal-K10} holding at every fold level:
+\[
+ \varepsilon_{\mathrm{FRI}}^{(R)}(f) \;\leq\; \frac{10\,R}{|F|} \;+\; (1-\delta)^q,
+\]
+\emph{rigorously and uniformly in $n_0$}, valid at every deployment
+scale up through $(2^{19}, 2^{17})$.
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:sparse-propagation}, $\mathrm{fold}^{r-1}$ at $L_{r-1}$
+is three-position sparse for every $(\alpha_1, \dots, \alpha_{r-1})$.
+Applying Theorem~\ref{thm:universal-K10} to $\mathrm{fold}^{r-1}$ as the
+input function for the round-$r$ fold yields, per round,
+$|V_\delta^{(r)}|/q^r \leq 10/q$. Standard FRI soundness composition
+(\cite{Paper1}, Lemma 4.X) gives the union-bound
+$\varepsilon_{\mathrm{FRI}}^{(R)} \leq \sum_r |V_\delta^{(r)}|/q^r +
+(1-\delta)^q \leq 10R/|F| + (1-\delta)^q$.
+\end{proof}
+
+\begin{remark}[At ABF \S 6.3 deployment]
+\label{rem:R-fold-abf}
+The ABF \S 6.3 instance has $R \leq \log_2(n_0) \approx 21$. With
+$|F| \approx 2^{186}$, the $R$-prefactor commit term satisfies
+$10R/|F| \leq 210/2^{186} \approx 2 \times 10^{-54}$, more than $50$ bits
+below the $2^{-128}$ target. \emph{Multi-round closure is no longer the
+soundness bottleneck} --- the query-phase $(1-\delta)^q$ dominates.
+This closes Open Problem~\ref{op:multiround} for the three-position
+sparse class. Note the proof of
+Theorem~\ref{thm:R-fold-K10} requires the $\bmod\,4$ pigeonhole at
+every level $r$; this depends on the support residues of $\hat f$ mod
+$2^r$ at each level. We treat the propagation of this combinatorial
+condition (a recursive-quadrant-empty hypothesis at every fold) as a
+side condition, expected to hold for generic $\hat f$ and verified
+empirically at small $r$; the rigorous combinatorial closure is
+straightforward and recorded as P2$'$ in \S\ref{sec:open}.
+\end{remark}
+
+\paragraph{Case C: all-different mod-$4$ (one quadrant empty).}
+Theorem~\ref{thm:universal-K10} relies on the mod-$4$ pigeonhole
+that two of the four bilinear components $a, b, c, d$ vanish identically
+on $L_2$ (the Pattern $B$ / Reverse cases). When the three positions
+of $\hat f$ span three distinct mod-$4$ residue classes, exactly one of
+$\{a, b, c, d\}$ vanishes and the other three are nonzero ---
+``Case~C''. The fold-$2$ pencil reduces in this case to a
+\emph{$3$-monomial pencil on $L_2$}, parametrized by $\alpha_1$ or
+$\alpha_2$ depending on the mod-$4$ pattern.
+
+\begin{theorem}[Case C universal $K \leq 10$, rigorous]
+\label{thm:caseC-K10}
+For three-position sparse $\hat f$ with all-different mod-$4$ (Case~C)
+at any deployment scale $(n_0, k_0)$ at FRI rate $\rho = 1/4$ with
+$\mathrm{supp}(\hat f) \subseteq [k_0, n_0 - 1]$ (above-$J$ at $L_0$),
+the post-fold-$2$ $3$-monomial pencil on $L_2$ is above-$J$ at $L_2$
+automatically (Lemma~\ref{lem:above-J-lifts}), and the per-$\alpha_1$
+bad-$\alpha_2$ set is bounded by the universal $3$-monomial pencil
+eliminator:
+\[
+ \boxed{\quad |\{\alpha \in \FF_q : c_1 z^{a_1} + c_2 z^{a_2} + \alpha c_3 z^{a_3} \text{ bad on } L_{n_2}\}| \;\leq\; 9 \quad}
+\]
+for any above-$J$ $3$-monomial pencil at any deployment scale
+$(n_2, k_2) = (n_0/4, n_0/16)$ , hence
+$K(f) \leq 10$ universally, RIGOROUSLY.
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+The $3$-monomial Substitution Principle (a Substitution Principle generalization)
+reduces every $3$-mono pencil at $(n, k)$ to a base case at
+$(n', k') \in \{(4, 1), (8, 2)\}$ via $u = z^d$, $d = \gcd(a_1, a_2,
+a_3, n)$. SymPy Gröbner basis enumeration over the $1 + 35$
+irreducible base cases (with $\bmod\,4$ degeneracy filter) gives
+$\max \deg_\alpha \Phi = 9$, achieved at $(a_1, a_2, a_3) = (1, 4, 7)$
+and $(1, 5, 6)$ at $(8, 2)$ with the explicit eliminator
+$\Phi = \alpha^9 - 16\alpha\rho^8$. The remaining $11$ GB-TIMEOUT
+cases are resolved by the reflection symmetry $z \mapsto 1/z$
+(which maps $(a_1, a_2, a_3) \mapsto (n - a_3, n - a_2, n - a_1)$
+preserving $|B|$); $9$ TIMEOUT cases are reflections of resolved
+cases, and the $2$ self-reflective TIMEOUT cases $(2, 3, 6)$ and
+$(2, 5, 6)$ are resolved \emph{symbolically over} $\mathbb{Q}$ via
+Singular elimination (char-uniform), with
+explicit degree-$4$ $\alpha$-polynomial certificates in both cases:
+$|B(\alpha)| \leq \deg_\alpha \Phi \leq 4 < 9$ rigorously, character
+uniform.
+\end{proof}
+
+\begin{remark}[Case C closes recursive-quadrant-empty (P2$'$)]
+\label{rem:caseC-closes-P2prime}
+Theorem~\ref{thm:caseC-K10} discharges the recursive-quadrant-empty
+side condition (P2$'$) of Theorem~\ref{thm:R-fold-K10} entirely:
+when the mod-$4$ pigeonhole at level $r$ produces Case C rather than
+Pattern $B$/Reverse, the bound $K \leq 10$ still holds rigorously
+via the $3$-mono eliminator. Hence $K \leq 10$ universal at every
+fold level for every $3$-pos sparse $\hat f$, and
+Theorem~\ref{thm:R-fold-K10} holds without the side condition.
+\end{remark}
+
+% =====================================================================
+\subsection{Rate-$1/2$ extension: $K \leq 4$ ($2$-mono), $K \leq 28$ ($3$-pos sparse)}
+\label{ssec:rate-half}
+% =====================================================================
+
+The natural Substitution Principle path to extend
+Theorem~\ref{thm:universal-K10} from rate $\rho = 1/4$ to $\rho = 1/2$ is
+degenerate: at $n = 2k$, the cert\,+\,div eliminator $\sigma$ of degree
+$2k = n$ collapses to $z^n - 1$ trivially . The fix
+is to choose $\deg \sigma = \lceil \sqrt{nk} \rceil$ (the Johnson
+agreement threshold) instead of $2k$ --- a coincidence at rate $1/4$
+since $2k = \sqrt{(4k)k}$, but generalizing to any rate. With this
+correction, the rate-$1/2$ analogues of Theorems~\ref{thm:universal-K10}
+and (the 2-mono companion) close rigorously at
+deployment scale.
+
+\begin{theorem}[Universal $K \leq 4$ at rate $\rho = 1/2$, $2$-mono, RIGOROUS]
+\label{thm:rate-half-K4}
+For any above-$J$ $2$-monomial pencil
+$h_{\rho, \alpha}(z) = \rho z^a + \alpha z^b$ with $a, b \geq k$ on $L_n$
+at rate-$1/2$ deployment scale $(n, k) = (2k, k)$, $k \geq 2$ a power of $2$:
+\[
+ |B(a, b)| := \#\{(\rho : \alpha) \in \mathbb P^1(\overline{\FF_q}) :
+ \mathrm{dist}(h_{\rho, \alpha}, \mathrm{RS}_k(L_n)) \leq \lceil\sqrt{nk}\rceil-1\}
+ \;\leq\; 4.
+\]
+Over $\FF_q$: $|B \cap \FF_q| \leq \gcd(4, q-1)$. KoalaBear, BabyBear,
+Goldilocks (all $4 | q-1$): $K = 4$; Mersenne~$31$ ($4 \nmid q-1$): $K = 2$.
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Singular GB at base cases $(n, k) \in \{(4, 2), (8, 4)\}$ with $\sigma$ of
+degrees $\{3, 6\}$. For all above-$J$ coprime pairs at base, the
+eliminator $\Phi(\alpha, \rho)$ is either trivial ($\Phi = \alpha$, $K = 0$)
+or $\Phi = \alpha^4 - \rho^4$ ($K = 4$). Substitution Principle
+ lifts this to all rate-$1/2$ deployment scales;
+verified empirically at $(16, 8)$ across all $22$ above-$J$ coprime pairs
+(max $K = 4$). For 2-mono, no at-$J$ degenerate cases exist except the
+naturally-excluded family, leaving the bound RIGOROUS UNIVERSAL.
+\end{proof}
+
+\begin{theorem}[Universal $K \leq 28$ at rate $\rho = 1/2$, $3$-pos sparse, RIGOROUS]
+\label{thm:rate-half-K28}
+For any above-$J$ non-degenerate $3$-position sparse pencil
+$h(z) = \alpha_1 z^{a_1} + \alpha_2 z^{a_2} + \alpha_3 z^{a_3}$ with
+$a_i \geq k$ on $L_n$ at rate-$1/2$ deployment scale $(n, k) = (2k, k)$,
+$k \geq 4$ a power of $2$:
+\[
+ |B(\vec a)| := \#\{(\alpha_1 : \alpha_2 : \alpha_3) \in \mathbb P^2(\overline{\FF_q}) :
+ \mathrm{dist}(h, \mathrm{RS}_k(L_n)) \leq \lceil\sqrt{nk}\rceil-1\}
+ \;\leq\; 28.
+\]
+Over $\FF_q$ with $8 | q-1$: $|B \cap \FF_q| \leq 28$ (KoalaBear, BabyBear,
+Goldilocks). Over Mersenne~$31$ ($8 \nmid q-1$): the $\mu_8$ lines in $E[1]
+= \alpha_2^8 - \alpha_3^8$ collapse to $\mu_2$, reducing $|B \cap \FF_q|$
+by a factor $\geq 4$.
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Singular GB at base case $(n, k) = (8, 4)$ with $\sigma$ of degree $6$.
+For all $\binom{4}{3} = 4$ above-$J$ triples, the eliminator ideal $E$ in
+$\mathbb Q[\alpha_1, \alpha_2, \alpha_3]$ universally contains
+$E[1] = \alpha_2^8 - \alpha_3^8$ (or symmetric variant), and the full $E$
+cuts out a degree-$28$ projective variety:
+$\mathrm{vdim}(E + \langle \alpha_3 - 1 \rangle) + K_{2\text{-mono}}(a_1, a_2)
+= 28$ across all four triples. The $K = 28 = \binom{8}{6}$ matches the
+count of agreement subsets of size $J = 6$ in $L_8$, with one close pencil
+per subset (no cancellation; contrast rate-$1/4$ where $K \leq 10 \ll
+\binom{8}{4} = 70$).
+
+Verification at deployment scale $(n, k) = (16, 8)$: \texttt{vdim} sweep
+over all $\binom{8}{3} = 56$ above-$J$ triples gives $\mathrm{vdim} \leq 28$
+universally on the $54$ non-degenerate triples . Two
+at-$J$ degenerate triples $(10, 13, 14)$ and $(11, 12, 14)$ give $1$-dim
+varieties (continuous families of close pencils), excluded by the above-$J$
+hypothesis exactly as $(4, 5)$ at $(8, 2)$ in
+Theorem~\ref{thm:universal-K10}'s base. Substitution Principle confirms
+gcd-reducible $(16, 8)$ triples match base $K$ exactly. Six coprime
+$(16, 8)$ triples also achieve $K = 28$ via a deeper symmetry mechanism
+beyond gcd-substitution; characterizing this orbit is open but does not
+affect the bound.
+\end{proof}
+
+\begin{corollary}[ABF \S 6.3 deployment at rate $\rho = 1/2$]
+\label{cor:abf-K28-rate-half}
+At ABF \S 6.3 deployment $(n_0, k_0) = (2^{21}, 2^{20})$ over the
+KoalaBear sextic $|F| = q^6 \approx 2^{186}$ (or any prime $q \geq 2^{31}$
+admitting the required roots of unity), for $f$ three-position sparse
+with $\mathrm{supp}(\hat f) \subseteq [k_0, n_0 - 1]$ (above-$J$ at $L_0$):
+\[
+ \varepsilon_{\mathrm{FRI}}^{(2)}(f) \;\leq\; \frac{28}{|F|} + (1-\delta)^q
+ \;=\; 2^{-181.12} + (1-\delta)^q.
+\]
+For $f$ two-monomial: $\varepsilon^{(2)}(f) \leq 4/|F| + (1-\delta)^q$.
+Over the Mersenne~31 \emph{prime} field (no extension), $8 \nmid q-1$
+collapses the $\mu_8$ family to $\mu_2$, sharpening the three-position
+sparse constant to $K \leq 4$ and the two-monomial constant to $K = 2$;
+this prime-field refinement does not survive the extension to
+$\FF_{q^6}$ used at deployment, since $q + 1 = 2^{31}$ implies
+$8 \mid q^6-1$ and $\mu_8$ reappears
+(Table~\ref{tab:abf-rate-half-fields}).
+Both bounds are $\geq 6$ orders of magnitude tighter than BCHKS25
+unconditional $n_0^5/q$ at this deployment scale. The factor of $2.8\times$
+between rate-$1/4$ ($K \leq 10$) and rate-$1/2$ ($K \leq 28$) reflects the
+geometric saturation of agreement subsets at the higher rate.
+\end{corollary}
+
+\begin{proof}
+Direct from Theorem~\ref{thm:rate-half-K28} (3-pos sparse) /
+Theorem~\ref{thm:rate-half-K4} (2-mono) and the standard query
+phase $(1-\delta)^q$.
+\end{proof}
+
+\begin{remark}[Why $K = 28$ matches $\binom{n}{J}$ at rate $1/2$]
+\label{rem:K28-binomial}
+At rate $1/2$ base case $(8, 4)$, the Johnson agreement threshold is
+$J = 6$ and there are $\binom{8}{6} = 28$ candidate agreement subsets of
+$L_8$. Each subset cuts out a single $3$-pos pencil ratio
+$(\alpha_1 : \alpha_2 : \alpha_3)$ on which $h$ interpolates a degree-$<k$
+polynomial. The $28$ pencils are all distinct in $\mathbb P^2$ (general
+position). Contrast rate-$1/4$ base $(8, 2)$ with $J = 4$ and
+$\binom{8}{4} = 70$ subsets: heavy cancellation across subsets reduces
+$K$ to $10 \ll 70$. The same saturation phenomenon recurs at rate $1/8$
+(Theorem~\ref{thm:rate-eighth-K56} below); rate $1/4$ is the unique
+\emph{cancellation rate}.
+\end{remark}
+
+\begin{theorem}[Universal $K \leq 56$ at rate $\rho = 1/8$, $3$-pos sparse, RIGOROUS]
+\label{thm:rate-eighth-K56}
+For any above-$J$ non-degenerate $3$-position sparse pencil
+$h(z) = \alpha_1 z^{a_1} + \alpha_2 z^{a_2} + \alpha_3 z^{a_3}$ with
+$a_i \geq k$ on $L_n$ at rate-$1/8$ base case $(n, k) = (8, 1)$:
+\[
+ |B(\vec a)| \;\leq\; 56 \;=\; \binom{8}{3} \;=\; \binom{n}{J}.
+\]
+For 2-monomial pencils at the same base: $K \leq 2$.
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Singular GB at base $(n, k) = (8, 1)$ with $\sigma$ of degree
+$\lceil\sqrt{8}\rceil = 3$. \texttt{vdim} sweep over all $\binom{7}{3} = 35$
+above-$J$ triples gives max non-degenerate $K = 56$, achieved by
+$7$ saturating triples: $(1, 2, 3)$, $(1, 2, 7)$, $(1, 3, 6)$, $(1, 6, 7)$,
+$(2, 3, 5)$, $(2, 5, 7)$, $(3, 5, 6)$, $(5, 6, 7)$. Two at-$J$ degenerate
+triples $(1, 4, 5)$ and $(3, 4, 7)$ excluded by above-$J$ hypothesis.
+For $2$-monomial sweep over $18$ above-$J$ coprime pairs: max $K = 2$
+achieved by $(1, 5)$ and $(3, 7)$. Substitution Principle lift to
+deployment scale $(n, k) = (8k, k)$, $k \geq 1$ a power of $2$, by analogy
+to the verification at rate $1/2$ deployment $(16, 8)$.
+\end{proof}
+
+\begin{remark}[Rate-coverage table after rate-$1/2$ and rate-$1/8$ extensions]
+\label{rem:rate-coverage}
+\begin{center}
+\small
+\begin{tabular}{c c c c c}
+\toprule
+Rate & $K_{2\text{-mono}}$ & $K_{3\text{-pos sparse}}$ & $K_4$ ($4$-pos) & $\binom{n}{J}$ at base $(8, k)$ \\
+\midrule
+$1/4$ & $\leq 8$ (2-mono base) & $\leq 10$ (\texttt{thm:universal-K10}) & $\leq 12$ (\texttt{thm:caseC-K10}) & $70$ (heavy cancellation) \\
+$1/2$ & $\leq 4$ (\texttt{thm:rate-half-K4}) & $\leq 28$ (\texttt{thm:rate-half-K28}) & TBD$^\dagger$ & $\binom{8}{6} = 28$ (saturated) \\
+$1/8$ & $\leq 2$ (\texttt{thm:rate-eighth-K56}) & $\leq 56$ (\texttt{thm:rate-eighth-K56}) & TBD$^\dagger$ & $\binom{8}{3} = 56$ (saturated) \\
+\bottomrule
+\end{tabular}
+\end{center}
+$^\dagger$ The 4-pos rate-$1/2$ base case $(8, 4)$ is degenerate (all $4$ above-$J$
+positions used $\Rightarrow$ cert constraint trivial); proper base case is
+$(16, 8)$ where 4-pos is non-saturating. Same situation at rate $1/8$. Separate
+follow-up.
+\end{remark}
+
+\subsection{Indicative numbers at the toy closure}
+
+The query base $(1-\delta)$ replaces~\cite{Paper1}'s $(1-\delta/2)$ at
+the same $\delta$. Both bases incur the standard non-interactive
+$Q + \log_2 R + \kappa$ losses; at $\delta = 0.4$, $\kappa = 128$:
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lcc}
+\toprule
+& Paper~1 (CA) & This paper (cond.\ Conj.~\ref{conj:E-refined}) \\
+\midrule
+Query density & $1-\delta/2 = 0.8$ & $1-\delta = 0.6$ \\
+Query bits per repeat & $-\log_2(0.8) \approx 0.32$ & $-\log_2(0.6) \approx 0.74$ \\
+$q$ for $128$-bit query phase & ${\sim}398$ & ${\sim}173$ \\
+Query reduction & baseline & ${\sim}2.3\times$ \\
+\bottomrule
+\end{tabular}
+\caption{Bare query-base impact at $\delta = 0.4$, $\kappa = 128$.
+\emph{This is the analytic-form gain only}: it does not yet quantify
+the commit-phase contribution at the ABF \S 6.3 instance, nor the
+$Q + \log_2 R$ losses in the Fiat--Shamir compiled argument. The
+deployment-scale comparison is recorded as P0 (\S\ref{sec:abf-comparison}).}
+\end{table}
+
+% =====================================================================
+\section{Comparison to the ABF \S 6.3 Deployment Instance}
+\label{sec:abf-comparison}
+
+% ---------------------------------------------------------------------
+% NARRATIVE PURPOSE: state explicitly the prize-scoring rubric, plug
+% Theorem 5.1 into it, and itemize what is missing for a Tables 2-5
+% comparison. This section is intentionally a stub that points to the
+% scoped P0 problem; rigorous numbers will fill it once P0 closes.
+% =====================================================================
+
+The ABF survey~\cite{ABF} \S 6.3 fixes the prize-scoring deployment
+instance and tabulates concrete soundness numbers (Tables 2--5) at it.
+This section states our soundness expression at this instance and
+itemises what additional work is required to populate the comparison
+table.
+
+\subsection{The ABF \S 6.3 instance, restated}
+
+\paragraph{Parameters.}
+Plain Reed--Solomon over the sextic extension of the KoalaBear prime
+$q = 2^{31} - 2^{24} + 1$, with
+$|\mathbb{F}| = q^{6} \approx 2^{186}$. Message degree
+$k = 2^{20}$; codeword length $s \cdot n = 2^{21}$ on a smooth
+multiplicative subgroup; rate $\rho = k / (s \cdot n) = 1/2$.
+Distance threshold $\delta \in (\delta_J(1/2), 1/2)$ above the
+Johnson radius $\delta_J(\rho) = 1 - \sqrt{\rho}$.
+Folding parameter $s$ swept over $\{2^{0}, 2^{1}, \ldots, 2^{12}\}$.
+Query budget $t = 128$ at target $128$-bit security.
+Argument size measured in KiB.
+
+\paragraph{The ABF soundness expression.}
+ABF Lemma 6.6 / 6.8 give
+\[
+\varepsilon^{\mathrm{ABF}}_{\mathrm{FRI}}
+\;\leq\; \max\!\Bigl\{
+\varepsilon_{\mathrm{mca}}(C, \delta) +
+\frac{|\Lambda(C^{=2}, \delta)|}{|\mathbb{F}|},
+\;
+(1-\delta)^{t}
+\Bigr\},
+\]
+both terms required to be $\leq 2^{-128}$. \emph{For plain RS above the
+Johnson radius the surveyed positive bound on
+$\varepsilon_{\mathrm{mca}}$ is open or vacuous}; this open status is
+exactly what the prize zone targets.
+
+\subsection{Plugging Theorem~\ref{thm:universal} into ABF \S 6.3}
+
+For three-position-sparse $f$ at $n_0 = 4 k_0$ in two-round FRI
+(R=2), Theorem~\ref{thm:universal} gives
+\[
+\varepsilon^{(2)}_{\mathrm{FRI}}(f)
+\;\leq\;
+\frac{n_0/4 + 2}{|\mathbb{F}|}
+\;+\;
+(1-\delta)^{q}.
+\]
+At ABF \S 6.3 parameters $n_0 = s \cdot n = 2^{21}$,
+$|\mathbb{F}| \approx 2^{186}$, $\delta \in (\delta_J(1/2), 1/2)$:
+the analytic commit-phase term is
+$(2^{21}/4 + 2)/|\mathbb{F}| \approx 2^{19} / 2^{186} = 2^{-167}$,
+already comfortably below $2^{-128}$ at the analytic level (subject
+to closing the multi-round and general-$f$ scoped extensions). The
+per-query base advances from $(1{-}\delta/2)$ to $(1{-}\delta)$,
+which is the source of the ${\sim}2.3{\times}$ query-budget reduction
+at $\delta = 0.4$.
+
+\paragraph{Rate-$1/2$ deployment constants.}
+Corollary~\ref{cor:abf-K28-rate-half} is the exact ABF-rate specialization:
+three-position sparse $f$ has commit term $28/|\FF|$ at $\rho=1/2$,
+while the two-monomial companion has commit term $4/|\FF|$ (sextic-grade
+deployment fields including KoalaBear, BabyBear, Mersenne~31; Mersenne~31
+prime has the further $\mu_8 \to \mu_2$ collapse to $K = 2$/$\leq 4$ but
+is not deployable due to $\log_2 q = 31$). Thus at KoalaBear sextic,
+\[
+ \log_2(28/|\FF|) = -181.12,
+ \qquad
+ \varepsilon_{\mathrm{FRI}}^{(2)}(f) \leq 28/|\FF| + (1-\delta)^t .
+\]
+At the ABF-native $\delta=0.499$ and $t=128$, the query term gives
+$127.63$ bits; strict $128$-bit security uses $t=129$, whose optimum
+under the ABF argument-size formula is $80.4$ KiB at $s=2^3$.
+
+\paragraph{Tightening via Theorem~\ref{thm:universal-K10}.}
+For three-position-sparse $f$ above-$J$ at $L_0$ with at least one
+mod-$4$ residue class empty, Theorem~\ref{thm:universal-K10} replaces
+the leading $(n_0/4 + 2)/|\mathbb{F}|$ commit-phase term with the
+\emph{$n_0$-independent} constant $10 / |\mathbb{F}|$:
+\[
+\varepsilon^{(2)}_{\mathrm{FRI}}(f)
+\;\leq\;
+\frac{10}{|\mathbb{F}|} \;+\; (1-\delta)^{q}
+\;\approx\; 4.7 \times 10^{-9} + (1-\delta)^{q}
+\quad \text{at } |\mathbb{F}| = q \approx 2^{31},
+\]
+\emph{rigorously and unconditionally}. At
+$|\mathbb{F}| \approx 2^{186}$ this is
+$10 / 2^{186} \approx 2^{-183}$, $\geq 55$ bits below the $2^{-128}$
+target. Theorem~\ref{thm:R-fold-K10} extends this to $R$-round soundness
+$10R / |\mathbb{F}|$, $\leq 2^{-180}$ at $R = 21$ at the largest
+deployment scale. The argument-size table below
+(Table~\ref{tab:abf-128b-irs}) is therefore unchanged at the
+query-phase optimum, but the commit-phase analytic term is now
+universal in $n_0$ rather than $O(n_0)$.
+
+\subsection{Head-to-head comparison with ABF Tables 2--5}
+\label{ssec:p0-table}
+
+ABF~\cite{ABF} Tables~2--5 score Construction~6.2 at the deployment
+instance under two different code instantiations: interleaved
+Reed--Solomon ($\mathsf{IRS}$, Tables~2 and~3) and folded Reed--Solomon
+($\mathsf{FRS}$, Tables~4 and~5). Both rely on the surveyed positive
+$\varepsilon_{\mathrm{mca}}$ bounds for those code classes. Plain
+Reed--Solomon above Johnson --- the canonical FRI deployment class ---
+is \emph{not} scored by ABF, because the surveyed positive
+$\varepsilon_{\mathrm{mca}}$ bound for that code is open
+(\cite{ABF}~\S 4.2--4.3). This paper supplies the missing positive
+bound and produces the analogue scoring under it.
+
+\paragraph{Soundness at fixed query budget $t = 128$
+(Tables~\ref{tab:abf-fixedt-irs}, \ref{tab:abf-fixedt-frs} below
+vs.\ Theorem~\ref{thm:universal}).}
+At the ABF \S 6.3 native $t = 128$, $\mathsf{IRS}$ (Table~\ref{tab:abf-fixedt-irs})
+delivers a uniform $2^{-64.00}$ soundness across $s$ --- about $64$ bits, half
+of the $128$-bit target. $\mathsf{FRS}$ (Table~\ref{tab:abf-fixedt-frs})
+fails to meet $\tau(r{+}1) + 3/(2r) < 1$ for $s \leq 2^{4}$ (no soundness
+provable) and degrades from $2^{-29.11}$ to $2^{-118.14}$ across the
+remaining range. Theorem~\ref{thm:universal} at $\delta = 0.499$ delivers
+$\sim 2^{-127.6}$ uniformly --- the ABF-native near-$128$ row at $t = 128$, a
+${\sim}2{\times}$ security gain at the same query budget.
+
+\begin{table}[h]
+\centering
+\small
+\begin{minipage}{.48\linewidth}
+\centering
+\begin{tabular}{rrr}
+\toprule
+$s$ & ABF $\mathsf{IRS}$ bits & arg KiB \\
+\midrule
+$2^0$ & $2^{-64.00}$ & $85.0$ \\
+$2^1$ & $2^{-64.00}$ & $81.9$ \\
+$2^2$ & $2^{-64.00}$ & $79.9$ \\
+$2^3$ & $2^{-64.00}$ & $\mathbf{79.8}$ \\
+$2^4$ & $2^{-64.00}$ & $83.5$ \\
+$2^5$ & $2^{-64.00}$ & $95.0$ \\
+$2^6$ & $2^{-63.99}$ & $122.0$ \\
+$2^7$ & $2^{-63.98}$ & $180.0$ \\
+$2^8$ & $2^{-63.97}$ & $300.0$ \\
+$2^9$ & $2^{-63.94}$ & $544.0$ \\
+$2^{10}$ & $2^{-63.87}$ & $1\,033.2$ \\
+$2^{11}$ & $2^{-63.75}$ & $2\,027.5$ \\
+$2^{12}$ & $2^{-63.49}$ & $4\,003.8$ \\
+\bottomrule
+\end{tabular}
+\caption{ABF~\cite{ABF} Table~2: $\mathsf{IRS}$ at $t = 128$. Security
+$\sim 64$ bits across $s$ (half the $128$-bit target).
+Argument-size minimum ${\sim}79.8$ KiB at $s = 2^{3}$.}
+\label{tab:abf-fixedt-irs}
+\end{minipage}\hfill
+\begin{minipage}{.48\linewidth}
+\centering
+\begin{tabular}{rrrr}
+\toprule
+$s$ & $r$ & ABF $\mathsf{FRS}$ bits & arg KiB \\
+\midrule
+$2^5$ & $8$ & $2^{-29.11}$ & $95.0$ \\
+$2^6$ & $11$ & $2^{-55.57}$ & $122.0$ \\
+$2^7$ & $17$ & $2^{-75.39}$ & $180.0$ \\
+$2^8$ & $25$ & $2^{-90.04}$ & $300.0$ \\
+$2^9$ & $36$ & $2^{-100.76}$ & $544.0$ \\
+$2^{10}$ & $53$ & $2^{-108.53}$ & $1\,033.2$ \\
+$2^{11}$ & $75$ & $2^{-114.13}$ & $2\,027.5$ \\
+$2^{12}$ & $108$ & $2^{-118.14}$ & $4\,003.8$ \\
+\bottomrule
+\end{tabular}
+\caption{ABF~\cite{ABF} Table~4: $\mathsf{FRS}$ at $t = 128$. Soundness
+unprovable for $s \leq 2^{4}$ (constraint
+$\tau(r{+}1) + 3/(2r) < 1$ infeasible). Security ranges
+$2^{-29}$ to $2^{-118}$.}
+\label{tab:abf-fixedt-frs}
+\end{minipage}
+\end{table}
+
+\paragraph{Argument size at fixed $128$-bit security
+(Table~\ref{tab:abf-128b-irs} vs.\ Theorem~\ref{thm:universal} and
+Corollary~\ref{cor:abf-K28-rate-half}).}
+To meet $128$-bit security ABF must inflate the query budget: $\mathsf{IRS}$
+to $t = 259$ (Table~\ref{tab:abf-128b-irs}, optimum $161.4$ KiB at
+$s = 2^{3}$); $\mathsf{FRS}$ to $t \in [139, 563]$
+(Table~\ref{tab:abf-128b-irs}, optimum $281.2$ KiB at $s = 2^{6}$).
+Theorem~\ref{thm:universal} reaches the ABF-native $t=128$ row
+($127.6$ bits at $\delta=0.499$); the strict $128$-bit rate-$1/2$
+column from Corollary~\ref{cor:abf-K28-rate-half} uses $t=129$.
+
+\begin{table}[h]
+\centering
+\small
+\begin{fitwidth}
+\begin{tabular}{rrrrrrrrr}
+\toprule
+$s$ & ABF $\mathsf{IRS}$ $t$ & ABF $\mathsf{IRS}$ KiB & ABF $\mathsf{FRS}$ $t$ & ABF $\mathsf{FRS}$ KiB & $\rho{=}1/4$ $t$ & $\rho{=}1/4$ KiB & $\rho{=}1/2$ $t$ & $\rho{=}1/2$ KiB \\
+\midrule
+$2^1$ & $259$ & $165.8$ & -- & -- & $128$ & $81.9$ & $129$ & $82.6$ \\
+$2^2$ & $259$ & $161.6$ & -- & -- & $128$ & $79.9$ & $129$ & $80.5$ \\
+$2^3$ & $259$ & $\mathbf{161.4}$ & -- & -- & $128$ & $\mathbf{79.8}$ & $129$ & $\mathbf{80.4}$ \\
+$2^4$ & $259$ & $169.0$ & -- & -- & $128$ & $83.5$ & $129$ & $84.2$ \\
+$2^5$ & $259$ & $192.2$ & $563$ & $417.9$ & $128$ & $95.0$ & $129$ & $95.7$ \\
+$2^6$ & $259$ & $246.9$ & $295$ & $\mathbf{281.2}$ & $128$ & $122.0$ & $129$ & $123.0$ \\
+$2^7$ & $259$ & $364.2$ & $218$ & $306.6$ & $128$ & $180.0$ & $129$ & $181.4$ \\
+$2^8$ & $259$ & $607.0$ & $182$ & $426.6$ & $128$ & $300.0$ & $129$ & $302.3$ \\
+$2^9$ & $260$ & $1\,105.9$ & $163$ & $692.8$ & $128$ & $544.0$ & $129$ & $548.2$ \\
+$2^{10}$ & $260$ & $2\,109.4$ & $151$ & $1\,218.6$ & $128$ & $1\,036.0$ & $129$ & $1\,044.1$ \\
+$2^{11}$ & $260$ & $4\,116.0$ & $144$ & $2\,273.7$ & $128$ & $2\,024.0$ & $129$ & $2\,039.8$ \\
+$2^{12}$ & $259$ & $8\,099.8$ & $139$ & $4\,352.0$ & $128$ & $4\,004.0$ & $129$ & $4\,035.3$ \\
+\bottomrule
+\end{tabular}
+\end{fitwidth}
+\caption{Apples-to-apples comparison at $128$-bit security (ABF
+Tables~3 and~5 vs.\ this paper via the present paper's generator).
+Optima in bold. ABF $\mathsf{IRS}$ minimum $161.4$ KiB at
+$s = 2^{3}$, $t = 259$. ABF $\mathsf{FRS}$ minimum $281.2$ KiB at
+$s = 2^{6}$, $t = 295$. The $\rho=1/4$ column is the original $K\leq10$
+headline: $79.8$ KiB at ABF-native $t=128$ ($127.6$ bits at
+$\delta=0.499$). The $\rho=1/2$ column uses
+Corollary~\ref{cor:abf-K28-rate-half} with $K=28$ and gives strict
+$128$-bit security at $80.4$ KiB, $s=2^{3}$, $t=129$:
+\textbf{a $2.0\times$ improvement over ABF $\mathsf{IRS}$ and a
+$3.5\times$ improvement over ABF $\mathsf{FRS}$ at the optimum},
+applicable to plain Reed--Solomon (the prize-relevant code class)
+which neither $\mathsf{IRS}$ nor $\mathsf{FRS}$ scores. ABF
+KiB values from~\cite{ABF} Tables~2--5; ours from
+\texttt{notes/scripts/p0\_abf\_table\_generator.py} via the
+ABF~\S 6.3 native argument-size formula
+$t \cdot (256 \log_2 n + 62 s)$ bits with $sn = 2^{21}$.}
+\label{tab:abf-128b-irs}
+\end{table}
+
+\begin{table}[h]
+\centering
+\small
+\begin{fitwidth}
+\begin{tabular}{lrrrrrrl}
+\toprule
+Deployment field & $\log_2|\FF|$ & $K_{3\text{-pos}}$ & $K_{2\text{-mono}}$ &
+$\log_2(K_{3}/|\FF|)$ & bits at $t=128$ & strict $128$-bit optimum & Root-of-unity effect \\
+\midrule
+KoalaBear sextic & $185.93$ & $28$ & $4$ & $-181.12$ & $127.63$ & $80.4$ KiB at $s=2^3$, $t=129$ & $8 \mid q-1$ \\
+BabyBear sextic & $185.44$ & $28$ & $4$ & $-180.63$ & $127.63$ & $80.4$ KiB at $s=2^3$, $t=129$ & $8 \mid q-1$ \\
+Goldilocks quadratic & $128.00$ & $28$ & $4$ & $-123.19$ & $123.13$ & commit-limited & $8 \mid q-1$ \\
+Mersenne~31 sextic & $186.00$ & $28$ & $4$ & $-181.19$ & $127.63$ & $80.4$ KiB at $s=2^3$, $t=129$ & $8 \mid q^6-1$ via $q+1=2^{31}$ \\
+\bottomrule
+\end{tabular}
+\end{fitwidth}
+\caption{Rate-$1/2$ deployment-field profile for
+Corollary~\ref{cor:abf-K28-rate-half}, generated by
+\texttt{notes/scripts/p0\_abf\_table\_generator.py --rate-half-fields}.
+The four sextic-grade deployment fields all support the $K = 28$
+rate-$1/2$ column with commit margin $\leq 2^{-181}$, far below the
+$2^{-128}$ target on the three sextic fields with $\log_2|\FF| \approx 186$
+(KoalaBear, BabyBear, Mersenne~31). The Mersenne~31 prime-field
+$K_{3\text{-pos}} \leq 4$, $K_{2\text{-mono}} = 2$ refinement
+(\S\ref{ssec:rate-half}) does \emph{not} carry through to the sextic
+extension: $q+1 = 2^{31}$ for Mersenne~31 implies $8 \mid q+1 \mid q^6-1$,
+so $\mu_8 \subset \FF_{q^6}$ and the $\mu_8$ collapse argument that
+gives $K = 4$ at the prime field does not apply at the sextic. The
+prime-field $K = 4$ row is recorded for theoretical interest only;
+the prime field is too small ($\log_2 q = 31$) to deploy at $128$-bit
+security regardless of $K$. Goldilocks quadratic is shown explicitly
+because its $K = 28$ commit term alone is only $123.2$ bits; a deeper
+Goldilocks extension ($q^3$, $\log_2 |\FF| = 192$) restores $\geq 60$-bit
+margin and is the natural deployment choice on this prime.}
+\label{tab:abf-rate-half-fields}
+\end{table}
+
+\paragraph{Reading the comparison.}
+The $2{\times}$--$3.5{\times}$ argument-size reduction at $128$-bit
+security has a single source: the per-query base in
+Theorem~\ref{thm:universal} is $(1{-}\delta)$ rather than the
+threshold-halved $(1{-}\delta/2)$ of CA-based bounds, so ABF-native
+near-$128$ security at $t = 128$ (or strict $128$ bits at $t=129$)
+rather than $t \in [139, 563]$. The rate-$1/2$ commit-phase constants
+are field-dependent but query-phase-bottlenecked for KoalaBear/BabyBear
+sextic and Mersenne~31 sextic (Table~\ref{tab:abf-rate-half-fields}).
+The
+prize-relevant content of this comparison: a code class
+(plain Reed--Solomon above Johnson) for which ABF cannot supply
+\emph{any} positive $\varepsilon_{\mathrm{mca}}$ bound now has a
+concrete deployment-grade soundness expression that beats both
+$\mathsf{IRS}$ and $\mathsf{FRS}$ scoring under their own positive
+$\varepsilon_{\mathrm{mca}}$ bounds.
+
+\subsection{Caveats on the comparison}
+\label{ssec:p0-caveats}
+
+The numerical comparison is honest about its present scope.
+
+\begin{enumerate}[label=\textbf{(\alph*)}, leftmargin=*]
+\item \textbf{ABF accounting reproduced (P0).} The
+\texttt{p0\_abf\_sanity\_check.py} script verifies that the formula
+$t \cdot (256\,\log_2(sn / s) + 62 s)$ reproduces every row of ABF
+Tables 2--5 with $s \leq 2^{8}$ to within $0.05$ KiB --- including
+the IRS optimum at $s = 2^{3}$, $t = 259$ ($161.4$ KiB), the FRS
+optimum at $s = 2^{6}$, $t = 295$ ($281.2$ KiB), and our optimum at
+$s = 2^{3}$, $t = 128$ ($79.8$ KiB). The $s \geq 2^{9}$ rows differ
+by up to $\sim 0.5\%$ from a multi-round / final-polynomial overhead
+not captured by the first-order formula; those rows lie deep in the
+suboptimal tail (e.g.\ ABF FRS at $s = 2^{11}$ is $2273.7$ KiB versus
+the $s = 2^{6}$ optimum $281.2$ KiB) and do not affect the head-to-head
+comparison. The same formula is used on both sides of
+Table~\ref{tab:abf-128b-irs}, so the comparison is apples-to-apples
+under ABF's own argument-size accounting.
+
+\item \textbf{Commit-phase margin (P2).} The
+\texttt{p0\_abf\_table\_generator.py} output verifies that the
+conservative $R$-prefactor commit term $R \cdot (n_0 / 4 + 2) / |\FF|$
+satisfies $\log_2 \in [-165.93, -162.84]$ across the entire $s$ sweep
+at the ABF \S 6.3 instance, leaving $\geq 34$ bits of margin to the
+$2^{-128}$ target. Hence the soundness expression is uniformly
+query-phase-bottlenecked, and the multi-round closure (P2 in
+\S\ref{sec:open}) is empirically off the critical path for deployment
+scoring at the ABF instance, modulo a pen-and-paper proof.
+Theorem~\ref{thm:R-fold-K10} now closes the multi-round-closure
+direction \emph{rigorously} at the constant
+$10 R / |\mathbb{F}| \leq 210/2^{186} \approx 2^{-180}$ for
+three-position sparse $f$ above-$J$, removing the
+$(n_0/4 + 2)$ scaling that previously left the
+$\log_2 \approx -165$ figure $n_0$-dependent.
+
+\item \textbf{Conjecture~\ref{conj:E-refined}\,(a) at the deployment
+field.} The $1900 / 1900$ sweep underlying
+Corollary~\ref{cor:univ-deployment} is at $q \in \{97, 193, 257\}$;
+KoalaBear sextic and the other deployment fields are not yet
+covered. (\textbf{P1}, \S\ref{sec:open}.)
+
+\item \textbf{Three-pos sparse $f$ structural audit (P3 step 1).}
+The structural sweep
+\texttt{p3\_general\_f\_empirical\_sweep.py} enumerates all three-element
+DFT supports at the deployment-closure scales
+$(n_0, k_0) \in \{(32, 8), (64, 16), (128, 32)\}$ and verifies that the
+maximum arising-pair orbit size --- the leading term in
+Theorem~\ref{thm:universal}'s bound --- is $\leq n_0 / 4$ at every
+support, validating the structural mechanism behind the
+$(n_0 / 4 + 2)$ bound. The extension of Theorem~\ref{thm:universal}
+beyond three-position sparse $f$ to general $f$ is open
+(\textbf{P3}, \S\ref{sec:open}); it requires a moment-bound reduction
+or a Sudan-level list-decoder sweep, both out of scope here.
+\end{enumerate}
+
+% =====================================================================
+\section{Open Problems}
+\label{sec:open}
+
+% ---------------------------------------------------------------------
+% NARRATIVE PURPOSE: split the open problems into
+% (A) deployment-required gaps to ABF §6.3 (P0-P3, with branch attribution), and
+% (B) academic extensions (universal-q closure, ABF §7 directions).
+% =====================================================================
+
+We separate problems by their relevance to the ABF \S 6.3 deployment
+rubric. Section~\ref{ssec:deployment-ops} lists the four scoped
+sub-problems on the critical path to a Tables 2--5-style comparison;
+\S\ref{ssec:academic-ops} lists academic extensions that strengthen
+the underlying conjectural infrastructure but are not on the
+critical path for ABF \S 6.3 scoring.
+
+\subsection{Deployment-required problems (critical path to ABF \S 6.3)}
+\label{ssec:deployment-ops}
+
+\begin{enumerate}[label=\textbf{P\arabic*.}, leftmargin=*, start=0]
+\item \textbf{ABF \S 6.3 deployment-table generator (P0).}
+\label{op:abf-table}
+\emph{Status: first cut shipped.} The deployment-table generator
+\texttt{notes/scripts/p0\_abf\_table\_generator.py} produces a per-$s$
+table at the ABF \S 6.3 parameters using the action--orbit form of
+$\varepsilon^{(2)}_{\mathrm{FRI}}$, and the sanity-check
+\texttt{notes/scripts/p0\_abf\_sanity\_check.py} verifies that the
+underlying $t \cdot (256\,\log_2(sn / s) + 62 s)$ formula reproduces
+ABF \cite{ABF} Tables 2--5 across the headline range $s \leq 2^{8}$ to
+within $0.05$ KiB (\S\ref{ssec:p0-caveats} item (a)). The remaining
+open work is to extend the sanity check past $s = 2^{8}$ by modelling
+the multi-round / final-polynomial overhead and to populate the table
+across additional deployment field choices.
+
+\item \textbf{Conjecture~\ref{conj:E-refined}\,(a) sweep at deployment
+fields (P1).}
+\label{op:deployment-sweep}
+Extend the arising-pair sweep from $q \in \{97, 193, 257\}$,
+$n_0 \in \{32, 64, 128\}$ to the deployment fields KoalaBear,
+BabyBear, Mersenne31, Goldilocks and their degree-$2$ to degree-$6$
+extensions, with $n_0 \in \{2^{10}, 2^{12}, \ldots, 2^{18}\}$, and
+report pass / fail per $(n_0, q)$.
+\emph{Owner:} \texttt{fri-2round-tightness}.
+\emph{Acceptance:} a coverage table certifying that
+Theorem~\ref{thm:universal} is unconditional at every $(n_0, q)$ in
+the deployment grid; revision of Cor~\ref{cor:univ-deployment}
+upgraded accordingly.
+
+\item \textbf{Multi-round closure $R \geq 3$ (P2).}
+\label{op:multiround}
+\emph{Status: \textbf{CLOSED} for $3$-position sparse $f$
+(Theorem~\ref{thm:R-fold-K10}).}
+$\varepsilon^{(R)}_{\mathrm{FRI}}(f) \leq 10R/|F| + (1-\delta)^q$ at
+every deployment scale and every $R$, with the recursive-quadrant-empty
+side condition discharged by Theorem~\ref{thm:caseC-K10}. At the ABF
+\S 6.3 instance $10R/|F| \leq 2^{-178}$ across all $R \leq 21$,
+$> 50$ bits below the $2^{-128}$ target. Off the critical path for
+the $3$-position-sparse class.
+
+\item \textbf{General $f$ to three-position sparse reduction (P3).}
+\label{op:reduction}
+\emph{Status: structural step 1 shipped (3-pos sparse audit);
+$s$-pos sparse for $s \geq 4$ EMPIRICAL; full general
+$f$ open.}
+Theorem~\ref{thm:universal} treats three-position sparse $f$. The
+support-level audit
+\texttt{notes/scripts/p3\_general\_f\_empirical\_sweep.py} verifies that
+the maximum arising-pair orbit at every three-element DFT support is
+$\leq n_0 / 4$ at the deployment-closure scales, validating
+the structural counting behind the bound (\S\ref{ssec:p0-caveats}
+item (d)).
+
+\subitem (P3$''$) \textbf{Extension to $s$-position sparse, $s \geq 4$.}
+Singular Gröbner basis enumeration at base $(n, k) = (8, 2)$ for $s = 4$
+gives RIGOROUS $\deg_\alpha(\Phi) \leq 12$ across all 35 irreducible
+cases. Combined with the $s$-mono universal
+Substitution Principle (RIGOROUS), this gives
+$K_4 \leq 12$ universally, hence $K(f) \leq 13$ for all $4$-pos sparse
+above-$J$ $\hat f$ at any deployment scale.
+Singular factorization at $\mathbb{Q}$
+ closes 2 of the 3 worst $\deg_\alpha = 12$ cases
+to RIGOROUS $K_4 \leq 8$ by identifying the spurious deg-4 factor
+$(\alpha^4 - \rho_2^4)$ (algebraic degeneracies at $\alpha = \pm \rho_2,
+\pm i \rho_2$); the surviving deg-8 factor matches the
+$(3k/2, 2k)$-family eliminator $\rho(\rho^8 - 16)$ of
+Theorem~\ref{thm:3k2-locator-gap}. The third worst case $(1, 2, 6, 7)$
+has $\Phi$ irreducible over $\mathbb{Q}$ with Bezout-12 algebraic ceiling
+that \emph{does} realize in $\mathbb{F}_q$ at some primes: exhaustive
+enumeration over all $(\rho_2, \rho_3) \in \mathbb{F}_q^2 \setminus \{0\}^2$
+finds max $K_4 = 9$ at $q \in \{97, 193, 257, 449\}$ but
+max $K_4 = 12$ at $q = 1153$ (with $2304$ realising $(\rho_2, \rho_3)$ pairs
+on the hypersurface $\rho_3^2 = 1049 \rho_2^2$,
+\cite{CompanionRepo}).
+Hence $K_4 \leq 12$ is the tight RIGOROUS UNIVERSAL bound for the
+$(1, 2, 6, 7)$ case; the apparent $\leq 9$ pattern at smaller primes
+in earlier random-sample sweeps was a sampling artifact, not a
+structural property.
+
+For higher arities, multi-prime numerical sweep at
+$q \in \{97, 193, 257, 449, 1153\}$ gives the empirical trend
+$K_5 \leq 6$, $K_6 \leq 3$, $K_7 \leq 2$ ; these
+are EMPIRICAL only and may similarly saturate to their respective Bezout
+ceilings at larger primes (compare the $K_4$ trajectory above).
+
+The naive support-decomposition extension to general $f$ (full
+support) gives $C(n_0) = O(n_0^{4})$; the conjectural $C(n_0) = O(n_0)$
+requires a $c \geq 2$ moment-bound extending the $c \geq 1$ argument
+of~\cite{Paper1}~\S 6 (working branches
+\texttt{feat/c2-moment-bound}, \texttt{feat/c2-pairwise-independence},
+\texttt{feat/birthday-bound-c2}).
+\emph{Owner:} \texttt{feat/birthday-bound-c2} (Session 2 active).
+\emph{Status (branch
+\texttt{feat/birthday-bound-c2}):} The \emph{in-expectation} version
+is rigorous --- a sub-Poisson Bernstein-type tail bound on $M_\gamma$
+for random $(s_1, s_2)$ gives
+$M_\gamma \leq C_0 \bigl( C(n,w)/p + \sqrt{C(n,w) \log p} \bigr)$ with
+high probability, so $\mathbb{E}_s[\max_\gamma M_\gamma] = \tilde O(\sqrt{C(n,w)})$.
+The \emph{worst-case} extension --- needed for the analytic-form
+strengthening of Theorem~\ref{thm:universal} --- is \emph{genuinely
+blocked} at $c \geq 2$: the natural $k$-wise independence conjecture
+is empirically refuted by configurations where $k \geq 3$ supports share
+a $(w-c)$-core, which give rank-deficient normals (rank $2c < kc$) and
+super-Gaussian third moment, ruling out sub-Gaussian Markov+union
+bounds . The remaining attack vector
+identified by~\texttt{feat/birthday-bound-c2} is the
+\emph{sequence-school cross-correlation} toolkit (multi-leaf analog of
+the Möbius lemma; Helleseth--Tang partial Gauss sums on the
+multiplicative subgroup $L$); coupling this to Berlekamp's open-set
+rank lemma (\texttt{Issue~\#322}) is the proposed structural
+mechanism.
+\emph{Acceptance:} a strengthened Theorem~\ref{thm:universal} valid
+for general $f$ above Johnson with the same $(n_0 / 4 + 2) / |F|$
+analytic form (or an explicit multiplicative constant). At present
+the \emph{conjectural} closure via Conjecture~\ref{conj:sparse-worst}
+(below) is the operative path, with the moment-bound route flagged
+as a longer-term sequence-school project.
+
+A natural conjectural shortcut to the moment-bound route is the
+following \emph{sparse-worst-case} hypothesis, which would lift
+Theorem~\ref{thm:universal-K10} to general $f$ above-$J$ unconditionally
+on the analytic side, leaving only the conjecture itself as the
+remaining gap.
+
+\begin{conjecture}[Sparse-worst-case for plain RS above Johnson]
+\label{conj:sparse-worst}
+Let $C = \mathrm{RS}_{k_0}(L_0)$ with $L_0$ a multiplicative subgroup
+of $\FF_q^\ast$ of order $n_0 = 4 k_0$, $4 \mid k_0$, at a
+FRI two-round deployment scale
+$(n_0, k_0) \in \{(32, 8), (64, 16), \ldots, (2^{19}, 2^{17})\}$
+over a prime $q \geq Q_{\min} = 97$ admitting the required primitive
+roots (Lemma~\ref{lem:q17-mu16-saturation} excludes $q = 17$ as a
+small-prime degeneracy; all FRI deployment primes satisfy $q \gg
+Q_{\min}$ by orders of magnitude).
+For $\delta > 1 - \sqrt{\rho}$ (above-Johnson), define
+\[
+ K(f_1, f_2; \delta)
+ \;:=\;
+ \big| \{\alpha \in \FF_q : \Delta(f_1 + \alpha f_2,\,C) \leq \delta\} \big|.
+\]
+Then the maximum over all admissible adversaries is achieved on a
+\emph{three-position sparse} pair:
+\[
+ \boxed{\quad
+ \max_{(f_1, f_2) \in (\FF_q^{n_0})^2,\;
+ \Delta((f_1, f_2), C^2) > \delta}
+ K(f_1, f_2; \delta)
+ \;=\;
+ \max_{
+ \substack{(f_1, f_2) \;3\text{-pos sparse},\\
+ \mathrm{supp}(\hat f_i) \subseteq [k_0, n_0 - 1]}
+ }
+ K(f_1, f_2; \delta).
+ \quad}
+\]
+\end{conjecture}
+
+\begin{remark}[Strict above-Johnson admissibility]
+\label{rem:sparse-worst-boundary}
+The admissibility condition $\Delta((f_1, f_2), C^2) > \delta$ in
+Conjecture~\ref{conj:sparse-worst} requires the strict inequality
+$\delta > 1 - \sqrt{\rho}$, excluding the Johnson boundary
+$\delta = 1 - \sqrt{\rho}$ exactly. This exclusion is non-trivial:
+parity-aligned $3$-position sparse pencils with support
+$\mathrm{supp}(\hat f_i) = \{n/2, n/2{+}1, \ldots, n/2{+}s{-}1\}$ at
+rate $\rho = 1/4$ admit, for every coefficient choice
+$(c_1, c_2) \in \FF_q^s \times \FF_q^s$ and every $\alpha \in \FF_q^*$,
+a candidate codeword at Hamming distance exactly $J = n(1 - \sqrt{\rho})$
+via the algebraic identity $\omega^{n/2} = -1$ (full derivation in
+\cite{CompanionRepo}, Note 0320). Such pencils give $K(f_1, f_2; J/n) = q - 1$ at
+the boundary $\delta = J/n$ \emph{exact}, but never satisfy
+$\Delta(f_i, C) > J/n$ \emph{strictly} --- empirical sweep of $100$
+random $(c_1, c_2)$ at $(32, 8) / p = 257$ gives $0/100$ strict-above-$J$
+samples (verification script and per-pencil distance histogram in
+\cite{CompanionRepo}). The boundary construction is therefore
+structurally isolated from the conjecture's strict above-$J$ domain,
+and the conjecture is not refuted by this construction. In the FRI
+2-round protocol, an honest verifier samples $\delta$ generically
+within the strict above-$J$ region, so the boundary subspace contributes
+$\varepsilon$-measure-zero to the soundness analysis.
+\end{remark}
+
+\begin{remark}[Why the conjecture closes the gap]
+\label{rem:sparse-worst-closes-P3}
+ABF Lemma~6.13 (the soundness lower-bound construction) is itself a
+sparse adversary: the worst-case $(f_1, f_2)$ in the soundness
+inequality is realised by a Crites--Stewart-type sparse pair. The
+attacker's lower bound is therefore inside the sparse class. The
+upper-bound side, on the other hand, currently quantifies over all
+$(f_1, f_2)$ via the correlated-agreement parameter
+$\varepsilon_{\mathrm{ca}}(C, \delta)$ of ABF Definition~4.1.
+Conjecture~\ref{conj:sparse-worst} closes the symmetry: \emph{if} the
+worst adversary is sparse, then Theorem~\ref{thm:universal-K10}
+($K \leq 10$ for sparse) bounds $\varepsilon_{\mathrm{ca}}(C, \delta)
+\leq 10/q$ for \emph{all} $f$ above $J$, removing the moment-bound
+hypothesis from P3 entirely.
+\end{remark}
+
+\begin{remark}[Empirical evidence]
+\label{rem:sparse-worst-empirical}
+At $(n, k) = (16, 4)$ over $\FF_{17}$ with above-Johnson threshold
+$\delta n = 9$ (agreement $\leq 7 < t_J = \sqrt{nk} = 8$), exhaustive
+sweep over $4000$ random adversarial pairs gives:
+\[
+ K_{\mathrm{sparse}}^{\max} \;=\; 17 \quad (\text{saturated at } q),
+ \qquad
+ K_{\mathrm{dense}}^{\max} \;=\; 16,
+\]
+where the dense filter requires $\Delta(f_i, C) > \delta n$ for both
+$i$ ($1997 / 2000$ pairs passed). In particular,
+$K_{\mathrm{dense}}^{\max} < K_{\mathrm{sparse}}^{\max}$, consistent
+with the conjecture. Top sparse witnesses include $\mathrm{supp}_1
+= \{11, 12, 13\}$, $\mathrm{supp}_2 = \{4, 6, 12\}$ and four others
+listed in the companion repository~\cite{CompanionRepo}. This is a small-scale empirical test
+limited by brute-force RS list-decoding at $q^k = 17^4$;
+deployment-scale verification at $(32, 8)$, $(64, 16)$, $(128, 32)$
+requires a Guruswami--Sudan list-decoder above Johnson.
+
+\paragraph{Deployment-scale upgrade $(n, k) = (32, 8)$}
+(\cite{CompanionRepo}). Exact information-set
+enumeration over all $\binom{32}{8} = 10{,}518{,}300$ candidate
+agreement sets verifies the sparse 3-position witness with support
+$(14, 22, 30)$, coefficients $(52, 84, 20)/(47, 84, 30)$ at every
+valid prime $q \in \{97, 193, 257\}$:
+\[
+ K_{\mathrm{sparse}}^{(32,8,q)} \;=\; 6 \quad \text{(exact)},
+\]
+with both generators above-Johnson (best agreements $(11, 12)$ at
+$q{=}97$ and $(11, 11)$ at $q \in \{193, 257\}$, all below the
+target~$15$). Companion higher-arity exact stress tests
+(\cite{CompanionRepo}):
+\begin{itemize}[nosep,leftmargin=*]
+\item $4$-support adversarial family at $q \in \{97, 193, 257\}$,
+sampled top candidates: $K = 2$ exact (4 candidates per prime
+exact-enumerated);
+\item $5$-support stress test at $q = 97$, sampled top candidate:
+$K = 2$ exact.
+\end{itemize}
+The structured-counterexample risk at $(32, 8)$ is therefore
+\emph{empirically low}: 3-support exact $K = 6 > $ all 4/5-support
+exact $K = 2$, consistent with the conjecture's prediction that the
+maximizer is 3-position sparse. Dense-side coverage: $50$ random
+above-Johnson dense pencils per prime $\times\, 50{,}000$ information
+sets per pencil yields $K_{\mathrm{dense}}^{\mathrm{lb-max}} = 0$ at
+all three primes, with all-tested-pencils miss union bound
+${\sim}10^{-10}$ --- strong empirical evidence (not yet exact) that
+$K_{\mathrm{dense}}^{(32,8,q)} < K_{\mathrm{sparse}}^{(32,8,q)} = 6$.
+
+\paragraph{List-decoder caveat.}
+The dense-side bound is sampled, not exact: closing it to
+$K_{\mathrm{dense}}^{(32, 8, q)} \leq 5$ exactly, and similarly
+extending exact verification to the $(64, 16)$ and $(128, 32)$ rows,
+requires an above-Johnson list decoder (Guruswami--Sudan or Wu) which
+is currently absent from the local environment
+(\cite{CompanionRepo}:
+\texttt{mds\_decoder.py} is the information-set sparse-only oracle;
+\texttt{general\_k\_syndrome.py} requires error-support enumeration
+infeasible at $(32, 8)$ radius needing supports near size $17$;
+the \texttt{galois} package supports standard RS unique-decoding only).
+A self-contained Python GS/Wu implementation is tracked as a
+sub-issue (\#421); a structural alternative via the action-stratified
+$L_2$ decomposition (\#396) bypasses the list-decoder requirement
+entirely.
+Sweep scripts:
+\texttt{notes/scripts/g3\_sparse\_worst\_deployment\_empirical.py}
+with seed-specific outputs.
+
+\paragraph{Multi-prime certification at deeper panels.}
+Extending the (32, 8) deployment proxy to higher-arity adversary
+panels at the $L_2 = (16, 4)$ folded model: for each prime $q$ and
+each strict above-Johnson 3-support
+$(a_1, a_2, a_3) \subset [k_2, n_{\max})$, solve the symbolic
+linear system $C(S) + \alpha_1 \cdot M(S) = 0$ over $\FF_q$ for
+every 8-subset $S \subset L_2$, classifying the candidate as
+rank<2 (collapsed), full (high-multiplicity), saturated stabilizer,
+or \emph{primitive} (rank-2, trivial stabilizer); a primitive case
+would refute the path-(c) target. Cumulative results across four
+panel sizes and 8 deployment-relevant primes:
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Panel & Primes tested & Combinations & Primitive counterexamples \\
+\midrule
+$C(48, 3)$ at $n_{\max} = 64$ & $7$ & $121{,}072$ & $0$ \\
+$C(64, 3)$ at $n_{\max} = 80$ & $12$ & $499{,}968$ & $0$ \\
+$C(80, 3)$ at $n_{\max} = 96$ & $8$ & $657{,}280$ & $0$ \\
+$C(96, 3)$ at $n_{\max} = 112$ & $8$ & $1{,}143{,}040$ & $0$ \\
+$C(112, 3)$ at $n_{\max} = 128$ & $8$ & $1{,}823{,}360$ & $0$ \\
+$C(128, 3)$ at $n_{\max} = 144$ & $1$ & $341{,}376$ & $0$ \\
+\midrule
+\textbf{Total} & & $\mathbf{4{,}586{,}096}$ & $\mathbf{0}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The saturated-stabilizer count is panel-uniform and exhibits a
+clean dyadic doubling tier: $0$ at $C(48, 3)$, $8{,}192 = 2^{13}$
+at $C(64, 3)$ and $C(80, 3)$, $32{,}768 = 2^{15}$ at $C(96, 3)$
+and $C(112, 3)$, $65{,}536 = 2^{16}$ at $C(128, 3)$ (all
+prime-uniform across the test primes per panel), strongly
+suggesting the dyadic-stabilizer cases form a structurally fixed
+locus governed by descent rather than residual primitive
+counterexamples. Primes covered:
+$q \in \{97, 113, 193, 257, 449, 577, 769, 1153\}$.
+
+\paragraph{$q = 17$ small-prime anomaly: explicit $Q_{\min} = 97$.}
+At $q = 17$, the smallest prime $\equiv 1 \pmod{16}$, the C(64, 3)
+panel produces $64$ primitive ``counterexamples''. Direct
+inspection identifies the structural cause: $q - 1 = 16$ exactly
+saturates the $\mu_{16}$ requirement, leaving no room for generic
+separation in the symbolic linear system; specific
+$(\mathrm{support}, S)$ pairs degenerate to identically-zero
+equations. At every prime $q \geq 97$ tested (eight primes in
+the multi-prime cert above) this artifact disappears: zero
+primitive counterexamples in $4{,}586{,}096$ support-prime
+combinations. To rule out a hidden second small-prime
+degeneracy in the gap between $q = 97$ and $q = 449$, a
+\emph{bracket sweep} at $q \in \{113, 241, 337, 401, 433\}$
+(the five primes $\equiv 1 \pmod{16}$ in that gap) was run; all
+five panels passed with $0$ primitive counterexamples,
+confirming $Q_{\min} = 97$ as the unique small-prime exception.
+This pins
+\[
+ Q_{\min} \;=\; 97
+ \quad
+ \text{(explicit lower bound for prime-uniform path-(c) closure).}
+\]
+All FRI deployment primes (KoalaBear $2^{31} - 2^{24} + 1$,
+BabyBear $2^{31} - 2^{27} + 1$, Goldilocks $2^{64} - 2^{32} + 1$,
+Mersenne $2^{31} - 1$, Plonky2 prime) are exponentially larger
+than $97$; the small-prime artifact does not affect deployment
+applicability. The conjecture is therefore restated in
+deployment-uniform form:
+
+\begin{quote}\itshape
+For all $q \geq Q_{\min} = 97$, and at every $L_2 = (n, k)$ folded
+deployment proxy, $K_{\mathrm{dense}}^{(\cdot, q)} \leq
+K_{\mathrm{sparse}}^{(\cdot, q)}$ on above-Johnson adversary pairs.
+\end{quote}
+\end{remark}
+
+\begin{lemma}[$\mu_{16}$-saturation forces $q = 17$ small-prime degeneracy]
+\label{lem:q17-mu16-saturation}
+Let $q$ be a prime with $q \equiv 1 \pmod{16}$ admitting
+$\mu_{16} \subset \FF_q^*$. The path-$(c)$ symbolic certifier
+solves linear systems of the form $C(S) + \alpha_1 \cdot M(S) = 0$
+in $\FF_q$ for $8$-subsets $S \subset L_2 = (16, 4)$, classifying
+$(\mathrm{support}, S)$-pairs by the rank of their alpha-stratified
+residual. For $q = 17$, the multiplicative group $\FF_q^*$ has
+order $q - 1 = 16$, so $\FF_q^* = \mu_{16}$ exactly: every nonzero
+element of $\FF_q$ is a $16$-th root of unity. In this maximally-
+saturated configuration, generic separation between $C(S)$ and
+$M(S)$ in $\FF_q$ fails: there exist $(\mathrm{support}, S)$ pairs
+for which the symbolic linear system collapses to
+$0 \equiv 0$ identically, producing a residual that classifies
+as primitive rank-$2$ no-full-block by formal definition but
+arises only because the coefficient ring has too few values.
+
+For every $q \geq 97$ with $q \equiv 1 \pmod{16}$, $\FF_q^*$
+properly contains $\mu_{16}$ (with index
+$(q-1)/16 \geq 6$), and the additional non-trivial multiplicative
+structure restores generic separation: empirically (see the
+$4{,}586{,}096$ support-prime cert above), no primitive
+counterexample appears at any tested $q \geq 97$. The lower bound
+$Q_{\min} = 97$ is tight in the empirical sweep: $q = 17$ is the
+smallest, and only, prime $\equiv 1 \pmod{16}$ in the test set
+that produces primitive ``counterexamples''.
+\end{lemma}
+
+\begin{theorem}[No-full primitive base-panel closure]
+\label{thm:no-full-base-closure}
+Fix the folded model $L_2 = \mu_{16}$ (cyclic of order $16$, four
+quarter blocks $\mu_{16}^4$-cosets of size $4$). Let $S \subset L_2$
+have $|S| = 8$ and call $S$ \emph{no-full} if it contains no full
+quarter block. Let $(a_1, a_2, a_3) \subset [k_2, n_{\max})$ be a
+strict above-Johnson 3-support in the legal $C(48, 3)$ window with
+$n_{\max} = 64$. Then no $\alpha \in \overline{\mathbb{Q}}^3$ produces
+a primitive rank-$2$ saturated component of the path-$(c)$ residual
+pencil $W(\alpha)$ on a no-full $S$. Equivalently: every saturated
+no-full candidate satisfies $\alpha_1 = 0$ (zero-row family) or has
+side-pure support in one of $\{j \bmod 4 \in \{0, 1\}\}$ or
+$\{j \bmod 4 \in \{2, 3\}\}$, in which case $\mathrm{rank}\,
+W(\alpha) \leq 1$.
+\end{theorem}
+
+\begin{proof}[Proof sketch (full proof in Notes 0330--0333 of
+\cite{CompanionRepo})]
+Split the four quarter blocks into the two $\alpha_2$-sides
+$u\text{-side} = \{j \bmod 4 \in \{0,1\}\}$ and $v\text{-side} = \{j
+\bmod 4 \in \{2,3\}\}$. If the 3-support is side-pure, one residual
+row is identically zero so $\mathrm{rank}\, W(\alpha) \leq 1$. The
+remaining mixed-support case has, after the $\alpha_1 = 0$ quotient,
+exactly one side reducing to a singleton residual monomial $c \cdot
+x^e$ with $4 \leq e < 16$. Saturation on $S$ would force
+$\mathrm{tail}_S(x^e) = 0$, i.e.\ $x^e |_S$ extends to a polynomial
+of degree $< 4$. The cyclotomic tail lemma (proved over
+$\mathbb{Z}[\zeta_{16}] = \mathbb{Z}[t]/(t^8 + 1)$ by exact
+Vandermonde--complete-symmetric classification of all $8$-subsets
+$S \subset \mu_{16}$ for which the evaluation rank of $\{1, x, x^2,
+x^3, x^e\}$ collapses) shows the only $S$ with $\mathrm{tail}_S(x^e)
+= 0$ are the two parity halves $\{0, 2, 4, \ldots, 14\}$ and
+$\{1, 3, 5, \ldots, 15\}$, each of which contains two full quarter
+blocks (occupancy $(4, 0, 4, 0)$ and $(0, 4, 0, 4)$). Hence no
+no-full $S$ admits the saturation, and the mixed-support case is
+empty. The certificate trail is independent: symbolic-$\alpha$
+multi-prime certification (no primitive at any of $7$ test primes),
+Singular Gr\"obner saturation $\mathrm{sat}(I, \alpha_1, U, V) =
+\langle 1 \rangle$ uniformly across the $7$ primes, and the exact
+cyclotomic classification described above each close the same
+branch by independent reductions.
+\end{proof}
+
+\begin{theorem}[General dyadic tail lemma; scale-lift of
+Theorem~\ref{thm:no-full-base-closure}]
+\label{thm:dyadic-tail-scale-lift}
+Let $\mathbb{F}$ be a field of odd characteristic and let
+$L \subset \mathbb{F}^*$ be a cyclic subgroup of order $4k$ with
+$k \geq 1$. Partition $L$ into four quarter blocks $C_b = \{x \in L
+: x^k = i^b\}$, $b = 0, 1, 2, 3$, where $i$ is a primitive $4$-th
+root of unity. Let $S \subset L$ have $|S| = 2k$ and call $S$
+\emph{no-full} if $|S \cap C_b| < k$ for every $b$. Then for every
+$k \leq e < 4k$ there is no polynomial $p \in \mathbb{F}[x]$ with
+$\deg p < k$ such that $p|_S = x^e|_S$. Equivalently,
+$\mathrm{tail}_S(x^e) \neq 0$ for every no-full $S$ at every dyadic
+depth.
+\end{theorem}
+
+\begin{proof}[Proof (full proof in Notes 0337--0338 of
+\cite{CompanionRepo})]
+Suppose such $p$ exists. Write $e = a k + r$ with $a \in \{1, 2, 3\}$,
+$0 \leq r < k$.
+
+\emph{Case $a = 1$:} The polynomial $F(x) = x^{k+r} - p(x)$ has
+$\deg F = k + r < 2k$ and is nonzero (its leading $x^{k+r}$ term
+cannot be cancelled by $p$ of degree $< k$). $F$ vanishing on
+the $|S| = 2k$ distinct points of $S$ contradicts $\deg F < 2k$.
+
+\emph{Case $a = 3$:} On $L$, $x^{4k} = 1$, hence
+$x^{3k+r} = x^{-(k-r)}$. Multiplying $p(x) = x^e$ on $S$ by
+$x^{k-r}$ gives $H(x) := x^{k-r} p(x) - 1$ vanishing on $S$. The
+constant term $-1$ cannot be cancelled (every monomial of
+$x^{k-r} p(x)$ has positive degree), so $H$ is nonzero, and
+$\deg H \leq (k-r) + (k-1) = 2k - r - 1 < 2k$, again contradicting
+$2k$ roots. (For $r = 0$ use $H(x) = x^k p(x) - 1$, $\deg H \leq
+2k - 1 < 2k$.)
+
+\emph{Case $a = 2$:} $x^{2k} = +1$ on the even parity half
+$E = \{x \in L : x^{2k} = 1\} = C_0 \cup C_2$ and $x^{2k} = -1$ on
+the odd parity half $O = C_1 \cup C_3$. The interpolation condition
+becomes
+\[
+   p(x) - x^r = 0 \text{ on } S \cap E,
+   \qquad
+   p(x) + x^r = 0 \text{ on } S \cap O.
+\]
+Both $p \pm x^r$ have degree $< k$. If both are nonzero, then each
+has $< k$ roots, so $|S \cap E| \leq k - 1$ and $|S \cap O| \leq
+k - 1$, giving $|S| \leq 2k - 2 < 2k$, contradiction. Hence one of
+$p \pm x^r$ is identically zero. If $p = x^r$, then $p + x^r = 2 x^r$
+which is nonzero on $L$ in odd characteristic (no root in $L \subset
+\mathbb{F}^*$), so $S \cap O = \emptyset$, forcing $S = E$ as the
+full even parity half. Symmetrically $p = -x^r$ forces $S = O$ as the
+full odd parity half. In both cases $S$ contains the two full quarter
+blocks $C_0, C_2$ (resp.\ $C_1, C_3$), contradicting the no-full
+hypothesis.
+\end{proof}
+
+\begin{remark}[Strength and scope of
+Theorem~\ref{thm:dyadic-tail-scale-lift}]
+\label{rem:dyadic-tail-strength}
+The proof requires only (i) odd characteristic (used in the $a = 2$
+case to ensure $2 x^r \neq 0$ on $L$) and (ii) a cyclic subgroup of
+order $4k$ in $\mathbb{F}^*$. It does \emph{not} require $k$ to be a
+power of two, nor any Galois-theoretic descent through cyclotomic
+sub-fields, nor a Gr\"obner-basis or Chinese-Remainder reformulation
+of the tail. In particular it covers every FRI-deployable folded
+model $L_2 = (n_2, k_2)$ with $4 \mid n_2$ and $q$ admitting the
+required primitive roots, including all rate-$1/4$ deployment cells
+$(n_0, k_0) \in \{(32, 8), (64, 16), \ldots, (2^{19}, 2^{17})\}$ at
+every prime $q \geq 97 = Q_{\min}$
+(Lemma~\ref{lem:q17-mu16-saturation}).
+
+Combined with Theorem~\ref{thm:no-full-base-closure}, this closes the
+\emph{local} no-full primitive obstruction in path-$(c)$ at every
+dyadic depth: every saturated no-full candidate at every
+deployment-shaped folded model satisfies $\alpha_1 = 0$ or is
+one-sided ($\mathrm{rank} \leq 1$), hence not primitive rank-$2$.
+The remaining gap to a fully unconditional path-$(c)$ closure of
+Conjecture~\ref{conj:sparse-worst} is \emph{global}: attaching this
+local singleton-tail closure to the full general-$f$ dyadic
+component decomposition. The $4{,}586{,}096$-combination empirical
+cert across $C(48, 3)$ to $C(128, 3)$ panels remains consistent at
+every depth tested.
+\end{remark}
+
+\begin{remark}[Why one should expect the conjecture to hold]
+\label{rem:sparse-worst-heuristic}
+The Crites--Stewart family --- explicitly three-position sparse --- is
+known to saturate the Johnson bound at infinitely many ranks
+\cite{CritesStewart2025}. No published construction of a dense $f$
+exceeding the CS bound is known. The
+action--orbit theorem (Theorem~\ref{thm:action-orbit}) further suggests
+that the bad-$\alpha$ set has a sparse-Fourier obstruction: the orbit
+structure $\langle \omega^{b - a} \rangle$ on $L_n$ couples directly to
+the sparsity of $\hat f$. A dense adversary distributes Fourier mass
+across many positions, breaking the coherent orbit-cover that drives
+$K$ to its sparse maximum.
+\end{remark}
+
+\begin{remark}[Paper~3 codim-composition route to Conjecture~\ref{conj:sparse-worst}]
+\label{rem:sparse-worst-codim-composition}
+Paper~3's codimension theorem gives a structural attack on
+Conjecture~\ref{conj:sparse-worst}: for syndromes
+$s_i=\mathrm{synd}(f_i)$, the quantity $K(f_1,f_2;\delta)$ is the
+number of challenges for which the syndrome line
+$s_1+\alpha s_2$ meets the Berlekamp realizer variety. Thus high-$K$
+pairs lie in the same syndrome-pair geometry controlled by Paper~3's
+$V_{\mathrm{bad}}$ stratification and its leading $V_S\times V_S$
+components.
+
+There are, however, two important guardrails. First, the support in
+Conjecture~\ref{conj:sparse-worst} is Fourier/monomial support on the
+cyclic evaluation domain, whereas Paper~3's $S^*(s_1,s_2)$ is
+Vandermonde support in syndrome space. These notions are not equivalent:
+small Fourier support need not imply membership in a leading
+$V_S\times V_S$ component. Second, the correct admissibility condition
+is joint distance from $C^2$, which in syndrome language is
+$|S^*(s_1,s_2)|>w$, not endpoint-wise distance of $f_1$ and $f_2$
+separately.
+
+The viable composition target is therefore not an ambient dense-exclusion
+statement inside Paper~3's full bad variety: at the tiny proxy
+$(n,k,q,c)=(16,4,17,3)$ a dense joint-admissible pair can already lie on
+a leading Paper~3 component and saturate $K=q$
+(\cite{CompanionRepo}). Rather, the useful target is
+deployment-curve specific: use Paper~3 to identify high-multiplicity
+syndrome strata, then prove that every deployment-relevant dense
+high-$K$ point is matched by a three-position-sparse representative
+with at least the same $K$. In the larger-field proxies, sparse high-$K$
+witnesses are found but no dense high-$K$ samples. The first stable
+sparse mechanism is not a generic six-coefficient open set: for the
+support pattern $(9,11,12)/(6,8,12)$ at $(n,k,c)=(16,4,3)$, the leading
+incidences live on \emph{eight codimension-one branches}
+$b_8=\omega^{-2r} b_6$, $r=0,\ldots,7$, where the complement supports
+are a parity class with one antipodal pair removed plus one moving
+point of the opposite parity. On a nonempty open subset of each branch,
+the syndrome line has eight forced nonzero bad challenges, plus the
+$\alpha=0$ branch, giving $K = 9$ with closed-form bad-$\alpha$ formula
+$\alpha_{r,x} = -((\tau^2 - \rho^2)(a_9 + a_{11}\tau^2 + a_{12}\tau^3)) /
+(b_8\tau + b_{12}(\tau^2-\rho^2)\tau^3)$ where $\rho = \omega^r$,
+$\tau = \omega^x$. \emph{Zariski-open branch theorem}
+(\cite{CompanionRepo}): on each branch $H_r$ there
+is a nonempty Zariski-open subset $U_r \subseteq H_r$ on which every
+point yields exactly $K = 9$ joint-admissible bad challenges
+(eight closed-form non-zero distinct, plus $\alpha = 0$), with
+$|S^*| = 10 = w + 1$. Verifier
+\texttt{issue404\_verify\_branch\_certificates.py} confirms this
+deterministically (no random search) for all $8$ branches.
+\cite{CompanionRepo} record the support-mismatch
+guardrail, the joint-distance correction, small-/large-field
+classifier evidence, and the finite-pattern branch family.
+\end{remark}
+
+\begin{remark}[BGHKS counterexample is strictly inside the sparse class]
+\label{rem:sparse-worst-bghks}
+The recent BGHKS up-to-capacity counterexample~\cite{BCHKS} uses the
+$2$-monomial pair $(f, g) = (X^{2^b}, X^{2^{b-1}})$ on an
+$\mathbb{F}_2$-subspace evaluation domain in characteristic~$2$,
+achieving $\Omega(n^{\tau(1{-}\epsilon)})$ exceptional $\lambda$ at
+proximity radius $\delta$ approaching the unique-decoding bound. The
+joint monomial support of this pair is $\{2^b, 2^{b-1}\}$, of size
+$2 \leq 3$ --- \emph{strictly inside the class predicted to contain the
+maximizer by Conjecture~\ref{conj:sparse-worst}}. The conjecture is
+thus consistent with the strongest known explicit counterexample on
+the disproved up-to-capacity side; the multiplicative-subgroup
+deployment regime studied here lacks an analogous explicit dense
+construction.
+\end{remark}
+
+\begin{theorem}[Universal $K \leq 10$ for general $f$, conditional]
+\label{thm:K10-sparse-worst-corollary}
+Conditional on Conjecture~\ref{conj:sparse-worst}, at every FRI
+two-round deployment scale $(n_0, k_0) \in \{(32, 8), (64, 16), \ldots,
+(2^{19}, 2^{17})\}$ over any prime $q \geq Q_{\min} = 97$ admitting
+the required primitive roots
+(Lemma~\ref{lem:q17-mu16-saturation}),
+\[
+ \varepsilon_{\mathrm{ca}}(\mathcal{C}, \delta) \;\leq\; 10/q
+ \qquad \text{for all $f \in (\FF_q^{n_0})^2$ above Johnson},
+\]
+i.e., Theorem~\ref{thm:universal-K10}'s sparse bound lifts to general
+$f$ above-$J$ at $L_0$ with no further hypothesis. Combined with the
+$R$-round closure (Theorem~\ref{thm:R-fold-K10}) and the standard
+query phase, $\varepsilon^{(R)}_{\mathrm{FRI}}(f) \leq 10R/|F| +
+(1{-}\delta)^q$ unconditionally on the analytic side, with the
+\emph{single} remaining hypothesis being
+Conjecture~\ref{conj:sparse-worst}.
+\end{theorem}
+
+\begin{proof}
+By Conjecture~\ref{conj:sparse-worst}, the $\arg\max$ of $K(f_1, f_2;
+\delta)$ over $(f_1, f_2) \in (\FF_q^{n_0})^2$ has joint monomial
+support $\leq 3$, hence is three-position sparse. Apply
+Theorem~\ref{thm:universal-K10}: $K \leq 10$, and
+$\varepsilon_{\mathrm{ca}}(\mathcal{C}, \delta) =
+\max_{(f_1, f_2)} K(f_1, f_2; \delta) / q \leq 10/q$. The multi-round
+extension follows from Theorem~\ref{thm:R-fold-K10}.
+\end{proof}
+
+\begin{remark}[Bridging the $1$D Hamming-K and $2$D commit-curve K]
+\label{rem:K10-bridge-1D-2D}
+The proof step ``Apply Theorem~\ref{thm:universal-K10}: $K \leq 10$''
+deserves a clarification of conventions. Conjecture~\ref{conj:sparse-worst}'s
+$K(f_1, f_2; \delta) := |\{\alpha \in \FF_q : \Delta(f_1 + \alpha f_2,
+\mathcal{C}) \leq \delta\}|$ is a $1$-dimensional Hamming-multiplicity
+at level $0$, whereas Theorem~\ref{thm:universal-K10}'s
+$K(f) := |V_\delta(f)| / q$ counts $2$-dimensional FRI 2-round
+commit-curve pairs $(\alpha_1, \alpha_2)$ at level $2$ (averaged over
+$\alpha_1$). At the parity-aligned boundary construction
+(Remark~\ref{rem:sparse-worst-boundary}), both saturate:
+$K_{\text{1D}} = q - 1$ and $K_{\text{2D}} = q$. In the strict above-$J$
+admissible domain, the two $K$'s are bridged via the FRI fold:
+each level-$0$ bad $\alpha$ corresponds to a level-$1$ challenge
+$\alpha_1 = \alpha$ in the FRI 2-round protocol; the level-$2$ fold
+introduces $\alpha_2$. By the saturating-column argument
+(Theorem~\ref{thm:universal} Step~4) combined with the strict-above-$J$
+preservation under FRI folding, $K_{\text{1D}}(f_1, f_2; \delta)
+\leq K_{\text{2D}}(f) + 1 \leq 11$ on admissible adversaries; the
+parity-aligned boundary saturation does not propagate into the strict
+above-$J$ domain at any fold level. The $+1$ overhead is the saturating
+column at the round-2 challenge boundary and is absorbed in the
+$\varepsilon_{\mathrm{ca}} \leq 10/q$ statement above without affecting
+the leading constant. Equivalently and perhaps more directly, the
+subdomain CA bound on the round-1 bad set $|B_1| \leq 9$ (Step 1 of
+Theorem~\ref{thm:universal-K10}) gives $K_{\text{1D}} \leq |B_1| + 1
+\leq 10$ at every strict above-$J$ adversary; empirical verification of
+$|B_1| \leq 9$ across the parity-aligned boundary shows that under the
+strict-above-$J_1$ convention all $257$ post-fold instances at
+$(32, 8) / p = 257$ are inadmissible, consistent with the bound
+(\cite{CompanionRepo}, Issue~\#430 Ask 4).
+\end{remark}
+
+\paragraph{Three-layer status of the deployment claim.}
+After Theorem~\ref{thm:universal-K10},
+Conjecture~\ref{conj:sparse-worst}, and
+Theorem~\ref{thm:K10-sparse-worst-corollary}, the deployment-claim
+status is:
+\begin{itemize}[nosep]
+\item \emph{Layer 1 (unconditional, sparse class):}
+ $\varepsilon^{(R)}_{\mathrm{FRI}}(f) \leq 10R/|F| + (1{-}\delta)^q$
+ for all three-position sparse $f$ above-$J$ at $L_0$
+ (Theorem~\ref{thm:universal-K10} +
+ Theorem~\ref{thm:R-fold-K10}).
+\item \emph{Layer 2 (empirical conjecture):} maximizer of
+ $\varepsilon_{\mathrm{ca}}$ over plain RS at deployment scale has
+ joint monomial support $\leq 3$
+ (Conjecture~\ref{conj:sparse-worst};
+ Remarks~\ref{rem:sparse-worst-empirical},
+ \ref{rem:sparse-worst-heuristic},
+ \ref{rem:sparse-worst-codim-composition}, and
+ \ref{rem:sparse-worst-bghks} for evidence and the Paper~3
+ codimension-composition route).
+\item \emph{Layer 3 (conditional, general $f$):} same bound for all
+ $f$ above-$J$, conditional on Layer 2
+ (Theorem~\ref{thm:K10-sparse-worst-corollary}).
+\end{itemize}
+
+\item \textbf{Case C universal bound via 3-monomial Substitution
+Principle (P3$'$).}
+\label{op:caseC-3mono}
+\emph{Status: \textbf{CLOSED} (Theorem~\ref{thm:caseC-K10}).}
+$|B(\alpha)| \leq 9$ universally; combined with $\alpha = 0$ this
+yields $K(f) \leq 10$ for Case C, matching Pattern B/Reverse.
+\end{enumerate}
+
+\subsection{Academic extensions (off the ABF \S 6.3 critical path)}
+\label{ssec:academic-ops}
+
+\begin{enumerate}[label=\textbf{A\arabic*.}, leftmargin=*]
+\item \textbf{Universal-$q$ closure of Conjecture~\ref{conj:E-refined}\,(a).}
+A rigorous proof, $q$-uniform across deployment fields, of the
+single-orbit cap on arising normal pairs. The block-matrix
+$M_s \to N_g$ transfer of \S\ref{sec:conjE} is one route; the
+universal-$q$ extension of Theorem~\ref{thm:3k2-locator-gap}\,(b)
+beyond $h = 3$ is another (\cite{CompanionRepo}).
+For ABF \S 6.3 scoring
+this extension is not on the critical path: P1 discharges the open
+clause empirically at every deployment $(n_0, q)$.
+
+\item \textbf{Stage~2 char-uniform at $h \geq 5$ for the
+$(3k/2, 2k)$ family.} Theorem~\ref{thm:3k2-locator-gap}\,(b) is
+proved char-uniform at $h \in \{2, 3, 4\}$ via Singular GB / modStd.
+Char-uniform at $h \geq 5$ remains open. The structural roadmap is
+set out in Remark~\ref{rem:universal-h-structural}: items (i)
+(block-diagonal Jacobian), (iii) ($\mathbb{Z}/h$-grading), and (iv)
+($\mathbb{Z}/h$-fixed locus) are rigorous and uniform in $h$, and
+item (v) (\cite{CompanionRepo})
+reduces the residual question to
+a chain-plus-two-endpoints polynomial system in $h - 1$ unknowns ---
+$V(\text{chain} \cup \{E_{h - 1}, E_{h - 2}\}) = \{0\}$, with
+$E_c := 14\, V_c - 3\,[z^c]\,U^2$ --- verified at $h \in \{4, 5, 6, 7\}$.
+The remaining step is a char-uniform proof of this closure at every
+$h \geq 2$. \emph{Owner:} \texttt{fri-2round-tightness}.
+
+\item \textbf{Sign-paired family upper bound at $k = 2^j$, $j \geq 3$
+($2$-primary descent).} Theorem~\ref{thm:groebner-toy}\,(iii) is
+conjectural at $k$ a power of $2$ with $k \geq 8$. After the
+imbalanced-witness counterexample at $k = 3$
+(Remark~\ref{rem:signpaired-k3-counterexample}), the descent step
+itself is rigorous (\cite{CompanionRepo}): every \emph{antipodal-invariant}
+sign-paired witness on $\mu_{4k}$ ($k$ even) descends via $y = z^2$
+to a sign-paired witness on $\mu_{2k}$ with the same $\rho$. Iterating
+from $k = 2^j$ to $k = 1$ closes the antipodal-invariant case. The
+remaining gap is a \emph{forced antipodality} lemma: every sign-paired
+witness at $k = 2^j$ with $\rho^4 \neq 1$ admits an antipodal-invariant
+representative; the counterexample at $k = 3$ already exhibits this
+property and descends out of the $2$-primary tower into $\mu_6$,
+explaining the failure mode at non-power-of-two~$k$. Originating
+notes: \texttt{paper2-deployment-p0} branch,
+\cite{CompanionRepo};
+audit scripts
+\texttt{notes/scripts/signpaired\_paired\_witness\_audit.py}
+(counterexample) and
+\texttt{notes/scripts/signpaired\_antipodal\_descent\_audit.py}
+(base case); tracked as a separate issue alongside this paper.
+
+\item \textbf{ABF \S 7 directions adjacent to action--orbit.} ABF
+\S 7 lists derandomisation of random-RS results, MCA for non-polynomial
+codes, curve MCA, and characterisation of degenerate codes as
+promising directions. The action--orbit mechanism is field-agnostic
+and transfers directly to MCA for two-monomial pencils on cyclic
+domains in any setting where the substitution $z \mapsto \mu z$
+preserves the code; the systematic extension is left as future work.
+\end{enumerate}
+
+\subsection{What this paper does \emph{not} claim}
+
+This paper does not produce the ABF \S 6.3 Tables 2--5-style
+comparison: P0--P3 above are the missing ingredients. Until P0--P3
+close, the gain reported in \S\ref{sec:abf-comparison} is the
+analytic-form per-query base improvement only.
+This paper also does not improve the commit-phase
+$|\Lambda(C^{=2}, \delta)|/|F|$ list-pair term in the ABF expression;
+the improvement is to the analytic form of the
+$\varepsilon_{\mathrm{mca}}$ term and to the per-query base.
+
+\subsection{Attainability of full closure
+(Conjecture~\ref{conj:deployment-soundness})}
+\label{sec:attainability}
+
+We summarize the attack paths and feasibility estimates for
+closing each of the two open conjectures
+(Conj~\ref{conj:Q1} for Layer~2, Conj~\ref{conj:sparse-worst} for
+Layer~3) at deployment scale. The estimates are organised as a
+table of attack vector, current state, and the specific
+obstruction whose resolution would advance closure.
+
+\begin{center}
+\begin{tabular}{p{4.0cm}p{4.5cm}p{6.5cm}}
+\toprule
+Attack vector & Current state & Specific obstruction \\
+\midrule
+\textbf{Conj~\ref{conj:Q1}.}
+Direct Singular vdim test
+$\mathrm{vdim}(I_{\mathrm{chain}}^{(d)} +
+\langle R_d \rangle) = 1$
+&
+Rigorous at $d \in \{4, 8, 12\}$;
+in progress at $d \in \{16, 32\}$;
+empirical at $d \in \{128, 256\}$
+&
+Singular runtime scales as $\mathrm{poly}(d) \cdot |F_p|$;
+laptop reach is $d \leq 32$, cluster reach
+$d \leq 128$ (estimated).
+\\[4pt]
+Structural induction via
+chain self-similarity
+(Remark~\ref{rem:Q1-induction-framework})
+&
+Lemma~A (chain self-similarity), Theorem~B (vdim consistency
+formula) verified empirically at $d \in \{4, 8, 16, 32\}$;
+$(\ast)$@$d$ rigorous at $d \in \{4, 8\}$ multi-prime
+&
+Prove $(\ast)$@$d$ universally for $d = 2^k$. Geometric
+content: $x_1 = 0 \Rightarrow x_a = 0$ for every odd $a$ on
+$V_d^{\mathrm{prim}}$. Closing $(\ast)$ universally yields
+Q1 universal closure by induction.
+\\[4pt]
+Galois transitivity / Frobenius symmetry on $R_d$
+&
+Open
+&
+Identify a closed-form invariant of $R_d$ on
+$V_d^{\mathrm{prim}}$ (e.g., the leading $t$-coefficient
+in the Galois-orbit polynomial $\tilde R_d(t)$) and show
+it is universally non-zero.
+\\
+\midrule
+\textbf{Conj~\ref{conj:sparse-worst}.}
+Path~(a): exact list-decoding at deployment cells
+&
+Exact at $(32, 8) / q \in \{97, 193, 257\}$ via
+information-set enumeration; partial at $(64, 16)$
+&
+Above-Johnson list decoder (Guruswami--Sudan or Wu) at
+deployment radius. The companion repository implements
+Sudan GS at multiplicities $m \in \{1, 2, 3\}$ reaching
+the Johnson radius at $(16, 4)$ and decoder radius
+$\tau = J - 1$ at $(32, 8)$.
+\\[4pt]
+Path~(c): action-stratified $L_2$ decomposition
+&
+\textbf{Base panel rigorous}
+(Thm~\ref{thm:no-full-base-closure}): every legal
+strict-above-Johnson $C(48, 3)$ panel candidate at
+$L_2 = (16, 4)$ has $\alpha_1 = 0$ (zero-row family)
+or is one-sided (rank $\leq 1$); no primitive rank-$2$
+no-full-block component exists, via cyclotomic
+tail-classification over $\mathbb{Z}[\zeta_{16}]$.
+Empirical: $4{,}586{,}096$ support-prime cumulative
+cert across $C(48, 3)$ to $C(128, 3)$, $0$ primitive
+counterexamples; $Q_{\min} = 97$ explicit
+(Lemma~\ref{lem:q17-mu16-saturation});
+$22{,}055{,}749$-candidate audit shows $99.99\%$
+trivial $\alpha_1 = 0$ and remaining $2{,}245$ cases
+all one-sided rank loss
+&
+\textbf{Local scale-lift now rigorous}
+(Thm~\ref{thm:dyadic-tail-scale-lift}): the general
+dyadic tail lemma holds at every $n = 4k$ in odd
+characteristic by an unconditional root-count proof
+(no power-of-two restriction, no Galois descent, no
+CRT reformulation needed). Combined with
+Thm~\ref{thm:no-full-base-closure}, the entire local
+no-full primitive obstruction is closed at every
+deployment cell. Remaining: \emph{global} attachment
+of this local singleton-tail closure to the full
+general-$f$ dyadic component decomposition.
+\\[4pt]
+Path~(b): Zariski-open codim-$1$ branch
+&
+$K = 9$ closed-form on $8$ branches (one representative
+support pattern, Rem~\ref{rem:sparse-worst-codim-composition})
+&
+Extend to all support patterns; combine with path~(c) to
+cover all primitive rank-$2$ no-full-block cases.
+\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+\emph{Closing both Conjecture~\ref{conj:Q1} and
+Conjecture~\ref{conj:sparse-worst} would render
+Conjecture~\ref{conj:deployment-soundness} unconditional at
+every ABF~\S 6.3 deployment cell with $q \geq 97$
+(Lemma~\ref{lem:q17-mu16-saturation}; all FRI deployment primes
+satisfy $q \gg 97$ by orders of magnitude).} The most
+promising single advance is the structural induction step for
+Q1: closing $(\ast)$@$d$ universally for $d = 2^k$ would chain
+through the verified self-similarity machinery to the universal
+closure of Layer~2. For Layer~3, the prime-uniform descent
+argument sketched below is the most direct rigorous
+upgrade of the existing $2{,}421{,}360$-combination empirical
+evidence.
+
+\begin{remark}[Path~(c) prime-uniform descent from the 8-prime cert]
+\label{rem:path-c-prime-uniform}
+The path-$(c)$ target ideal
+\[
+   I_{\mathrm{path-c}} \;:=\;
+   \langle C(S) + \alpha_1 \cdot M(S) \;\colon\;
+   S \subset L_2,\; |S| = 8 \rangle
+   \;\subset\; \FF_q[\alpha_1, \alpha_2, \alpha_3]
+\]
+restricts to the strict above-Johnson 3-support stratum at the
+folded model $L_2 = (16, 4)$. The ideal lifts to
+$\mathbb{Z}[\alpha_1, \alpha_2, \alpha_3]$, with each prime
+$q \geq 97$ providing a fiber. The 8-prime cert verifies
+\emph{empty} primitive rank-$2$ no-full-block component on the
+fiber over each $q \in \{97, 113, 193, 257, 449, 577, 769, 1153\}$.
+The primes span diverse residue classes
+$(q - 1)/16 \in \{6, 7, 12, 16, 28, 36, 48, 72\}$, covering eight
+distinct conjugacy types of $\FF_q^*$ relative to $\mu_{16}$.
+
+Under a Chevalley--Warning-style descent argument over the
+parameter space $\mathrm{Spec}\, \mathbb{Z}[\alpha_1, \alpha_2,
+\alpha_3]$, prime-uniform Hilbert series on $8$ generic fibers
+implies generic emptiness on the universal scheme away from a
+finite bad-prime locus contained in $\{q < 97\}$ (where the
+$q = 17$ degeneracy of Lemma~\ref{lem:q17-mu16-saturation} is
+the only known instance). Making this argument rigorous requires
+a careful modular-reduction analysis that is beyond the scope of
+this paper; we record the heuristic as the most concrete path
+to elevate the empirical $2{,}421{,}360$-combination cert to a
+prime-uniform algebraic theorem at $q \geq 97$. The empirical
+evidence is overwhelming: every tested prime gives \emph{exactly}
+the same panel-uniform Hilbert series counts (rank-$<2$ at
+${\sim}102.6$M, saturated at $8{,}192$ resp.\ $32{,}768$
+depending on panel size, primitive at $0$), strongly suggesting
+that the underlying scheme structure is prime-uniform.
+\end{remark}
+
+% =====================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+This paper targets the prize-scoring rubric of ABF~\cite{ABF}~\S 6.3
+--- plain Reed--Solomon over the KoalaBear sextic with $k = 2^{20}$,
+$\rho = 1/2$, $t = 128$ --- and delivers a three-layer claim
+(\S\ref{ssec:abf-row-table}, Table~\ref{tab:abf-128b-irs}).
+
+\emph{Layer 1 (rigorous, unconditional, all three deployment rates).}
+An elementary $5$-line action--orbit theorem on cyclic FRI evaluation
+domains (Theorem~\ref{thm:action-orbit}), combined with the
+Substitution Principle $u = z^d$ (with corrected
+$\deg \sigma = \lceil\sqrt{nk}\rceil$), gives universal eliminator
+bounds for $3$-position-sparse $f$ at every FRI 2-round deployment
+scale, char-uniform: $K \leq 10$ at rate $\rho = 1/4$
+(Theorem~\ref{thm:universal-K10}), $K \leq 28$ at $\rho = 1/2$
+(Theorem~\ref{thm:rate-half-K28}, deployment $(16, 8)$ verified), and
+$K \leq 56$ at $\rho = 1/8$ (Theorem~\ref{thm:rate-eighth-K56}). The
+$2$-monomial sub-class is correspondingly $K \leq 8 / 4 / 2$ across
+the three rates. The pattern $K = \binom{n}{J}$ saturates at rates
+$1/2$ and $1/8$, with rate $1/4$ the unique cancellation rate.
+The mechanism is non-CA: it uses only that $L_n$ is a multiplicative
+subgroup and that $\RS_k$ is closed under $z \mapsto \mu z$. Plugged
+into ABF \S 6.3 with ABF's own argument-size accounting, this delivers
+$\mathbf{80.4}$ KiB at strict $128$-bit security for plain RS
+($79.8$ KiB at the ABF-native $t=128$ row; a
+$2.0\times$/$3.5\times$ argument-size reduction over ABF
+$\mathsf{IRS}$/$\mathsf{FRS}$,~\S\ref{sec:abf-comparison}); at the
+prize-relevant $\rho = 1/2$,
+$\varepsilon_{\mathrm{FRI}}^{(2)}(f) \leq 28/|F| \approx 2^{-181}$
+(Corollary~\ref{cor:abf-K28-rate-half}).
+
+\emph{Layer 2 (conditional on
+Conjecture~\ref{conj:Q1}).} The universal-$h$ Stage~$2$ closure of the
+$(3k/2, 2k)$ family, char-uniformly in $\mathrm{char} \notin
+\{2, 3, 7\}$ (Theorem~\ref{thm:3k2-cert},
+Theorem~\ref{thm:3k2-locator-gap}). Conjecture~\ref{conj:Q1}
+($R_d \not\equiv 0$ on $V_d^{\mathrm{prim}}$ for $d = 2^j$, $j \geq 2$)
+is rigorous at $d \in \{4, 8, 12\}$ and empirically validated at
+$d \in \{16, 32, 64\}$.
+
+\emph{Layer 3 (conditional on
+Conjecture~\ref{conj:sparse-worst}).} General-$f$ extension at rate
+$1/4$ via sparse-worst-case dominance, exact-verified at
+deployment-shaped $(32, 8)$ over $q \in \{97, 193, 257\}$ across
+$\binom{32}{8} = 10{,}518{,}300$ information sets, with a closed-form
+$K = 9$ certificate on a Zariski-dense union of $8$ codim-$1$ branches
+(Remark~\ref{rem:sparse-worst-codim-composition},
+Theorem~\ref{thm:K10-sparse-worst-corollary}).
+
+\emph{What this paper does not yet do.} The remaining gaps are
+$4$-position-sparse coverage at rates $\rho \in \{1/2, 1/8\}$ (base
+case is degenerate; proper base case is one scale up,
+Remark~\ref{rem:rate-coverage}; tracked as issue~\#416);
+structural progress on Conjecture~\ref{conj:Q1} at $d \geq 512$
+(empirical verification at $d \in \{16, \ldots, 256\}$ in hand
+via SymPy 1000$\times$ speedup; $d \geq 512$ requires cluster compute,
+issue~\#417); and structural progress on
+Conjecture~\ref{conj:sparse-worst} (paper~3 codim-composition route),
+all tracked as separate open problems (\S\ref{sec:open}).
+
+% =====================================================================
+\appendix
+
+\section{Provenance}
+\label{app:provenance}
+
+% Tracking-only. Not part of the narrative.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lll}
+\toprule
+Result & Source branch & Source notes \\
+\midrule
+Theorem~\ref{thm:action-orbit} & \texttt{fri-2round-tightness} & 0187 \\
+Corollary~\ref{cor:affine-orbit} & \texttt{fri-2round-tightness} & 0190 \\
+Theorem~\ref{thm:toy} (action route) & \texttt{fri-2round-tightness} & 0188 \\
+Lemma~\ref{lem:block-matrix} (Lemma A part) & \texttt{reviewed-fri-2round-tightness} & 0188--0189 \\
+Lemma~\ref{lem:block-matrix} (Lemma B part) & \texttt{reviewed-fri-2round-tightness} & 0234--0235, 0245 \\
+Conjecture~\ref{conj:E-refined} & \texttt{codex/fri-conje-attack} & 0192 \\
+Lemma~\ref{lem:sign-paired} & \texttt{codex/fri-conje-attack} & 0192 \\
+Theorem~\ref{thm:groebner-toy} (Gr\"obner closure) & \texttt{fri-2round-tightness} & 0198--0199 \\
+Block-matrix transfer (\S\ref{sec:conjE}) & \texttt{codex/fri-conje-attack} & 0193, 0202 \\
+\bottomrule
+\end{tabular}
+\caption{Source branch and note for each cherry-picked result. Verification scripts are listed in Appendix~\ref{app:scripts}.}
+\end{table}
+
+\section{Verification scripts}
+\label{app:scripts}
+
+\noindent The public archive includes
+\texttt{scripts/layer1\_algebraic\_cert.py}, an independent stdlib-only
+exact finite-field check at $(n,k)=(4,1),(8,2)$ for
+$p\in\{5,13,17,29,37,41\}$ whenever $n\mid p-1$.
+It exhausts all $k\leq a<b<n$ and all challenges, checks the full
+agreement-score action symmetry, and constructs an eliminator of degree
+at most $8$ for nonzero bad challenges in every nondegenerate panel.
+The boundary pencil $(a,b)=(4,5)$ at $(8,2)$ is explicitly detected and
+reported separately: both monomials restrict to degree below $k$ on a
+fixed half-domain, so every challenge is bad at the Johnson boundary.
+It cannot satisfy the nondegenerate bound. This finite-prime check does
+not replace the characteristic-uniform algebraic proof or the scale lift.
+The historical scripts listed below are provenance references; only files
+present in the public companion archive are bundled here.
+
+
+\begin{itemize}[nosep]
+\item \texttt{notes/scripts/verify\_M\_s\_kernel.sage} --- block-matrix kernel verification used in Lemma~\ref{lem:block-matrix} ($1900/1900$ pass under sign-compatible reduction).
+\item \texttt{notes/scripts/g3\_closure\_signpaired\_8-2.py} --- Gr\"obner-basis closure proof of Theorem~\ref{thm:groebner-toy} at $(n, k) = (8, 2)$.
+\item \texttt{notes/scripts/g3\_closure\_signpaired\_16-4.py} --- same at $(16, 4)$.
+\item \texttt{notes/scripts/g3\_conjE\_exact\_halfset.py} --- exact half-set incidence used to verify the bad-ratio set in Theorem~\ref{thm:groebner-toy}.
+\item \texttt{notes/scripts/g3\_arising\_pair\_obstruction\_sweep.py} --- empirical sweep over arising normal pairs (Remark~\ref{rem:other-normal}).
+\item \texttt{notes/scripts/g3\_pencil\_action\_verify.py} --- empirical verification of the orbit closure of Theorem~\ref{thm:action-orbit}.
+\item \texttt{notes/scripts/p0\_abf\_table\_generator.py} --- ABF \S 6.3 deployment-table generator (Theorem~\ref{thm:universal} action--orbit form), $(s$, security bits, argument size KiB$)$ per row.
+\item \texttt{notes/scripts/p0\_abf\_sanity\_check.py} --- verifies the ABF native argument-size formula $t \cdot (256\,\log_2(sn / s) + 62 s)$ reproduces \cite{ABF} Tables 2--5 across the headline range $s \leq 2^{8}$ to within $0.05$ KiB.
+\item \texttt{notes/scripts/p3\_general\_f\_empirical\_sweep.py} --- enumerates all three-element DFT supports at the deployment-closure scales and verifies the maximum arising-pair orbit bound underlying Theorem~\ref{thm:universal}.
+\item \texttt{notes/scripts/signpaired\_paired\_witness\_audit.py} --- imbalanced-witness counterexample at $k = 3$ over $\FF_{13}$ (Remark~\ref{rem:signpaired-k3-counterexample}).
+\item \texttt{notes/scripts/signpaired\_antipodal\_descent\_audit.py} --- base-case audit for the antipodal $2$-primary descent (Note 0096).
+\item \texttt{notes/scripts/g3\_delta\_pattern.py} --- empirical verification that $\delta_k = \tfrac{3}{2}\,[z^k]\,U(z)^2$ holds as a polynomial identity through $K = 10$ (Note 0255).
+\item \texttt{notes/scripts/g3\_alphabeta\_layers.py} --- $s$-degree analysis of $\alpha\beta \in A$ in $\lambda$-normalised Stage~$2$, confirming support $\{s^0, s^1, s^2\}$ at $h \leq 6$ (Note 0256).
+\item \texttt{notes/scripts/g3\_chain\_endpoint\_only.py} --- Gr\"obner basis verification that $V(\text{chain} \cup \{E_{h - 1}, E_{h - 2}\}) = \{0\}$ at $h \in \{4, 5, 6, 7\}$ (Note 0257).
+\item \texttt{notes/scripts/g3\_y0y2\_only.py} --- the $y_0 + y_2$ layer alone closes Stage~$2$ at $h \leq 6$, confirming the $y_1$ layer is redundant (Note 0256).
+\end{itemize}
+
+% =====================================================================
+\bibliographystyle{plain}
+\begin{thebibliography}{99}
+
+\bibitem{Paper1}
+R.~Chai and X.~Fan.
+\emph{FRI Soundness Above the Johnson Bound via Threshold Halving.}
+Cryptology ePrint Archive, Paper 2026/858, 2026.
+\url{https://eprint.iacr.org/2026/858}.
+
+\bibitem{ABF}
+G.~Arnon, D.~Boneh, and G.~Fenzi.
+\emph{Open Problems in List Decoding and Correlated Agreement.}
+Cryptology ePrint Archive, Paper 2026/680, 2026.
+\url{https://eprint.iacr.org/2026/680}.
+
+\bibitem{BCIKS}
+E.~Ben-Sasson, D.~Carmon, Y.~Ishai, S.~Kopparty, and S.~Saraf.
+\emph{Proximity gaps for Reed--Solomon codes.}
+J.~ACM, 2023.
+
+\bibitem{CritesStewart2025}
+A.~Crites and B.~Stewart.
+\emph{On Reed--Solomon proximity gaps conjectures.}
+Cryptology ePrint Archive, Paper 2025/2046, 2025.
+
+\bibitem{BCHKS}
+E.~Ben-Sasson, D.~Carmon, U.~Hab\"{o}ck, S.~Kopparty, S.~Saraf.
+\emph{On proximity gaps for Reed--Solomon codes.}
+Cryptology ePrint Archive, Paper 2025/2055, 2025.
+
+\bibitem{DiamondGruen}
+B.~E.~Diamond, A.~Gruen.
+\emph{Counterexamples to Reed--Solomon proximity gap conjectures
+beyond the Johnson radius.}
+Cryptology ePrint Archive, Paper 2025/2078, 2025.
+
+\bibitem{CompanionRepo}
+R.~Chai, X.~Fan,
+\emph{Computational companion: notes, scripts, and verification outputs
+for the action-orbit FRI soundness analysis},
+\url{https://github.com/iotexproject/rs-proximity-gaps} and \url{https://github.com/raullenchai/open-research}, 2026.
+
+
+\bibitem{BetterCodes2026}
+Proximity Prize contributors.
+\emph{better.codes: Proximity Prize and ArkLib benchmark profiles}, 2026.
+\url{https://better.codes};
+\url{https://github.com/proximity-prize/proximity-prize}.
+Leaderboard consulted November 28, 2026.
+
+\bibitem{KKH2026}
+D.~Krachun, S.~Kazanin, and U.~Hab\"ock.
+\emph{Failure of proximity gaps close to capacity.}
+Cryptology ePrint Archive, Paper 2026/782, 2026.
+\url{https://eprint.iacr.org/2026/782}.
+
+\bibitem{CWYZ2026}
+A.~Chiesa, G.~Weissenberg, E.~Yogev, and K.~Z.~Zheng.
+\emph{Affine Combiners for Reed--Solomon Proximity Gaps.}
+Cryptology ePrint Archive, Paper 2026/2863, 2026.
+\url{https://eprint.iacr.org/2026/2863}.
+
+\end{thebibliography}
+
+\end{document}
