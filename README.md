@@ -1,6 +1,6 @@
 # Open Research
 
-Open research papers, reproducible artifacts, formal verification suites, and cryptographic/systems implementations by **Raullen Chai** and collaborators at **MachineFi Labs**.
+Open research papers, reproducible artifacts, formal verification suites, and cryptographic/systems implementations by **Raullen Chai** and collaborators.
 
 Each subdirectory is a publication package with manuscripts, code, and supporting artifacts as available; project READMEs state the scope and verification status.
 
