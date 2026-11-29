@@ -1,0 +1,729 @@
+{
+  "label": "sha256_deep_sat",
+  "status": "SAT",
+  "exit_code": 10,
+  "seconds": 0.027128749999999924,
+  "variables": 282,
+  "clauses": 894,
+  "cnf_sha256": "6134ddbaa851951af0b280666d26eeb998f7fb873a2e9838642e19244f0b6a54",
+  "cnf_audit": true,
+  "drat_checked": false,
+  "drat_trim_output": null,
+  "bdd_lemmas_injected": 0,
+  "bdd_reductions": [],
+  "artifact": "out/sha256_deep_sat.cnf.gz",
+  "model_cnf_verified": true,
+  "sat_model_verified": true,
+  "pure_sat": true,
+  "gate": "t57328",
+  "source_line": 57336,
+  "original_op": "XOR",
+  "mutation": "XOR <-> XNOR",
+  "cone_leaf_assignments": [
+    {
+      "side": "c",
+      "wire": "t57174",
+      "cnf_literal": -2,
+      "value": 1
+    },
+    {
+      "side": "c",
+      "wire": "t52282",
+      "cnf_literal": -3,
+      "value": 1
+    },
+    {
+      "side": "c",
+      "wire": "t57064",
+      "cnf_literal": 5,
+      "value": 0
+    },
+    {
+      "side": "c",
+      "wire": "t52172",
+      "cnf_literal": -6,
+      "value": 1
+    },
+    {
+      "side": "c",
+      "wire": "t57049",
+      "cnf_literal": -8,
+      "value": 1
+    },
+    {
+      "side": "c",
+      "wire": "t52157",
+      "cnf_literal": 9,
+      "value": 0
+    },
+    {
+      "side": "c",
+      "wire": "t57039",
+      "cnf_literal": 11,
+      "value": 0
+    },
+    {
+      "side": "c",
+      "wire": "t52148",
+      "cnf_literal": -12,
+      "value": 1
+    },
+    {
+      "side": "c",
+      "wire": "t56698",
+      "cnf_literal": -14,
+      "value": 1
+    },
+    {
+      "side": "c",
+      "wire": "t51995",
+      "cnf_literal": 15,
+      "value": 0
+    },
+    {
+      "side": "c",
+      "wire": "t52152",
+      "cnf_literal": 20,
+      "value": 0
+    },
+    {
+      "side": "c",
+      "wire": "t57044",
+      "cnf_literal": 22,
+      "value": 0
+    },
+    {
+      "side": "c",
+      "wire": "t52162",
+      "cnf_literal": 29,
+      "value": 0
+    },
+    {
+      "side": "c",
+      "wire": "t57054",
+      "cnf_literal": -31,
+      "value": 1
+    },
+    {
+      "side": "c",
+      "wire": "t52167",
+      "cnf_literal": 35,
+      "value": 0
+    },
+    {
+      "side": "c",
+      "wire": "t57059",
+      "cnf_literal": -37,
+      "value": 1
+    },
+    {
+      "side": "c",
+      "wire": "t52177",
+      "cnf_literal": -44,
+      "value": 1
+    },
+    {
+      "side": "c",
+      "wire": "t57069",
+      "cnf_literal": 46,
+      "value": 0
+    },
+    {
+      "side": "c",
+      "wire": "t52182",
+      "cnf_literal": 50,
+      "value": 0
+    },
+    {
+      "side": "c",
+      "wire": "t57074",
+      "cnf_literal": -52,
+      "value": 1
+    },
+    {
+      "side": "c",
+      "wire": "t52187",
+      "cnf_literal": -56,
+      "value": 1
+    },
+    {
+      "side": "c",
+      "wire": "t57079",
+      "cnf_literal": 58,
+      "value": 0
+    },
+    {
+      "side": "c",
+      "wire": "t52192",
+      "cnf_literal": -62,
+      "value": 1
+    },
+    {
+      "side": "c",
+      "wire": "t57084",
+      "cnf_literal": 64,
+      "value": 0
+    },
+    {
+      "side": "c",
+      "wire": "t52197",
+      "cnf_literal": 68,
+      "value": 0
+    },
+    {
+      "side": "c",
+      "wire": "t57089",
+      "cnf_literal": 70,
+      "value": 0
+    },
+    {
+      "side": "c",
+      "wire": "t52202",
+      "cnf_literal": 74,
+      "value": 0
+    },
+    {
+      "side": "c",
+      "wire": "t57094",
+      "cnf_literal": -76,
+      "value": 1
+    },
+    {
+      "side": "c",
+      "wire": "t52207",
+      "cnf_literal": -80,
+      "value": 1
+    },
+    {
+      "side": "c",
+      "wire": "t57099",
+      "cnf_literal": 82,
+      "value": 0
+    },
+    {
+      "side": "c",
+      "wire": "t52212",
+      "cnf_literal": -86,
+      "value": 1
+    },
+    {
+      "side": "c",
+      "wire": "t57104",
+      "cnf_literal": -88,
+      "value": 1
+    },
+    {
+      "side": "c",
+      "wire": "t52217",
+      "cnf_literal": -92,
+      "value": 1
+    },
+    {
+      "side": "c",
+      "wire": "t57109",
+      "cnf_literal": 94,
+      "value": 0
+    },
+    {
+      "side": "c",
+      "wire": "t52222",
+      "cnf_literal": -98,
+      "value": 1
+    },
+    {
+      "side": "c",
+      "wire": "t57114",
+      "cnf_literal": -100,
+      "value": 1
+    },
+    {
+      "side": "c",
+      "wire": "t52227",
+      "cnf_literal": -104,
+      "value": 1
+    },
+    {
+      "side": "c",
+      "wire": "t57119",
+      "cnf_literal": 106,
+      "value": 0
+    },
+    {
+      "side": "c",
+      "wire": "t52232",
+      "cnf_literal": 110,
+      "value": 0
+    },
+    {
+      "side": "c",
+      "wire": "t57124",
+      "cnf_literal": 112,
+      "value": 0
+    },
+    {
+      "side": "c",
+      "wire": "t52237",
+      "cnf_literal": -116,
+      "value": 1
+    },
+    {
+      "side": "c",
+      "wire": "t57129",
+      "cnf_literal": -118,
+      "value": 1
+    },
+    {
+      "side": "c",
+      "wire": "t52242",
+      "cnf_literal": 122,
+      "value": 0
+    },
+    {
+      "side": "c",
+      "wire": "t57134",
+      "cnf_literal": -124,
+      "value": 1
+    },
+    {
+      "side": "c",
+      "wire": "t52247",
+      "cnf_literal": 128,
+      "value": 0
+    },
+    {
+      "side": "c",
+      "wire": "t57139",
+      "cnf_literal": 130,
+      "value": 0
+    },
+    {
+      "side": "c",
+      "wire": "t52252",
+      "cnf_literal": -134,
+      "value": 1
+    },
+    {
+      "side": "c",
+      "wire": "t57144",
+      "cnf_literal": -136,
+      "value": 1
+    },
+    {
+      "side": "c",
+      "wire": "t52257",
+      "cnf_literal": -140,
+      "value": 1
+    },
+    {
+      "side": "c",
+      "wire": "t57149",
+      "cnf_literal": -142,
+      "value": 1
+    },
+    {
+      "side": "c",
+      "wire": "t52262",
+      "cnf_literal": 146,
+      "value": 0
+    },
+    {
+      "side": "c",
+      "wire": "t57154",
+      "cnf_literal": 148,
+      "value": 0
+    },
+    {
+      "side": "c",
+      "wire": "t52267",
+      "cnf_literal": -152,
+      "value": 1
+    },
+    {
+      "side": "c",
+      "wire": "t57159",
+      "cnf_literal": -154,
+      "value": 1
+    },
+    {
+      "side": "c",
+      "wire": "t52272",
+      "cnf_literal": 158,
+      "value": 0
+    },
+    {
+      "side": "c",
+      "wire": "t57164",
+      "cnf_literal": -160,
+      "value": 1
+    },
+    {
+      "side": "c",
+      "wire": "t52277",
+      "cnf_literal": 164,
+      "value": 0
+    },
+    {
+      "side": "c",
+      "wire": "t57169",
+      "cnf_literal": -166,
+      "value": 1
+    },
+    {
+      "side": "r",
+      "wire": "r61891",
+      "cnf_literal": 2,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r56464",
+      "cnf_literal": 3,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r61889",
+      "cnf_literal": 166,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r56459",
+      "cnf_literal": 164,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r61887",
+      "cnf_literal": 160,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r56454",
+      "cnf_literal": 158,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r61885",
+      "cnf_literal": 154,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r56449",
+      "cnf_literal": 152,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r61883",
+      "cnf_literal": 148,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r56444",
+      "cnf_literal": 146,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r61881",
+      "cnf_literal": 142,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r56439",
+      "cnf_literal": 140,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r61879",
+      "cnf_literal": 136,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r56434",
+      "cnf_literal": 134,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r61877",
+      "cnf_literal": 130,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r56429",
+      "cnf_literal": 128,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r61875",
+      "cnf_literal": 124,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r56424",
+      "cnf_literal": 122,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r61873",
+      "cnf_literal": 118,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r56419",
+      "cnf_literal": 116,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r61871",
+      "cnf_literal": 112,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r56414",
+      "cnf_literal": 110,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r61869",
+      "cnf_literal": 106,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r56409",
+      "cnf_literal": 104,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r61867",
+      "cnf_literal": 100,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r56404",
+      "cnf_literal": 98,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r61865",
+      "cnf_literal": 94,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r56399",
+      "cnf_literal": 92,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r61863",
+      "cnf_literal": 88,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r56394",
+      "cnf_literal": 86,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r61861",
+      "cnf_literal": 82,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r56389",
+      "cnf_literal": 80,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r61859",
+      "cnf_literal": 76,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r56384",
+      "cnf_literal": 74,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r61857",
+      "cnf_literal": 70,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r56379",
+      "cnf_literal": 68,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r61855",
+      "cnf_literal": 64,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r56374",
+      "cnf_literal": 62,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r61853",
+      "cnf_literal": 58,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r56369",
+      "cnf_literal": 56,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r61851",
+      "cnf_literal": 52,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r56364",
+      "cnf_literal": 50,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r61849",
+      "cnf_literal": 46,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r56359",
+      "cnf_literal": 44,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r61847",
+      "cnf_literal": 5,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r56354",
+      "cnf_literal": 6,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r61845",
+      "cnf_literal": 37,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r56349",
+      "cnf_literal": 35,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r61843",
+      "cnf_literal": 31,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r56344",
+      "cnf_literal": 29,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r61841",
+      "cnf_literal": 8,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r56339",
+      "cnf_literal": 9,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r61839",
+      "cnf_literal": 22,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r56334",
+      "cnf_literal": 20,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r61837",
+      "cnf_literal": 11,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r56329",
+      "cnf_literal": 12,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r56326",
+      "cnf_literal": 15,
+      "value": 0
+    },
+    {
+      "side": "r",
+      "wire": "r61680",
+      "cnf_literal": 14,
+      "value": 0
+    }
+  ],
+  "primary_input_bits": "10100000111110101100100110011111000010111011000000111110111010000001011101001000101010001011100011011001000110110010101010111000011111001111100010010011011010011010000011111010110010011001111100001011101100000011111011101000000101110100100010101000101110001101100100011011001010101011100001111100111110001001001101101001101000001111101011001001100111110000101110110000001111101110100000010111010010001010100010111000110110010001101100101010101110000111110011111000100100110110100110100000111110101100100110011111",
+  "reference_output_bits": "0011110011011101111110010010000011010111011001010111110110000011111010011101001001001111111001010011101110001001001000001101111000110001001110011000011011011010111000110000100011111110001101111101001011011111111110100111010010000000010010010000100011001010",
+  "mutated_output_bits": "1101101100100100100000101101101111010101101111011100010001111010110110101010110100000101111111101100001110101100100111111001111101010011110100101000001110111011011101000011110011111010100011010000011001100001010010010001100101111100111100111010000010000011",
+  "full_circuit_counterexample_verified": true,
+  "primary_input_source": "independent concrete vector; not the abstract cone SAT model",
+  "circuit_sha256": "eeaeb9c68e5c8a66a632b7d81f1d5f6dfd14e5e1699ee84b1191460b45b2c42a",
+  "checker_sha256": "070ae300945c04e011020fec6ad70c107c0f38839d830129c0563de0d03912cf",
+  "kissat_version": "4.0.4",
+  "kissat_sha256": "386f4f593256489959f0c706a30a04246662fdeeae4878705ffa96f16be3da3a"
+}

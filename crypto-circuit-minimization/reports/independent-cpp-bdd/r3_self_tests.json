@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "verifier_cpp": "src/independent_bdd_verifier.cpp",
+  "verifier_cpp_sha256": "ca36e345457dd0ff25742faba205d2ae608d8e1f4b5f27f377bceebf2dcd4af0",
+  "built_in_self_tests": "Passed before both certifications: reference anchors, all three-variable Boolean functions, cut rejection/restart tests, affine distributivity and complement identities, affine mismatch rejection, and an omitted-output bridge negative control.",
+  "export_negative_control": {
+    "input": "circuits/track8_sha256/resub_exports/v4_fixed512_a21776_converged.slp.gz",
+    "mutation": "Complement final output y256 by changing XNOR y256 t111015 t105209 to XOR y256 t111015 t105209.",
+    "mutant_slp_sha256": "5256f1614643a21cdc480ca23c3316c5b5d00f99f2c166ac218c3aed0e749bdd",
+    "exit_code": 1,
+    "status": "ERROR",
+    "error": "affine bridge output mismatch (inconclusive)",
+    "scope": "Full exported circuit with one output mutated; rejected by the affine bridge before certification. Mutant is generated in scratch storage and is not a release circuit."
+  }
+}

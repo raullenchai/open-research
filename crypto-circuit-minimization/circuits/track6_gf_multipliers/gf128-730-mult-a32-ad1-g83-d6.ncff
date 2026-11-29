@@ -1,0 +1,93 @@
+%NCFF-0.1-2026 (NIST Circuit File Format)
+% Verified optimizer output; metrics computed from gates.
+begin circuit gf-arrival-optimized
+Inputs: x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13
+Outputs: w79 w83 w87 w90 w93 w95 w98
+Internal: w16 w17 w18 w19 w20 w21 w22 w23 w24 w25 w26 w27 w28 w29 w30 w31 w32 w33 w34 w35 w36 w37 w38 w39 w40 w41 w42 w43 w44 w45 w46 w47 w48 w49 w50 w51 w52 w53 w54 w55 w56 w57 w58 w59 w60 w61 w62 w63 w64 w65 w66 w67 w68 w69 w70 w71 w72 w73 w74 w75 w76 w77 w78 w80 w81 w82 w84 w85 w86 w88 w89 w91 w92 w94 w96 w97
+GateSyntax: GateName Output Inputs
+begin SLP
+XOR w16 x0 x2
+XOR w17 x1 x3
+XOR w18 x1 x5
+XOR w19 x2 x6
+XOR w20 x0 x4
+XOR w21 x3 w18
+XOR w22 w20 w19
+XOR w23 x8 x12
+XOR w24 x11 x7
+XOR w25 x8 x10
+XOR w26 x9 x7
+XOR w27 x9 x13
+XOR w28 x10 w23
+XOR w29 w27 w24
+AND w30 x0 x7
+AND w31 x0 x8
+AND w32 x1 x7
+AND w33 x1 x8
+AND w34 x2 x9
+AND w35 x2 x10
+AND w36 w16 w26
+AND w37 w16 w25
+AND w38 x3 x9
+AND w39 x3 x10
+AND w40 x3 w27
+AND w41 w17 w26
+AND w42 w17 w25
+AND w43 x4 x11
+AND w44 x4 x12
+AND w45 x4 x13
+AND w46 w20 w24
+AND w47 w20 w23
+AND w48 x5 x11
+AND w49 x5 x12
+AND w50 x5 x13
+AND w51 w18 w24
+AND w52 w18 w23
+AND w53 w21 w28
+AND w54 w21 w29
+AND w55 x6 x11
+AND w56 x6 x12
+AND w57 x6 x13
+AND w58 w19 x10
+AND w59 w19 w27
+AND w60 w22 w28
+AND w61 w22 w29
+XOR w62 w40 w58
+XOR w63 w33 w34
+XOR w64 w31 w32
+XOR w65 w47 w51
+XOR w66 w52 w59
+XOR w67 w62 w65
+XOR w68 w30 w38
+XOR w69 w30 w39
+XOR w70 w36 w63
+XOR w71 w46 w69
+XOR w72 w35 w68
+XOR w73 w53 w66
+XOR w74 w54 w60
+XOR w75 w67 w74
+XOR w76 w37 w41
+XOR w77 w64 w72
+XOR w78 w76 w77
+XOR w79 w75 w78
+XOR w80 w43 w42
+XOR w81 w63 w64
+XOR w82 w80 w81
+XOR w83 w73 w82
+XOR w84 w44 w48
+XOR w85 w84 w62
+XOR w86 w70 w72
+XOR w87 w85 w86
+XOR w88 w45 w49
+XOR w89 w55 w88
+XOR w90 w89 w75
+XOR w91 w50 w56
+XOR w92 w91 w71
+XOR w93 w73 w92
+XOR w94 w57 w64
+XOR w95 w94 w67
+XOR w96 w61 w66
+XOR w97 w70 w71
+XOR w98 w96 w97
+end SLP
+end circuit

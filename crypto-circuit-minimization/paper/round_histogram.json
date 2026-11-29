@@ -1,0 +1,20 @@
+{
+  "fixed": {
+    "fold-h": 17,
+    "negated": 2,
+    "negated-fold-h": 18,
+    "negated-rail-k": 7,
+    "negated-rail2-k": 5,
+    "presum": 2,
+    "rail-k": 7,
+    "rail2-k": 6
+  },
+  "variable": {
+    "fold-h": 18,
+    "negated-fold-h": 19,
+    "negated-rail-k": 7,
+    "negated-rail2-k": 6,
+    "rail-k": 8,
+    "rail2-k": 6
+  }
+}

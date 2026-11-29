@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "files_scanned": 252,
+  "gzip_streams_scanned": 43,
+  "pdfs_extracted": 1,
+  "hits": [],
+  "scope": "All package bytes plus decompressed gzip and extracted PDF text; private paths, IPv4 except the standard loopback address, local/internal hostnames, current username/hostname, recognizable credential tokens. Public bibliography URLs and Python attributes are not private hostnames."
+}

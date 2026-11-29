@@ -1,0 +1,19 @@
+  0 / 5 UNSAT
+  discarding optional cut pair y33 4 SAT counterexample: pass-000-batch-00001-pair-000
+  discarding optional cut pair y33 -4 SAT counterexample: pass-000-batch-00001-pair-001
+  0 / 3 UNSAT
+  0 / 5 UNSAT
+  discarding optional cut pair y33 4 SAT counterexample: pass-000-batch-00001-pure-pair-000
+  discarding optional cut pair y33 -4 SAT counterexample: pass-000-batch-00001-pure-pair-001
+  0 / 3 UNSAT
+  0 / 5 UNSAT
+  discarding optional cut pair y33 514 exact BDD mismatch at y33
+  discarding optional cut pair y33 -514 exact BDD mismatch at y33
+  0 / 3 UNSAT
+  0 / 5 UNSAT
+  discarding optional cut pair y33 514 SAT counterexample: pass-000-batch-00001-pure-pair-000
+  discarding optional cut pair y33 -514 SAT counterexample: pass-000-batch-00001-pure-pair-001
+  0 / 3 UNSAT
+  0 / 2 UNSAT
+  0 / 17 UNSAT
+PASS: CNF truth tables, exact BDD exhaustive tests, SHA/Keccak anchors, malformed-source rejection, cut rejection/output protection (SAT and hybrid), hybrid timeout fallback/accounting, three one-gate negative controls

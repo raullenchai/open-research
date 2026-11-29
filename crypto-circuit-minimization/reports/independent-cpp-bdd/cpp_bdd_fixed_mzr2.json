@@ -1,0 +1,14 @@
+{
+  "status": "UNIVERSALLY_EQUIVALENT",
+  "file": "circuits/track8_sha256/sha256-input512-ripple-v4-nextgen-a21776-ad1604-g111208-gd5104-xx89338-22220.slp.gz",
+  "n_inputs": 512,
+  "n_outputs": 256,
+  "gates": 111208,
+  "obligations_verified": 18783,
+  "cut_rejections": 0,
+  "outputs_verified": 256,
+  "bdd_nodes_created": 196274480,
+  "seconds": 64.9180409,
+  "self_test_passed": true,
+  "negative_control": {"passed":true,"robdd_caught":true,"counterexample_replayed":true,"gate_wire":"t67717","gate_index":68230,"flipped_from":"XNOR","output_index":0,"input_words_hex":"3f94328a35ee5c9c4ceeb000cc5ca86182e6bb5977324ae369b62f4c797b3fa686d558f5d4cdfde0309b771aaaadfbf86250039c02ff7f8b90820b9241345723","actual_output_interface_words_hex":"32b54f020ea5ccc4b0ad5b0e95667adcc194a199c34bcd7cd2e6cefba468fff4","expected_output_interface_words_hex":"7c71c0abcd978f298e7bf6dde592d2814a11b4f2b570f5e16d2a36b41aea9cc0","bdd_nodes_created":94714028}
+}

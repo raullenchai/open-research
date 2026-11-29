@@ -1,0 +1,284 @@
+{
+  "kissat_version": "4.0.4",
+  "kissat_sha256": "386f4f593256489959f0c706a30a04246662fdeeae4878705ffa96f16be3da3a",
+  "archived_fixed6_checker_sha256": "0feb4164d9402f986fcaadec99e42b4995bcad9a5d6a1361a3e289178fd6024d",
+  "fixed6_status": "INCOMPLETE",
+  "fixed6_note": "Historical collection includes the separate 111216-gate artifact, INCOMPLETE at y133.",
+  "v5_checker_sha256": "64e1acf8f3112adb1112f2e237e7b7fc6ed92659862e8b8bc15fa543e3cdd953",
+  "packaged_checker_sha256": "070ae300945c04e011020fec6ad70c107c0f38839d830129c0563de0d03912cf",
+  "independent_cpp_verifier": {
+    "artifact": "src/independent_bdd_verifier_v72.cpp",
+    "sha256": "6f773a2b30159a8587248c706f5c8d1365924c416bfdc50cde7b46a5de2926a3",
+    "implementation": "Clean-room C++17 complemented-edge ITE ROBDD; zero shared code with Python verifier"
+  },
+  "upstream_solver_commits": {
+    "kissat": {
+      "version": "4.0.4",
+      "commit": "8af8e56f174b778aef3aa45af9f739b2a5f492c2"
+    },
+    "drat-trim": {
+      "commit": "2e3b2dc0ecf938addbd779d42877b6ed69d9a985"
+    }
+  },
+  "archived_certificates": [
+    {
+      "key": "fixedV3",
+      "sha256": "2cdda88398f9a3b3f71880ed1c44e2b3dd2972885387238e34fa3ef7f122694a",
+      "drat_checked": true,
+      "drat_trim_sha256": "f58f63b0f76945d4c4c9ff6e87afaf870f579e67c0f7cca589492df8fc7ebd47",
+      "checker_sha256": "64e1acf8f3112adb1112f2e237e7b7fc6ed92659862e8b8bc15fa543e3cdd953",
+      "python_version": "3.9.6",
+      "drat_verified_batches": 137,
+      "scope": "Archived single-run ROBDD-assisted SHA certificate; not a v7 hybrid run."
+    },
+    {
+      "key": "fixedStrict",
+      "sha256": "02590e8c2b074f3db783a8016c257cbc4077be57694b6420d6f3ef56df63add9",
+      "drat_checked": true,
+      "drat_trim_sha256": "f58f63b0f76945d4c4c9ff6e87afaf870f579e67c0f7cca589492df8fc7ebd47",
+      "checker_sha256": "64e1acf8f3112adb1112f2e237e7b7fc6ed92659862e8b8bc15fa543e3cdd953",
+      "python_version": "3.9.6",
+      "drat_verified_batches": 137,
+      "scope": "Archived single-run ROBDD-assisted SHA certificate; not a v7 hybrid run."
+    },
+    {
+      "key": "variableGate",
+      "sha256": "878ba3f0176182704e29b05216ed4335726d7ed979f87b824b7e65efb90e460c",
+      "drat_checked": true,
+      "drat_trim_sha256": "f58f63b0f76945d4c4c9ff6e87afaf870f579e67c0f7cca589492df8fc7ebd47",
+      "checker_sha256": "64e1acf8f3112adb1112f2e237e7b7fc6ed92659862e8b8bc15fa543e3cdd953",
+      "python_version": "3.9.6",
+      "drat_verified_batches": 139,
+      "scope": "Archived single-run ROBDD-assisted SHA certificate; not a v7 hybrid run."
+    },
+    {
+      "key": "variableStrict",
+      "sha256": "678329c69f9f5ebee9e76a1dc0bec8ca5eda2818b294ca51d0519b4a84415bf1",
+      "drat_checked": true,
+      "drat_trim_sha256": "f58f63b0f76945d4c4c9ff6e87afaf870f579e67c0f7cca589492df8fc7ebd47",
+      "checker_sha256": "64e1acf8f3112adb1112f2e237e7b7fc6ed92659862e8b8bc15fa543e3cdd953",
+      "python_version": "3.9.6",
+      "drat_verified_batches": 140,
+      "scope": "Archived single-run ROBDD-assisted SHA certificate; not a v7 hybrid run."
+    },
+    {
+      "key": "keccak",
+      "sha256": "43b7263d0795062925bbbf47b68ffb22b00c8da3b3b2b9a730638754453b420c",
+      "drat_checked": true,
+      "drat_trim_sha256": "f58f63b0f76945d4c4c9ff6e87afaf870f579e67c0f7cca589492df8fc7ebd47",
+      "checker_sha256": "64e1acf8f3112adb1112f2e237e7b7fc6ed92659862e8b8bc15fa543e3cdd953",
+      "python_version": "3.9.6",
+      "drat_verified_batches": 300,
+      "scope": "Archived single-run pure Tseitin SAT + DRAT permutation certificate."
+    },
+    {
+      "key": "ascon",
+      "sha256": "0352cbe578ea93850763f9f4434193297ba4c97bbc5564c904c5f07c9b6f6c0c",
+      "drat_checked": true,
+      "drat_trim_sha256": "f58f63b0f76945d4c4c9ff6e87afaf870f579e67c0f7cca589492df8fc7ebd47",
+      "checker_sha256": "64e1acf8f3112adb1112f2e237e7b7fc6ed92659862e8b8bc15fa543e3cdd953",
+      "python_version": "3.9.6",
+      "drat_verified_batches": 30,
+      "scope": "Archived single-run pure Tseitin SAT + DRAT permutation certificate."
+    },
+    {
+      "key": "fixedV2Min",
+      "sha256": "f03204bff20775dd252efad2bd7bef63c7b51207ddb71d2ddfad32bcab8d81cb",
+      "drat_checked": true,
+      "drat_trim_sha256": "f58f63b0f76945d4c4c9ff6e87afaf870f579e67c0f7cca589492df8fc7ebd47",
+      "checker_sha256": "64e1acf8f3112adb1112f2e237e7b7fc6ed92659862e8b8bc15fa543e3cdd953",
+      "python_version": "3.9.6",
+      "drat_verified_batches": 137,
+      "scope": "Archived single-run ROBDD-assisted SHA certificate; not a v7 hybrid run."
+    },
+    {
+      "key": "fixedCertifiedGate",
+      "sha256": "bf3005f3bc1e959cfd1b1060a6e00f245f77932ca8fde96999b45d87aeeaff64",
+      "drat_checked": true,
+      "drat_trim_sha256": "f58f63b0f76945d4c4c9ff6e87afaf870f579e67c0f7cca589492df8fc7ebd47",
+      "checker_sha256": "64e1acf8f3112adb1112f2e237e7b7fc6ed92659862e8b8bc15fa543e3cdd953",
+      "python_version": "3.9.6",
+      "drat_verified_batches": 137,
+      "scope": "Archived single-run ROBDD-assisted SHA certificate; not a v7 hybrid run."
+    },
+    {
+      "key": "keccakDepth",
+      "sha256": "c4b69e9b979a38f8fe5a1f13c29df99fac97393ce15ac2cb43034198e453cc84",
+      "drat_checked": true,
+      "drat_trim_sha256": "f58f63b0f76945d4c4c9ff6e87afaf870f579e67c0f7cca589492df8fc7ebd47",
+      "checker_sha256": "64e1acf8f3112adb1112f2e237e7b7fc6ed92659862e8b8bc15fa543e3cdd953",
+      "python_version": "3.9.6",
+      "drat_verified_batches": 300,
+      "scope": "Archived single-run pure Tseitin SAT + DRAT permutation certificate."
+    },
+    {
+      "key": "fixedV4",
+      "sha256": "eeaeb9c68e5c8a66a632b7d81f1d5f6dfd14e5e1699ee84b1191460b45b2c42a",
+      "drat_checked": true,
+      "drat_trim_sha256": "f58f63b0f76945d4c4c9ff6e87afaf870f579e67c0f7cca589492df8fc7ebd47",
+      "checker_sha256": "06d07bd12923cf048c6b5e6302b8725c974d78e793c906da0168de8c1107e1ed",
+      "python_version": "3.9.6",
+      "drat_verified_batches": 151,
+      "scope": "Archived single-run ROBDD-assisted SHA certificate; not a v7 hybrid run."
+    },
+    {
+      "key": "variableV4",
+      "sha256": "92179f5347cd017cc4772ff0d2e64a7046f68569767843d44121367b47472b22",
+      "drat_checked": true,
+      "drat_trim_sha256": "f58f63b0f76945d4c4c9ff6e87afaf870f579e67c0f7cca589492df8fc7ebd47",
+      "checker_sha256": "06d07bd12923cf048c6b5e6302b8725c974d78e793c906da0168de8c1107e1ed",
+      "python_version": "3.9.6",
+      "drat_verified_batches": 155,
+      "scope": "Archived single-run ROBDD-assisted SHA certificate; not a v7 hybrid run."
+    }
+  ],
+  "headlines": [
+    {
+      "key": "fixedV4",
+      "circuit_sha256": "eeaeb9c68e5c8a66a632b7d81f1d5f6dfd14e5e1699ee84b1191460b45b2c42a",
+      "two_machine_verified": true
+    },
+    {
+      "key": "variableV4",
+      "circuit_sha256": "92179f5347cd017cc4772ff0d2e64a7046f68569767843d44121367b47472b22",
+      "two_machine_verified": true
+    }
+  ],
+  "machines": [
+    {
+      "machine": "studio_ultra",
+      "hardware": "Apple M3 Ultra",
+      "os": "macOS 26.5.2",
+      "hybrid_certificate": {
+        "artifact": "reports/hybrid-sat-v7/studio_ultra/cec_certificates.json.gz",
+        "sha256": "fd413d463e84be18f507b33e0c1118349edec24dd6e0888802937b89a8a04b68"
+      },
+      "seconds": 1441.9517774590001,
+      "circuits": [
+        {
+          "key": "fixedV4",
+          "circuit_sha256": "eeaeb9c68e5c8a66a632b7d81f1d5f6dfd14e5e1699ee84b1191460b45b2c42a",
+          "pure_sat_obligations": 16407,
+          "bdd_assisted_obligations": 2848,
+          "obligations": 19255,
+          "cut_rejections": 0,
+          "cpp_certificate": {
+            "artifact": "reports/independent-cpp-bdd/cpp_bdd_fixed_studio_ultra.json",
+            "sha256": "3bf179fe65447ee7ad0442d5891255d6930230b8433d5d88a3166a6e5010db93"
+          },
+          "cpp_seconds": 66.0028726,
+          "cpp_obligations": 18783,
+          "cpp_outputs_verified": 256,
+          "cpp_cut_rejections": 0
+        },
+        {
+          "key": "variableV4",
+          "circuit_sha256": "92179f5347cd017cc4772ff0d2e64a7046f68569767843d44121367b47472b22",
+          "pure_sat_obligations": 16976,
+          "bdd_assisted_obligations": 2800,
+          "obligations": 19776,
+          "cut_rejections": 0,
+          "cpp_certificate": {
+            "artifact": "reports/independent-cpp-bdd/cpp_bdd_var_studio_ultra.json",
+            "sha256": "5966a500bf1a50e4a7a0a17489e276cb3f1215d13625ad78a3cd4b43a497e4ad"
+          },
+          "cpp_seconds": 48.7591454,
+          "cpp_obligations": 19104,
+          "cpp_outputs_verified": 256,
+          "cpp_cut_rejections": 0
+        }
+      ],
+      "deep_witness": {
+        "artifact": "reports/hybrid-sat-v7/studio_ultra/negative-controls/sha256_deep_bdd.json",
+        "sha256": "4bf9c767dc55e610073f1079f3720af0013b2612d1301c04b1142dbf6ea59905"
+      }
+    },
+    {
+      "machine": "mzr2",
+      "hardware": "Apple M4 Pro",
+      "os": "macOS 26.5.1",
+      "hybrid_certificate": {
+        "artifact": "reports/hybrid-sat-v7/mzr2/cec_certificates.json.gz",
+        "sha256": "5edab229bdf101206db5be77e28590f48cd2de61712b6b5a452e7158988c6fe4"
+      },
+      "seconds": 1326.68640375,
+      "circuits": [
+        {
+          "key": "fixedV4",
+          "circuit_sha256": "eeaeb9c68e5c8a66a632b7d81f1d5f6dfd14e5e1699ee84b1191460b45b2c42a",
+          "pure_sat_obligations": 16423,
+          "bdd_assisted_obligations": 2832,
+          "obligations": 19255,
+          "cut_rejections": 0,
+          "cpp_certificate": {
+            "artifact": "reports/independent-cpp-bdd/cpp_bdd_fixed_mzr2.json",
+            "sha256": "a76a201787b6d85948dec99d3cb35c761b7f40faec4e0e69fe112b8dd80d0380"
+          },
+          "cpp_seconds": 64.9180409,
+          "cpp_obligations": 18783,
+          "cpp_outputs_verified": 256,
+          "cpp_cut_rejections": 0
+        },
+        {
+          "key": "variableV4",
+          "circuit_sha256": "92179f5347cd017cc4772ff0d2e64a7046f68569767843d44121367b47472b22",
+          "pure_sat_obligations": 16976,
+          "bdd_assisted_obligations": 2800,
+          "obligations": 19776,
+          "cut_rejections": 0,
+          "cpp_certificate": {
+            "artifact": "reports/independent-cpp-bdd/cpp_bdd_var_mzr2.json",
+            "sha256": "cf0be3aeb1f95e10f215340e557fc61eab1dbdbcbbc51888be8be398ee06b532"
+          },
+          "cpp_seconds": 45.3957251,
+          "cpp_obligations": 19104,
+          "cpp_outputs_verified": 256,
+          "cpp_cut_rejections": 0
+        }
+      ],
+      "deep_witness": {
+        "artifact": "reports/hybrid-sat-v7/mzr2/negative-controls/sha256_deep_bdd.json",
+        "sha256": "4bf9c767dc55e610073f1079f3720af0013b2612d1301c04b1142dbf6ea59905"
+      }
+    }
+  ],
+  "artifact_scope": "Hybrid run certificates and logs are packaged; referenced per-batch CNF/DRAT files are not included in this release. DRAT verification outcomes and digests are archived in certificates; local release checks do not rerun solvers or DRAT.",
+  "python_self_test": {
+    "artifact": "reports/hybrid-sat-v7/self_test.log",
+    "sha256": "e9b86cb3d28a2fe7a63f5cbb08a89d162c15b09f8e1e64e2d82b75537e96ac17",
+    "command": "python3 -B src/formal_equiv_cec.py --self-test",
+    "exit_code": 0,
+    "checker_sha256": "070ae300945c04e011020fec6ad70c107c0f38839d830129c0563de0d03912cf",
+    "scope": "Local solver-free self-test; exhaustive tiny-CNF checks, no Kissat invocation."
+  },
+  "hybrid_sat_run_checker_sha256": "8b6ee698795e34b11c386cf5b684da41e20e4b38cb639a2158be07a0ee6e8d8e",
+  "checker_revision_note": "v7.2 added standalone --deep-sat-control-only and --verify-drat-bundle CLI modes and their solver-free self-tests; prove_pairs, obligation and solve are unchanged from the pre-CLI-extension revision used for the two-machine hybrid-SAT runs.",
+  "v72_evidence": {
+    "deep_sat_control": {
+      "artifact": "reports/formal-equiv/negative-controls/sha256_deep_sat.json",
+      "sha256": "bac754f73b3ee635b35b44960e1dcedb1758702ae0cf05d15081c8eb5a1704de"
+    },
+    "sat_cells_drat_replay": {
+      "artifact": "reports/formal-equiv/negative-controls/sat_cells_drat_replay.json",
+      "sha256": "a44ca1cbd37a4e46057b25a9f7a1c724210405d2395eb1afc29e650829304b23"
+    },
+    "converged_cpp_certificate": {
+      "artifact": "reports/independent-cpp-bdd/cpp_bdd_v4_var_converged.json",
+      "sha256": "3352bbe1dcf0a298693b5565f81b8a07cce1a27fd2022ff6a5d0d06dc2ee3512"
+    }
+  },
+  "r3_converged_certificates": [
+    {
+      "artifact": "reports/independent-cpp-bdd/cpp_bdd_v4_fixed_converged.json",
+      "sha256": "e43eeed2348652b66142a3b1007b8b44ba68452ebb73c2d5c4a484f983a39bb1"
+    },
+    {
+      "artifact": "reports/independent-cpp-bdd/cpp_bdd_v4_var_converged.json",
+      "sha256": "3352bbe1dcf0a298693b5565f81b8a07cce1a27fd2022ff6a5d0d06dc2ee3512"
+    }
+  ],
+  "r3_cpp_verifier": {
+    "artifact": "src/independent_bdd_verifier.cpp",
+    "sha256": "ca36e345457dd0ff25742faba205d2ae608d8e1f4b5f27f377bceebf2dcd4af0"
+  }
+}
