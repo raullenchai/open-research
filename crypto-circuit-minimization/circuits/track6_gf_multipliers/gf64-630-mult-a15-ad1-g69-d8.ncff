@@ -1,0 +1,78 @@
+%NCFF-0.1-2026 (NIST Circuit File Format)
+begin circuit gf-arrival
+Inputs: A0 A1 A2 A3 A4 A5 B0 B1 B2 B3 B4 B5
+Outputs: C0 C1 C2 C3 C4 C5
+Internal: t0 t1 t2 t3 t4 t5 t6 t7 t8 t9 t10 t11 t12 t13 t14 t15 t16 t17 t18 t19 t20 t21 t22 t23 t24 t25 t26 t27 t28 t29 t30 t31 t32 t33 t34 t35 t36 t37 t38 t39 t40 t41 t42 z15 z16 z17 z18 z19 z20 z21 z22 z23 z25 z26 z27 z28 z30 z32 z33 z34 z36 z37 z39
+GateSyntax: GateName Output Inputs
+begin SLP
+XOR t0 A2 A0
+XOR t1 A1 t0
+XOR t2 A3 A4
+XOR t3 A2 A5
+XOR t4 t2 A5
+XOR t5 A4 t3
+XOR t6 t5 t1
+XOR t7 t2 t6
+XOR t8 t5 A0
+XOR t9 t0 t2
+XOR t10 t6 t9
+XOR t11 t8 t7
+XOR t12 A0 A3
+XOR t13 t4 t1
+XOR t14 B2 B0
+XOR t15 B1 t14
+XOR t16 B3 B4
+XOR t17 B2 B5
+XOR t18 t16 B5
+XOR t19 B4 t17
+XOR t20 t19 t15
+XOR t21 t16 t20
+XOR t22 t19 B0
+XOR t23 t14 t16
+XOR t24 t20 t23
+XOR t25 t22 t21
+XOR t26 B0 B3
+XOR t27 t18 t15
+AND t28 A0 B0
+AND t29 A2 B2
+AND t30 t1 t15
+AND t31 A3 B3
+AND t32 t12 t26
+AND t33 t9 t23
+AND t34 t11 t25
+AND t35 A5 B5
+AND t36 t3 t17
+AND t37 t7 t21
+AND t38 t10 t24
+AND t39 t6 t20
+AND t40 t8 t22
+AND t41 t4 t18
+AND t42 t13 t27
+XOR z15 t30 t33
+XOR z16 t40 z15
+XOR z17 t37 t39
+XOR z18 t38 t42
+XOR z19 t34 z18
+XOR z20 t37 t41
+XOR z21 t31 t32
+XOR z22 z21 t42
+XOR z23 z16 z22
+XOR C0 z17 z23
+XOR z25 t35 t36
+XOR z26 t41 z25
+XOR z27 z15 z26
+XOR z28 z27 t34
+XOR C1 z17 z28
+XOR z30 t38 z16
+XOR C2 z20 z30
+XOR z32 t28 t31
+XOR z33 z32 t33
+XOR z34 z33 z20
+XOR C3 z19 z34
+XOR z36 t29 t35
+XOR z37 z36 z16
+XOR C4 z37 z19
+XOR z39 t30 z17
+XOR C5 z19 z39
+end SLP
+end circuit

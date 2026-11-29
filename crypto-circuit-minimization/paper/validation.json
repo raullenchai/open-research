@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "citations": 29,
+  "undefined_citations": 0,
+  "unmatched_braces": 0,
+  "private_paths_or_ips": 0,
+  "metric_macros_used": 65,
+  "ablation_rows": 18,
+  "supporting_proofs": 14,
+  "source_sha256": {
+    "main.tex": "21197ad01bb62bc81f38499d3ec6511a9b59f2ca58cdc4a40de1c2209365660c",
+    "metrics.tex": "1c878b6879fe894ae4b9c78a7f8869b686030f2aeac724e7108f89b2db3a7e35",
+    "refs.bib": "7d94508c911c3383bc0618faf2767678d4e8f760d84a82e06922d78be082a9d2"
+  },
+  "build": {
+    "pdf_exists": true,
+    "pdflatex_bibtex_tested": false,
+    "engine": "Tectonic (XeTeX and BibTeX)",
+    "log_errors_or_undefined_references": 0,
+    "log_warnings": 0
+  }
+}

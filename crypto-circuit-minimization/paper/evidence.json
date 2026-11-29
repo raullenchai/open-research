@@ -1,0 +1,1371 @@
+{
+  "schema": 1,
+  "supporting": [
+    {
+      "kind": "aes-invsbox",
+      "metrics": {
+        "AND": 35,
+        "AND-depth": 3,
+        "Gate-depth": 29,
+        "Gates": 142,
+        "NOT": 0,
+        "XNOR": 30,
+        "XOR": 77
+      },
+      "sha256": "07a8a5277e058ca88b5bb7068f623fee65a3e89dd05dda61ecccc3c5b4c067d0",
+      "proof": {
+        "method": "exhaustive truth table; MSB first",
+        "universal": true,
+        "vectors": 256
+      },
+      "nondominated": true,
+      "comparison_count": 110,
+      "artifact": "circuits/track2_aes_invsbox/aes-invsbox-a35-ad3-g142-d29.circ.txt"
+    },
+    {
+      "kind": "aes-invsbox",
+      "metrics": {
+        "AND": 35,
+        "AND-depth": 3,
+        "Gate-depth": 26,
+        "Gates": 145,
+        "NOT": 0,
+        "XNOR": 28,
+        "XOR": 82
+      },
+      "sha256": "5e5f369cf79412c8b902b6bc36dff92311260aa60c9b1fdd06a7a1e9ee0bf2fd",
+      "proof": {
+        "method": "exhaustive truth table; MSB first",
+        "universal": true,
+        "vectors": 256
+      },
+      "nondominated": true,
+      "comparison_count": 110,
+      "artifact": "circuits/track2_aes_invsbox/aes-invsbox-a35-ad3-g145-d26.circ.txt"
+    },
+    {
+      "kind": "aes-invsbox",
+      "metrics": {
+        "AND": 35,
+        "AND-depth": 3,
+        "Gate-depth": 24,
+        "Gates": 146,
+        "NOT": 0,
+        "XNOR": 29,
+        "XOR": 82
+      },
+      "sha256": "e302e93aac51c728f48d047d08cbffec755272f19acea9443b5dedaa9baaf1e8",
+      "proof": {
+        "method": "exhaustive truth table; MSB first",
+        "universal": true,
+        "vectors": 256
+      },
+      "nondominated": true,
+      "comparison_count": 110,
+      "artifact": "circuits/track2_aes_invsbox/aes-invsbox-a35-ad3-g146-d24.circ.txt"
+    },
+    {
+      "kind": "aes-invsbox",
+      "metrics": {
+        "AND": 35,
+        "AND-depth": 3,
+        "Gate-depth": 23,
+        "Gates": 148,
+        "NOT": 0,
+        "XNOR": 31,
+        "XOR": 82
+      },
+      "sha256": "fc744f9c4ff75c3e348bc0463badfa1c5303bd87f2fb2bd9aacc3513dd796675",
+      "proof": {
+        "method": "exhaustive truth table; MSB first",
+        "universal": true,
+        "vectors": 256
+      },
+      "nondominated": true,
+      "comparison_count": 110,
+      "artifact": "circuits/track2_aes_invsbox/aes-invsbox-a35-ad3-g148-d23.circ.txt"
+    },
+    {
+      "kind": "aes-sbox-sel",
+      "metrics": {
+        "AND": 41,
+        "AND-depth": 6,
+        "Gate-depth": 28,
+        "Gates": 149,
+        "NOT": 0,
+        "XNOR": 9,
+        "XOR": 99
+      },
+      "sha256": "513373675646c019a82e15d3a270c6e3d20e4bc6a82d1697c5ebed094b9630aa",
+      "proof": {
+        "method": "exhaustive truth table; MSB first",
+        "universal": true,
+        "vectors": 512
+      },
+      "nondominated": true,
+      "comparison_count": 17,
+      "artifact": "circuits/track3_aes_sbox_sel/aes-sbox-sel-a41-ad6-g149-d28.circ.txt"
+    },
+    {
+      "kind": "aes-sbox-sel",
+      "metrics": {
+        "AND": 41,
+        "AND-depth": 6,
+        "Gate-depth": 21,
+        "Gates": 163,
+        "NOT": 0,
+        "XNOR": 10,
+        "XOR": 112
+      },
+      "sha256": "aa9665372810a63d2f7ec0f598bf5c88d8f8bb21aeb213b407453a5c9b0c5d8f",
+      "proof": {
+        "method": "exhaustive truth table; MSB first",
+        "universal": true,
+        "vectors": 512
+      },
+      "nondominated": true,
+      "comparison_count": 17,
+      "artifact": "circuits/track3_aes_sbox_sel/aes-sbox-sel-a41-ad6-g163-d21.circ.txt"
+    },
+    {
+      "kind": "aes-sbox-sel",
+      "metrics": {
+        "AND": 40,
+        "AND-depth": 7,
+        "Gate-depth": 28,
+        "Gates": 151,
+        "NOT": 0,
+        "XNOR": 6,
+        "XOR": 105
+      },
+      "sha256": "e0aa1928878cba928f52f9a8aa0a111636ae5b46a3fb13c610d29761dd123554",
+      "proof": {
+        "method": "exhaustive truth table; MSB first",
+        "universal": true,
+        "vectors": 512
+      },
+      "nondominated": true,
+      "comparison_count": 17,
+      "artifact": "circuits/track3_aes_sbox_sel/aes-sbox-sel-a40-ad7-g151-d28.circ.txt"
+    },
+    {
+      "kind": "aes-sbox-sel",
+      "metrics": {
+        "AND": 40,
+        "AND-depth": 6,
+        "Gate-depth": 23,
+        "Gates": 174,
+        "NOT": 0,
+        "XNOR": 10,
+        "XOR": 124
+      },
+      "sha256": "bb7b130f5ebb26cfaed0cc4a244e9740ca684cae796c653dca45917d13c82b5a",
+      "proof": {
+        "method": "exhaustive truth table; MSB first",
+        "universal": true,
+        "vectors": 512
+      },
+      "nondominated": true,
+      "comparison_count": 17,
+      "artifact": "circuits/track3_aes_sbox_sel/aes-sbox-sel-a40-ad6-g174-d23.circ.txt"
+    },
+    {
+      "kind": "aes-sbox-sel",
+      "metrics": {
+        "AND": 36,
+        "AND-depth": 6,
+        "Gate-depth": 26,
+        "Gates": 190,
+        "NOT": 0,
+        "XNOR": 31,
+        "XOR": 123
+      },
+      "sha256": "741933beb595372b8004551a2685d2c5e0a972ffd8b9710a997ba250be3a2304",
+      "proof": {
+        "method": "exhaustive truth table; MSB first",
+        "universal": true,
+        "vectors": 512
+      },
+      "nondominated": true,
+      "comparison_count": 17,
+      "artifact": "circuits/track3_aes_sbox_sel/aes-sbox-sel-a36-ad6-g190-d26.circ.txt"
+    },
+    {
+      "kind": "gf256-84310-mult",
+      "metrics": {
+        "AND": 36,
+        "AND-depth": 1,
+        "Gate-depth": 7,
+        "Gates": 110,
+        "NOT": 0,
+        "XNOR": 0,
+        "XOR": 74
+      },
+      "sha256": "9cfe4d956de98717c8d60c567113bda7c75b02bbd0660bb73f7fba660e9a2454",
+      "proof": {
+        "method": "exhaustive shift-and-reduce GF product; LSB first",
+        "polynomial": "0x11b",
+        "universal": true,
+        "vectors": 65536
+      },
+      "nondominated": true,
+      "comparison_count": 8,
+      "artifact": "circuits/track6_gf_multipliers/gf256-84310-mult-a36-ad1-g110-d7.ncff"
+    },
+    {
+      "kind": "gf256-84310-mult",
+      "metrics": {
+        "AND": 36,
+        "AND-depth": 1,
+        "Gate-depth": 6,
+        "Gates": 112,
+        "NOT": 0,
+        "XNOR": 0,
+        "XOR": 76
+      },
+      "sha256": "147896322bdc3a7cca9976e75cd1dbaf1d770c312dd3733d7c31e3f9eae24fbe",
+      "proof": {
+        "method": "exhaustive shift-and-reduce GF product; LSB first",
+        "polynomial": "0x11b",
+        "universal": true,
+        "vectors": 65536
+      },
+      "nondominated": true,
+      "comparison_count": 8,
+      "artifact": "circuits/track6_gf_multipliers/gf256-84310-mult-a36-ad1-g112-d6.ncff"
+    },
+    {
+      "kind": "poly18",
+      "metrics": {
+        "AND": 162,
+        "AND-depth": 1,
+        "Gate-depth": 8,
+        "Gates": 436,
+        "NOT": 0,
+        "XNOR": 0,
+        "XOR": 274
+      },
+      "sha256": "94e7b4a90ef993f4b6e6f54b6fbcab47934a4bc8a95bbffa14ba2ac0a19eb742",
+      "proof": {
+        "extra_input_independence_proved": false,
+        "method": "AD=1 degree bound + zero, all singleton and unordered pair vectors",
+        "proven_assignments": 68719476736,
+        "universal": true,
+        "vectors": 667
+      },
+      "nondominated": true,
+      "comparison_count": 4,
+      "artifact": "circuits/track7_polymult/poly18-a162-ad1-g436-d8.ncff"
+    },
+    {
+      "kind": "poly19",
+      "metrics": {
+        "AND": 199,
+        "AND-depth": 1,
+        "Gate-depth": 10,
+        "Gates": 497,
+        "NOT": 0,
+        "XNOR": 0,
+        "XOR": 298
+      },
+      "sha256": "d36fa5c828fabd5713acb9659e544ff1966b551320669059793e1fdbae73e68c",
+      "proof": {
+        "extra_input_independence_proved": false,
+        "method": "AD=1 degree bound + zero, all singleton and unordered pair vectors",
+        "proven_assignments": 274877906944,
+        "universal": true,
+        "vectors": 742
+      },
+      "nondominated": true,
+      "comparison_count": 3,
+      "artifact": "circuits/track7_polymult/poly19-a199-ad1-g497-d10.ncff"
+    },
+    {
+      "kind": "poly19",
+      "metrics": {
+        "AND": 111,
+        "AND-depth": 1,
+        "Gate-depth": 13,
+        "Gates": 560,
+        "NOT": 0,
+        "XNOR": 0,
+        "XOR": 449
+      },
+      "sha256": "0bdb578b61165c48361f3320147325727e055c7f606f50b22e87d1c2e2c75a4f",
+      "proof": {
+        "extra_input_independence_proved": false,
+        "method": "AD=1 degree bound + zero, all singleton and unordered pair vectors",
+        "proven_assignments": 274877906944,
+        "universal": true,
+        "vectors": 742
+      },
+      "n": 19,
+      "artifact": "circuits/track7_polymult/poly19-a111-ad1-g560-d13.ncff",
+      "nondominated": true,
+      "comparison_count": 3
+    }
+  ],
+  "proofs": [
+    {
+      "key": "fixedV4",
+      "artifact": "circuits/track8_sha256/sha256-input512-ripple-v4-nextgen-a21776-ad1604-g111208-gd5104-xx89338-22220.slp.gz",
+      "sha256": "eeaeb9c68e5c8a66a632b7d81f1d5f6dfd14e5e1699ee84b1191460b45b2c42a",
+      "status": "UNIVERSALLY_EQUIVALENT",
+      "input_bits": 512,
+      "lemmas": 19255,
+      "error": null,
+      "proof_trust": "Kissat UNSAT + drat-trim verified + independent CNF audit plus exact ROBDD Shannon reduction",
+      "seconds": 531.2521591249999,
+      "metrics": {
+        "AND": 21776,
+        "AND-depth": 1604,
+        "Gate-depth": 5104,
+        "Gates": 111208,
+        "NOT": 94,
+        "XNOR": 22220,
+        "XOR": 67118
+      },
+      "certificate_sha256": "25629ce37d8ce84ec5d3d4bdbc67beedb71ed64d1a493382f5b66afac5c7ace1",
+      "unsat_obligations": 19255,
+      "rejected_cut_pairs": 0,
+      "certificate": "reports/formal-equiv/eeaeb9c68e5c8a66a632b7d81f1d5f6dfd14e5e1699ee84b1191460b45b2c42a.json.gz",
+      "drat_checked": true,
+      "provenance_note": "Archived single-run certificate; not evidence of two-machine execution.",
+      "checker_sha256": "06d07bd12923cf048c6b5e6302b8725c974d78e793c906da0168de8c1107e1ed",
+      "drat_trim_sha256": "f58f63b0f76945d4c4c9ff6e87afaf870f579e67c0f7cca589492df8fc7ebd47",
+      "python_version": "3.9.6",
+      "drat_verified_batches": 151
+    },
+    {
+      "key": "fixedV3",
+      "artifact": "circuits/track8_sha256/sha256-input512-ripple-adaptive-v3-fused-last-e-no-dickson-a21899-ad1604-g111790-gd5099-xx89374-23133.slp.gz",
+      "sha256": "2cdda88398f9a3b3f71880ed1c44e2b3dd2972885387238e34fa3ef7f122694a",
+      "status": "UNIVERSALLY_EQUIVALENT",
+      "input_bits": 512,
+      "lemmas": 17429,
+      "error": null,
+      "proof_trust": "Kissat UNSAT + drat-trim verified + independent CNF audit plus exact ROBDD Shannon reduction",
+      "seconds": 1064.90772525,
+      "metrics": {
+        "AND": 21899,
+        "AND-depth": 1604,
+        "Gate-depth": 5099,
+        "Gates": 111790,
+        "NOT": 517,
+        "XNOR": 23133,
+        "XOR": 66241
+      },
+      "certificate_sha256": "b137fed46ec031280c22c8a982fcddc805cea4760dd6f2c334c9a62aa46cfa0a",
+      "unsat_obligations": 17429,
+      "rejected_cut_pairs": 0,
+      "certificate": "reports/formal-equiv/2cdda88398f9a3b3f71880ed1c44e2b3dd2972885387238e34fa3ef7f122694a.json.gz",
+      "drat_checked": true,
+      "provenance_note": "Archived single-run certificate; not evidence of two-machine execution.",
+      "checker_sha256": "64e1acf8f3112adb1112f2e237e7b7fc6ed92659862e8b8bc15fa543e3cdd953",
+      "drat_trim_sha256": "f58f63b0f76945d4c4c9ff6e87afaf870f579e67c0f7cca589492df8fc7ebd47",
+      "python_version": "3.9.6",
+      "drat_verified_batches": 137
+    },
+    {
+      "key": "fixedGate",
+      "artifact": "circuits/track8_sha256/sha256-input512-ripple-adaptive-phase-fused-last-no-dickson-a21943-ad1604-g111216-gd5045-xx89205-23458.slp.gz",
+      "sha256": "fd38772522994e014f11ee7f6f8b3384abbaa6ccb10c60f8a94d532aac16b043",
+      "status": "INCOMPLETE",
+      "input_bits": 512,
+      "lemmas": 17400,
+      "error": "ValueError('primary output verification failed: exact BDD mismatch at y133')",
+      "proof_trust": "Exact ROBDD Shannon reduction plus Kissat exit 20 on strengthened Tseitin miters; independent CNF audit; no DRAT replay; INCOMPLETE, not a universal certificate",
+      "seconds": null,
+      "metrics": {
+        "AND": 21943,
+        "AND-depth": 1604,
+        "Gate-depth": 5045,
+        "Gates": 111216,
+        "NOT": 68,
+        "XNOR": 23458,
+        "XOR": 65747
+      },
+      "certificate_sha256": "6f38be3775b2c660ab4244b541281e167c9a66ded8a95f3d5de4ef9f4d589baa",
+      "unsat_obligations": 0,
+      "certificate": "reports/formal-equiv/fd38772522994e014f11ee7f6f8b3384abbaa6ccb10c60f8a94d532aac16b043.json.gz",
+      "drat_checked": false,
+      "provenance_note": "Archived prior checker snapshot; no DRAT replay."
+    },
+    {
+      "key": "fixedStrict",
+      "artifact": "circuits/track8_sha256/sha-fixed-a22366-ad1578-g111939-d4910.slp.gz",
+      "sha256": "02590e8c2b074f3db783a8016c257cbc4077be57694b6420d6f3ef56df63add9",
+      "status": "UNIVERSALLY_EQUIVALENT",
+      "input_bits": 512,
+      "lemmas": 17459,
+      "error": null,
+      "proof_trust": "Kissat UNSAT + drat-trim verified + independent CNF audit plus exact ROBDD Shannon reduction",
+      "seconds": 1083.7555649170001,
+      "metrics": {
+        "AND": 22366,
+        "AND-depth": 1578,
+        "Gate-depth": 4910,
+        "Gates": 111939,
+        "NOT": 66,
+        "XNOR": 24843,
+        "XOR": 64664
+      },
+      "certificate_sha256": "32c088355d81e789fa03fd4ccd239b869762d2425404d3195d677386dac0d19d",
+      "unsat_obligations": 17459,
+      "rejected_cut_pairs": 0,
+      "certificate": "reports/formal-equiv/02590e8c2b074f3db783a8016c257cbc4077be57694b6420d6f3ef56df63add9.json.gz",
+      "drat_checked": true,
+      "provenance_note": "Archived single-run certificate; not evidence of two-machine execution.",
+      "checker_sha256": "64e1acf8f3112adb1112f2e237e7b7fc6ed92659862e8b8bc15fa543e3cdd953",
+      "drat_trim_sha256": "f58f63b0f76945d4c4c9ff6e87afaf870f579e67c0f7cca589492df8fc7ebd47",
+      "python_version": "3.9.6",
+      "drat_verified_batches": 137
+    },
+    {
+      "key": "fixedV2Min",
+      "artifact": "circuits/track8_sha256/sha-fixed-a21942-ad1604-g111430-d5070.slp.gz",
+      "sha256": "f03204bff20775dd252efad2bd7bef63c7b51207ddb71d2ddfad32bcab8d81cb",
+      "status": "UNIVERSALLY_EQUIVALENT",
+      "input_bits": 512,
+      "lemmas": 17461,
+      "error": null,
+      "proof_trust": "Kissat UNSAT + drat-trim verified + independent CNF audit plus exact ROBDD Shannon reduction",
+      "seconds": 1096.96202025,
+      "metrics": {
+        "AND": 21942,
+        "AND-depth": 1604,
+        "Gate-depth": 5070,
+        "Gates": 111430,
+        "NOT": 55,
+        "XNOR": 24882,
+        "XOR": 64551
+      },
+      "certificate_sha256": "e6b3f41c9e22b277b5c6512289937608f2fc21ac261949ca4c4ebed99f4828b8",
+      "unsat_obligations": 17461,
+      "rejected_cut_pairs": 0,
+      "certificate": "reports/formal-equiv/f03204bff20775dd252efad2bd7bef63c7b51207ddb71d2ddfad32bcab8d81cb.json.gz",
+      "drat_checked": true,
+      "provenance_note": "Archived single-run certificate; not evidence of two-machine execution.",
+      "checker_sha256": "64e1acf8f3112adb1112f2e237e7b7fc6ed92659862e8b8bc15fa543e3cdd953",
+      "drat_trim_sha256": "f58f63b0f76945d4c4c9ff6e87afaf870f579e67c0f7cca589492df8fc7ebd47",
+      "python_version": "3.9.6",
+      "drat_verified_batches": 137
+    },
+    {
+      "key": "fixedCertifiedGate",
+      "artifact": "circuits/track8_sha256/sha-fixed-a21961-ad1604-g111357-d5024.slp.gz",
+      "sha256": "bf3005f3bc1e959cfd1b1060a6e00f245f77932ca8fde96999b45d87aeeaff64",
+      "status": "UNIVERSALLY_EQUIVALENT",
+      "input_bits": 512,
+      "lemmas": 17461,
+      "error": null,
+      "proof_trust": "Kissat UNSAT + drat-trim verified + independent CNF audit plus exact ROBDD Shannon reduction",
+      "seconds": 1071.544433625,
+      "metrics": {
+        "AND": 21961,
+        "AND-depth": 1604,
+        "Gate-depth": 5024,
+        "Gates": 111357,
+        "NOT": 63,
+        "XNOR": 25798,
+        "XOR": 63535
+      },
+      "certificate_sha256": "15090c0502a3c76bee7450a5351a3af459da7c96a905a7e38de88b5ca8779f41",
+      "unsat_obligations": 17461,
+      "rejected_cut_pairs": 0,
+      "certificate": "reports/formal-equiv/bf3005f3bc1e959cfd1b1060a6e00f245f77932ca8fde96999b45d87aeeaff64.json.gz",
+      "drat_checked": true,
+      "provenance_note": "Archived single-run certificate; not evidence of two-machine execution.",
+      "checker_sha256": "64e1acf8f3112adb1112f2e237e7b7fc6ed92659862e8b8bc15fa543e3cdd953",
+      "drat_trim_sha256": "f58f63b0f76945d4c4c9ff6e87afaf870f579e67c0f7cca589492df8fc7ebd47",
+      "python_version": "3.9.6",
+      "drat_verified_batches": 137
+    },
+    {
+      "key": "variableV4",
+      "artifact": "circuits/track8_sha256/sha256-iv256+input512-ripple-v4-nextgen-a22246-ad1607-g114376-gd5165-xx92053-21976.slp.gz",
+      "sha256": "92179f5347cd017cc4772ff0d2e64a7046f68569767843d44121367b47472b22",
+      "status": "UNIVERSALLY_EQUIVALENT",
+      "input_bits": 768,
+      "lemmas": 19776,
+      "error": null,
+      "proof_trust": "Kissat UNSAT + drat-trim verified + independent CNF audit plus exact ROBDD Shannon reduction",
+      "seconds": 512.2545652499999,
+      "metrics": {
+        "AND": 22246,
+        "AND-depth": 1607,
+        "Gate-depth": 5165,
+        "Gates": 114376,
+        "NOT": 77,
+        "XNOR": 21976,
+        "XOR": 70077
+      },
+      "certificate_sha256": "0cf669fb21bb75c0416a55c54f438c5e357947ccbaaad117b03535d3ef7b432c",
+      "unsat_obligations": 19776,
+      "rejected_cut_pairs": 0,
+      "certificate": "reports/formal-equiv/92179f5347cd017cc4772ff0d2e64a7046f68569767843d44121367b47472b22.json.gz",
+      "drat_checked": true,
+      "provenance_note": "Archived single-run certificate; not evidence of two-machine execution.",
+      "checker_sha256": "06d07bd12923cf048c6b5e6302b8725c974d78e793c906da0168de8c1107e1ed",
+      "drat_trim_sha256": "f58f63b0f76945d4c4c9ff6e87afaf870f579e67c0f7cca589492df8fc7ebd47",
+      "python_version": "3.9.6",
+      "drat_verified_batches": 155
+    },
+    {
+      "key": "variableGate",
+      "artifact": "circuits/track8_sha256/sha256-iv256+input512-ripple-adaptive-phase-fused-last-no-dickson-a22316-ad1607-g114164-gd5136-xx91848-23307.slp.gz",
+      "sha256": "878ba3f0176182704e29b05216ed4335726d7ed979f87b824b7e65efb90e460c",
+      "status": "UNIVERSALLY_EQUIVALENT",
+      "input_bits": 768,
+      "lemmas": 17792,
+      "error": null,
+      "proof_trust": "Kissat UNSAT + drat-trim verified + independent CNF audit plus exact ROBDD Shannon reduction",
+      "seconds": 1138.3577650840002,
+      "metrics": {
+        "AND": 22316,
+        "AND-depth": 1607,
+        "Gate-depth": 5136,
+        "Gates": 114164,
+        "NOT": 0,
+        "XNOR": 23307,
+        "XOR": 68541
+      },
+      "certificate_sha256": "2f28aebb307a86f27f56cb81f8cf588d6e6c79f45e0f35c54d34bec7ecf012b7",
+      "unsat_obligations": 17792,
+      "rejected_cut_pairs": 0,
+      "certificate": "reports/formal-equiv/878ba3f0176182704e29b05216ed4335726d7ed979f87b824b7e65efb90e460c.json.gz",
+      "drat_checked": true,
+      "provenance_note": "Archived single-run certificate; not evidence of two-machine execution.",
+      "checker_sha256": "64e1acf8f3112adb1112f2e237e7b7fc6ed92659862e8b8bc15fa543e3cdd953",
+      "drat_trim_sha256": "f58f63b0f76945d4c4c9ff6e87afaf870f579e67c0f7cca589492df8fc7ebd47",
+      "python_version": "3.9.6",
+      "drat_verified_batches": 139
+    },
+    {
+      "key": "variableStrict",
+      "artifact": "circuits/track8_sha256/sha-variable-a22530-ad1595-g114641-d5051.slp.gz",
+      "sha256": "678329c69f9f5ebee9e76a1dc0bec8ca5eda2818b294ca51d0519b4a84415bf1",
+      "status": "UNIVERSALLY_EQUIVALENT",
+      "input_bits": 768,
+      "lemmas": 17856,
+      "error": null,
+      "proof_trust": "Kissat UNSAT + drat-trim verified + independent CNF audit plus exact ROBDD Shannon reduction",
+      "seconds": 1131.6567229579998,
+      "metrics": {
+        "AND": 22530,
+        "AND-depth": 1595,
+        "Gate-depth": 5051,
+        "Gates": 114641,
+        "NOT": 0,
+        "XNOR": 24716,
+        "XOR": 67395
+      },
+      "certificate_sha256": "2ec821d90461ea947d44121964845c379a718661d3b1e99b74e0f1a1354439fb",
+      "unsat_obligations": 17856,
+      "rejected_cut_pairs": 0,
+      "certificate": "reports/formal-equiv/678329c69f9f5ebee9e76a1dc0bec8ca5eda2818b294ca51d0519b4a84415bf1.json.gz",
+      "drat_checked": true,
+      "provenance_note": "Archived single-run certificate; not evidence of two-machine execution.",
+      "checker_sha256": "64e1acf8f3112adb1112f2e237e7b7fc6ed92659862e8b8bc15fa543e3cdd953",
+      "drat_trim_sha256": "f58f63b0f76945d4c4c9ff6e87afaf870f579e67c0f7cca589492df8fc7ebd47",
+      "python_version": "3.9.6",
+      "drat_verified_batches": 140
+    },
+    {
+      "key": "keccak",
+      "artifact": "circuits/track9_permutations/keccak-a38400-ad24-g176640-d192.slp.gz",
+      "sha256": "43b7263d0795062925bbbf47b68ffb22b00c8da3b3b2b9a730638754453b420c",
+      "status": "UNIVERSALLY_EQUIVALENT",
+      "input_bits": 1600,
+      "lemmas": 38400,
+      "error": null,
+      "proof_trust": "Kissat UNSAT + drat-trim verified + independent CNF audit",
+      "seconds": 388.20666424999996,
+      "metrics": {
+        "AND": 38400,
+        "AND-depth": 24,
+        "Gate-depth": 192,
+        "Gates": 176640,
+        "NOT": 0,
+        "XNOR": 50390,
+        "XOR": 87850
+      },
+      "certificate_sha256": "446ccaecc28e468c2da275221e56cec1c76a92123f19b714aa9cabdad6720c80",
+      "unsat_obligations": 38400,
+      "rejected_cut_pairs": 0,
+      "certificate": "reports/formal-equiv/43b7263d0795062925bbbf47b68ffb22b00c8da3b3b2b9a730638754453b420c.json.gz",
+      "drat_checked": true,
+      "provenance_note": "Archived single-run certificate; not evidence of two-machine execution.",
+      "checker_sha256": "64e1acf8f3112adb1112f2e237e7b7fc6ed92659862e8b8bc15fa543e3cdd953",
+      "drat_trim_sha256": "f58f63b0f76945d4c4c9ff6e87afaf870f579e67c0f7cca589492df8fc7ebd47",
+      "python_version": "3.9.6",
+      "drat_verified_batches": 300
+    },
+    {
+      "key": "keccakDepth",
+      "artifact": "circuits/track9_permutations/keccak-a38400-ad24-g261120-d144.slp.gz",
+      "sha256": "c4b69e9b979a38f8fe5a1f13c29df99fac97393ce15ac2cb43034198e453cc84",
+      "status": "UNIVERSALLY_EQUIVALENT",
+      "input_bits": 1600,
+      "lemmas": 38400,
+      "error": null,
+      "proof_trust": "Kissat UNSAT + drat-trim verified + independent CNF audit",
+      "seconds": 362.87350312499996,
+      "metrics": {
+        "AND": 38400,
+        "AND-depth": 24,
+        "Gate-depth": 144,
+        "Gates": 261120,
+        "NOT": 0,
+        "XNOR": 86,
+        "XOR": 222634
+      },
+      "certificate_sha256": "f62e0f7d9ac9e1c266142f906960f0a2cbd2c79795a0abc8b404dbbeb18ecfbe",
+      "unsat_obligations": 38400,
+      "rejected_cut_pairs": 0,
+      "certificate": "reports/formal-equiv/c4b69e9b979a38f8fe5a1f13c29df99fac97393ce15ac2cb43034198e453cc84.json.gz",
+      "drat_checked": true,
+      "provenance_note": "Archived single-run certificate; not evidence of two-machine execution.",
+      "checker_sha256": "64e1acf8f3112adb1112f2e237e7b7fc6ed92659862e8b8bc15fa543e3cdd953",
+      "drat_trim_sha256": "f58f63b0f76945d4c4c9ff6e87afaf870f579e67c0f7cca589492df8fc7ebd47",
+      "python_version": "3.9.6",
+      "drat_verified_batches": 300
+    },
+    {
+      "key": "ascon",
+      "artifact": "circuits/track9_permutations/ascon-a3840-ad12-g20864-d72.slp.gz",
+      "sha256": "0352cbe578ea93850763f9f4434193297ba4c97bbc5564c904c5f07c9b6f6c0c",
+      "status": "UNIVERSALLY_EQUIVALENT",
+      "input_bits": 320,
+      "lemmas": 3840,
+      "error": null,
+      "proof_trust": "Kissat UNSAT + drat-trim verified + independent CNF audit",
+      "seconds": 11.946449042,
+      "metrics": {
+        "AND": 3840,
+        "AND-depth": 12,
+        "Gate-depth": 72,
+        "Gates": 20864,
+        "NOT": 0,
+        "XNOR": 6372,
+        "XOR": 10652
+      },
+      "certificate_sha256": "a7654449d90971ac6a1d5f6f7c4f2490e04699b65fe5f3a8b5db748ca7a73803",
+      "unsat_obligations": 3840,
+      "rejected_cut_pairs": 0,
+      "certificate": "reports/formal-equiv/0352cbe578ea93850763f9f4434193297ba4c97bbc5564c904c5f07c9b6f6c0c.json.gz",
+      "drat_checked": true,
+      "provenance_note": "Archived single-run certificate; not evidence of two-machine execution.",
+      "checker_sha256": "64e1acf8f3112adb1112f2e237e7b7fc6ed92659862e8b8bc15fa543e3cdd953",
+      "drat_trim_sha256": "f58f63b0f76945d4c4c9ff6e87afaf870f579e67c0f7cca589492df8fc7ebd47",
+      "python_version": "3.9.6",
+      "drat_verified_batches": 30
+    }
+  ],
+  "negative_controls": [
+    {
+      "kind": "sha256",
+      "artifact": "reports/formal-equiv/040fa31dd302ae366f4a00475fe36df263e01b6740979995397c5774db4d454b.json.gz",
+      "sha256": "040fa31dd302ae366f4a00475fe36df263e01b6740979995397c5774db4d454b",
+      "status": "SAT",
+      "exit_code": 10,
+      "full_circuit_counterexample_verified": true,
+      "gate": "t63",
+      "source_line": 71
+    },
+    {
+      "kind": "sha256_deep_bdd",
+      "artifact": "reports/formal-equiv/negative-controls/sha256_deep_bdd.json",
+      "sha256": "4bf9c767dc55e610073f1079f3720af0013b2612d1301c04b1142dbf6ea59905",
+      "status": "DETECTED_BDD_MISMATCH",
+      "full_circuit_counterexample_verified": true,
+      "gate": "t57328",
+      "source_line": 57336
+    },
+    {
+      "kind": "ascon",
+      "artifact": "reports/formal-equiv/d0f224d42f6a64c1f25e58e100fa057f21b056f7e7ed3ba475592c163b9edffa.json.gz",
+      "sha256": "d0f224d42f6a64c1f25e58e100fa057f21b056f7e7ed3ba475592c163b9edffa",
+      "status": "SAT",
+      "exit_code": 10,
+      "full_circuit_counterexample_verified": true,
+      "gate": "t1217",
+      "source_line": 1225
+    },
+    {
+      "kind": "keccak",
+      "artifact": "reports/formal-equiv/41b7a8f1d69c6089f3192179e52eac65364bb0a2a91a5bf3fb4ef33578a697ed.json.gz",
+      "sha256": "41b7a8f1d69c6089f3192179e52eac65364bb0a2a91a5bf3fb4ef33578a697ed",
+      "status": "SAT",
+      "exit_code": 10,
+      "full_circuit_counterexample_verified": true,
+      "gate": "t3210",
+      "source_line": 1618
+    }
+  ],
+  "archived_offline_audit_seconds": 6.415,
+  "archived_offline_audit_status": "PASS",
+  "archived_offline_audit_sha256": "e5bab09c0121ee29fec7552587718bc1aefcdf4e0a2482ec8d23b99c0e890242",
+  "comparator_scope": "All same-function baselines and records in the archived audit, across AND and AND-depth values; not all literature.",
+  "reported_not_artifact_verified": [
+    {
+      "kind": "poly19",
+      "AND": 157,
+      "AD": 1,
+      "Gates": 495,
+      "depth": 10
+    }
+  ],
+  "abc_benchmark": {
+    "artifact": "reports/abc_benchmark.json",
+    "sha256": "886a0e4ea4553b58b1458413516ad7ac295f81bf2ce05d480d736da9b7d1dae3",
+    "tool": "UC Berkeley ABC 1.01 (yosys-abc)",
+    "platform": "Apple M4 Pro",
+    "script": "strash; resyn2; dc2; resyn2; map -a",
+    "libraries": "AND/XOR/XNOR/NOT; unit area and AND=100, other gates=1"
+  },
+  "archived_certificate_scope": "11 certified large circuits: two new v4 certificates and nine retained v5 certificates; every UNSAT batch DRAT checked, zero rejected cuts. All 11 certified large circuits record archived independent replay. Both v4 circuits bind to the exact packaged checker; v6.1 replay annotations are maintainer-attested, not fresh local replays.",
+  "mockturtle_xag_benchmark": {
+    "artifact": "reports/mockturtle_xag_benchmark.json",
+    "sha256": "046fd736bb569dcc4aa670c283be9c1800dd227a3c2fd402cbed1deea54e33c9",
+    "tool": "EPFL mockturtle",
+    "network": "xag_network",
+    "flow": "xag_constant_fanin_optimization; 5 rounds of 4-cut xag_complete mc_cost NPN rewriting with allow_zero_gain",
+    "verification": "1024-vector simulation (sim64_equiv); not a universal proof",
+    "results": [
+      {
+        "name": "nist_fixed512",
+        "slp_and": 22385,
+        "slp_xor_xnor": 93142,
+        "slp_not": 355,
+        "xag_init": {
+          "and": 22296,
+          "xor": 91090,
+          "and_depth": 1604,
+          "gate_depth": 5390
+        },
+        "xag_after_const_fanin": {
+          "and": 22296,
+          "xor": 91090,
+          "and_depth": 1604,
+          "gate_depth": 5390
+        },
+        "xag_final": {
+          "and": 22296,
+          "xor": 91880,
+          "total_and_xor": 114176,
+          "and_depth": 1604,
+          "gate_depth": 5384
+        },
+        "sim64_equiv": true,
+        "seconds": 50.2332
+      },
+      {
+        "name": "v3_fixed512_a21899",
+        "slp_and": 21899,
+        "slp_xor_xnor": 89374,
+        "slp_not": 517,
+        "xag_init": {
+          "and": 21899,
+          "xor": 89374,
+          "and_depth": 1604,
+          "gate_depth": 5099
+        },
+        "xag_after_const_fanin": {
+          "and": 21899,
+          "xor": 89374,
+          "and_depth": 1604,
+          "gate_depth": 5099
+        },
+        "xag_final": {
+          "and": 21899,
+          "xor": 90017,
+          "total_and_xor": 111916,
+          "and_depth": 1604,
+          "gate_depth": 5110
+        },
+        "sim64_equiv": true,
+        "seconds": 16.672
+      },
+      {
+        "name": "nist_var768",
+        "slp_and": 22632,
+        "slp_xor_xnor": 95642,
+        "slp_not": 13,
+        "xag_init": {
+          "and": 22573,
+          "xor": 93666,
+          "and_depth": 1607,
+          "gate_depth": 5458
+        },
+        "xag_after_const_fanin": {
+          "and": 22573,
+          "xor": 93666,
+          "and_depth": 1607,
+          "gate_depth": 5458
+        },
+        "xag_final": {
+          "and": 22573,
+          "xor": 94617,
+          "total_and_xor": 117190,
+          "and_depth": 1607,
+          "gate_depth": 5454
+        },
+        "sim64_equiv": true,
+        "seconds": 53.1099
+      },
+      {
+        "name": "v3_var768_a22270",
+        "slp_and": 22270,
+        "slp_xor_xnor": 92019,
+        "slp_not": 493,
+        "xag_init": {
+          "and": 22270,
+          "xor": 92019,
+          "and_depth": 1607,
+          "gate_depth": 5177
+        },
+        "xag_after_const_fanin": {
+          "and": 22270,
+          "xor": 92019,
+          "and_depth": 1607,
+          "gate_depth": 5177
+        },
+        "xag_final": {
+          "and": 22270,
+          "xor": 92862,
+          "total_and_xor": 115132,
+          "and_depth": 1607,
+          "gate_depth": 5186
+        },
+        "sim64_equiv": true,
+        "seconds": 18.1802
+      }
+    ]
+  },
+  "mockturtle_xag_resub_benchmark": {
+    "artifact": "reports/mockturtle_xag_resub_benchmark.json",
+    "sha256": "22fe174f8172b3375163d5d72719004d957e4df877bc6b1ebfa989c8202aa650",
+    "tool": "EPFL mockturtle",
+    "flow": "xag_resubstitution(max_pis=8, max_divisors=150); cut_rewriting(xag_complete, mc_cost)",
+    "verification": "1024-vector simulation; not universal certification",
+    "results": [
+      {
+        "name": "nist_fixed512",
+        "slp_and": 22385,
+        "xag_init": {
+          "and": 22296,
+          "xor": 91090,
+          "nodes": 113386,
+          "and_depth": 1604,
+          "gate_depth": 5390
+        },
+        "final": {
+          "and": 22296,
+          "xor": 87211,
+          "nodes": 109507,
+          "and_depth": 1605,
+          "gate_depth": 5327
+        },
+        "seconds": 10.3871,
+        "slp_gates": 115882,
+        "rounds_to_convergence": 2,
+        "sim4096_equiv": true,
+        "seed": "0x20261127",
+        "mockturtle_commit": "a3f817de4005ee6ae12b4dd1ffcf4a4f910691d7",
+        "compiler": "Apple clang version 21.0.0",
+        "host_cpu": "Apple M4 Pro",
+        "os_version": "macOS 26.5.1",
+        "sim_seed": "0x20261127",
+        "sim_vectors": 4096,
+        "driver": "src/baselines/xag_resub_converged.cpp",
+        "log": "reports/xag_resub_converged.log",
+        "convergence_criterion": "Unchanged AND/XOR counts and AND/gate depths in consecutive rounds (metric fixed point).",
+        "driver_sha256": "8346fcdb98edd06a3420b812282844216e72e240b025acfe4584b34a1d0b2400",
+        "log_sha256": "41959649b7ab2972ed9ccfc2d59565cdf0892f12349bb530b68def3c2a815cda",
+        "input_slp": "nist-circuits/data/slp/sha/sha256-input512.slp",
+        "input_slp_sha256": "29e1c2496429140cdd97fb5186a75e4e85ab70c1dd53037b7fd8bfdc8a575f7f",
+        "input_slp_hash_scope": "uncompressed SLP bytes",
+        "packaged_files_sha256": {
+          "src/baselines/xag_mc_bench.cpp": "ed9112c92a6ce8d936bc4e9cddc30ef9801d3465198ba42c2e644e087f32ba8b",
+          "src/baselines/xag_resub_bench.cpp": "9c39415158ea99247461f41d0ff8a9b8918e52bed17381540ac6acf276c370ae",
+          "src/baselines/xag_resub_converged.cpp": "8346fcdb98edd06a3420b812282844216e72e240b025acfe4584b34a1d0b2400",
+          "src/baselines/xag_resub_export.cpp": "2ad9cc90b9a2cc808940058669054762f0b13d0a8cd92421d41243eb31c7ad80"
+        },
+        "export_path": "converged_out/nist_fixed512_converged.slp",
+        "exported": {
+          "and": 22296,
+          "xor": 64740,
+          "xnor": 22475,
+          "not": 2271,
+          "total_gates": 111782
+        },
+        "export_slp_sha256": "0d2b52f64491e51cec0a329951e2ec0778a05ff890fc708a1fc076cec2edb74d",
+        "export_hash_scope": "Uncompressed exported SLP bytes; packaged gzip archive named by packaged_export.",
+        "packaged_export": "circuits/track8_sha256/resub_exports/nist_fixed512_converged.slp.gz"
+      },
+      {
+        "name": "v4_fixed512_a21776",
+        "slp_and": 21776,
+        "xag_init": {
+          "and": 21776,
+          "xor": 89338,
+          "nodes": 111114,
+          "and_depth": 1604,
+          "gate_depth": 5104
+        },
+        "final": {
+          "and": 21776,
+          "xor": 86759,
+          "nodes": 108535,
+          "and_depth": 1604,
+          "gate_depth": 5095
+        },
+        "seconds": 8.9615,
+        "slp_gates": 111208,
+        "rounds_to_convergence": 2,
+        "sim4096_equiv": true,
+        "seed": "0x20261127",
+        "mockturtle_commit": "a3f817de4005ee6ae12b4dd1ffcf4a4f910691d7",
+        "compiler": "Apple clang version 21.0.0",
+        "host_cpu": "Apple M4 Pro",
+        "os_version": "macOS 26.5.1",
+        "sim_seed": "0x20261127",
+        "sim_vectors": 4096,
+        "driver": "src/baselines/xag_resub_converged.cpp",
+        "log": "reports/xag_resub_converged.log",
+        "convergence_criterion": "Unchanged AND/XOR counts and AND/gate depths in consecutive rounds (metric fixed point).",
+        "driver_sha256": "8346fcdb98edd06a3420b812282844216e72e240b025acfe4584b34a1d0b2400",
+        "log_sha256": "41959649b7ab2972ed9ccfc2d59565cdf0892f12349bb530b68def3c2a815cda",
+        "input_slp": "circuits/track8_sha256/sha256-input512-ripple-v4-nextgen-a21776-ad1604-g111208-gd5104-xx89338-22220.slp.gz",
+        "input_slp_sha256": "eeaeb9c68e5c8a66a632b7d81f1d5f6dfd14e5e1699ee84b1191460b45b2c42a",
+        "input_slp_hash_scope": "uncompressed SLP bytes",
+        "packaged_files_sha256": {
+          "src/baselines/xag_mc_bench.cpp": "ed9112c92a6ce8d936bc4e9cddc30ef9801d3465198ba42c2e644e087f32ba8b",
+          "src/baselines/xag_resub_bench.cpp": "9c39415158ea99247461f41d0ff8a9b8918e52bed17381540ac6acf276c370ae",
+          "src/baselines/xag_resub_converged.cpp": "8346fcdb98edd06a3420b812282844216e72e240b025acfe4584b34a1d0b2400",
+          "src/baselines/xag_resub_export.cpp": "2ad9cc90b9a2cc808940058669054762f0b13d0a8cd92421d41243eb31c7ad80"
+        },
+        "export_path": "converged_out/v4_fixed512_a21776_converged.slp",
+        "exported": {
+          "and": 21776,
+          "xor": 66881,
+          "xnor": 19883,
+          "not": 2485,
+          "total_gates": 111025
+        },
+        "export_slp_sha256": "8da3402a5eb6764edd3d09c8974c338ec2ced99ed6c5561dff2c78347f520d8f",
+        "export_hash_scope": "Uncompressed exported SLP bytes; packaged gzip archive named by packaged_export.",
+        "packaged_export": "circuits/track8_sha256/resub_exports/v4_fixed512_a21776_converged.slp.gz",
+        "cpp_certificate": {
+          "artifact": "reports/independent-cpp-bdd/cpp_bdd_v4_fixed_converged.json",
+          "sha256": "e43eeed2348652b66142a3b1007b8b44ba68452ebb73c2d5c4a484f983a39bb1"
+        }
+      },
+      {
+        "name": "nist_var768",
+        "slp_and": 22632,
+        "xag_init": {
+          "and": 22573,
+          "xor": 93666,
+          "nodes": 116239,
+          "and_depth": 1607,
+          "gate_depth": 5458
+        },
+        "final": {
+          "and": 22573,
+          "xor": 89789,
+          "nodes": 112362,
+          "and_depth": 1607,
+          "gate_depth": 5395
+        },
+        "seconds": 10.0878,
+        "slp_gates": 118287,
+        "rounds_to_convergence": 2,
+        "sim4096_equiv": true,
+        "seed": "0x20261127",
+        "mockturtle_commit": "a3f817de4005ee6ae12b4dd1ffcf4a4f910691d7",
+        "compiler": "Apple clang version 21.0.0",
+        "host_cpu": "Apple M4 Pro",
+        "os_version": "macOS 26.5.1",
+        "sim_seed": "0x20261127",
+        "sim_vectors": 4096,
+        "driver": "src/baselines/xag_resub_converged.cpp",
+        "log": "reports/xag_resub_converged.log",
+        "convergence_criterion": "Unchanged AND/XOR counts and AND/gate depths in consecutive rounds (metric fixed point).",
+        "driver_sha256": "8346fcdb98edd06a3420b812282844216e72e240b025acfe4584b34a1d0b2400",
+        "log_sha256": "41959649b7ab2972ed9ccfc2d59565cdf0892f12349bb530b68def3c2a815cda",
+        "input_slp": "nist-circuits/data/slp/sha/sha256-iv256+input512.slp",
+        "input_slp_sha256": "ff1b53d45ff4408c0c2b28d32d8091f94faa9aff343c9889ec4d523bba75e5e0",
+        "input_slp_hash_scope": "uncompressed SLP bytes",
+        "packaged_files_sha256": {
+          "src/baselines/xag_mc_bench.cpp": "ed9112c92a6ce8d936bc4e9cddc30ef9801d3465198ba42c2e644e087f32ba8b",
+          "src/baselines/xag_resub_bench.cpp": "9c39415158ea99247461f41d0ff8a9b8918e52bed17381540ac6acf276c370ae",
+          "src/baselines/xag_resub_converged.cpp": "8346fcdb98edd06a3420b812282844216e72e240b025acfe4584b34a1d0b2400",
+          "src/baselines/xag_resub_export.cpp": "2ad9cc90b9a2cc808940058669054762f0b13d0a8cd92421d41243eb31c7ad80"
+        },
+        "export_path": "converged_out/nist_var768_converged.slp",
+        "exported": {
+          "and": 22573,
+          "xor": 67821,
+          "xnor": 21968,
+          "not": 2030,
+          "total_gates": 114392
+        },
+        "export_slp_sha256": "5b547cc2c82234b8cce2d89b7949cced3bbd43520c80dd4914c8a43073f1dc3f",
+        "export_hash_scope": "Uncompressed exported SLP bytes; packaged gzip archive named by packaged_export.",
+        "packaged_export": "circuits/track8_sha256/resub_exports/nist_var768_converged.slp.gz"
+      },
+      {
+        "name": "v4_var768_a22246",
+        "slp_and": 22246,
+        "xag_init": {
+          "and": 22246,
+          "xor": 92053,
+          "nodes": 114299,
+          "and_depth": 1607,
+          "gate_depth": 5165
+        },
+        "final": {
+          "and": 22246,
+          "xor": 89495,
+          "nodes": 111741,
+          "and_depth": 1607,
+          "gate_depth": 5165
+        },
+        "seconds": 8.82054,
+        "slp_gates": 114376,
+        "rounds_to_convergence": 2,
+        "sim4096_equiv": true,
+        "seed": "0x20261127",
+        "mockturtle_commit": "a3f817de4005ee6ae12b4dd1ffcf4a4f910691d7",
+        "compiler": "Apple clang version 21.0.0",
+        "host_cpu": "Apple M4 Pro",
+        "os_version": "macOS 26.5.1",
+        "sim_seed": "0x20261127",
+        "sim_vectors": 4096,
+        "driver": "src/baselines/xag_resub_converged.cpp",
+        "log": "reports/xag_resub_converged.log",
+        "convergence_criterion": "Unchanged AND/XOR counts and AND/gate depths in consecutive rounds (metric fixed point).",
+        "driver_sha256": "8346fcdb98edd06a3420b812282844216e72e240b025acfe4584b34a1d0b2400",
+        "log_sha256": "41959649b7ab2972ed9ccfc2d59565cdf0892f12349bb530b68def3c2a815cda",
+        "input_slp": "circuits/track8_sha256/sha256-iv256+input512-ripple-v4-nextgen-a22246-ad1607-g114376-gd5165-xx92053-21976.slp.gz",
+        "input_slp_sha256": "92179f5347cd017cc4772ff0d2e64a7046f68569767843d44121367b47472b22",
+        "input_slp_hash_scope": "uncompressed SLP bytes",
+        "packaged_files_sha256": {
+          "src/baselines/xag_mc_bench.cpp": "ed9112c92a6ce8d936bc4e9cddc30ef9801d3465198ba42c2e644e087f32ba8b",
+          "src/baselines/xag_resub_bench.cpp": "9c39415158ea99247461f41d0ff8a9b8918e52bed17381540ac6acf276c370ae",
+          "src/baselines/xag_resub_converged.cpp": "8346fcdb98edd06a3420b812282844216e72e240b025acfe4584b34a1d0b2400",
+          "src/baselines/xag_resub_export.cpp": "2ad9cc90b9a2cc808940058669054762f0b13d0a8cd92421d41243eb31c7ad80"
+        },
+        "export_path": "converged_out/v4_var768_a22246_converged.slp",
+        "exported": {
+          "and": 22246,
+          "xor": 69816,
+          "xnor": 19679,
+          "not": 2436,
+          "total_gates": 114177
+        },
+        "export_slp_sha256": "1cc0b6c4ca6d19b34d50d77dde9d3872e7dc6eed6395fbfdb64515687d369c40",
+        "export_hash_scope": "Uncompressed exported SLP bytes; packaged gzip archive named by packaged_export.",
+        "cpp_certificate": {
+          "artifact": "reports/independent-cpp-bdd/cpp_bdd_v4_var_converged.json",
+          "sha256": "3352bbe1dcf0a298693b5565f81b8a07cce1a27fd2022ff6a5d0d06dc2ee3512"
+        },
+        "packaged_export": "circuits/track8_sha256/resub_exports/v4_var768_a22246_converged.slp.gz"
+      }
+    ]
+  },
+  "v4_ablation": {
+    "artifact": "reports/v4_ablation.json",
+    "sha256": "38b45e180b4cb27cb85b529761fa6d6dffa38a648b77145091b6e4bb59c59cad"
+  },
+  "column_cell_lower_bounds": {
+    "artifact": "reports/column_cell_lower_bounds.json",
+    "sha256": "7b63d772e56ad4c147534a138fc88ba67bf1dde9978ae80d8c39bdd455c0840f"
+  },
+  "v7_release": {
+    "kissat_version": "4.0.4",
+    "kissat_sha256": "386f4f593256489959f0c706a30a04246662fdeeae4878705ffa96f16be3da3a",
+    "archived_fixed6_checker_sha256": "0feb4164d9402f986fcaadec99e42b4995bcad9a5d6a1361a3e289178fd6024d",
+    "fixed6_status": "INCOMPLETE",
+    "fixed6_note": "Historical collection includes the separate 111216-gate artifact, INCOMPLETE at y133.",
+    "v5_checker_sha256": "64e1acf8f3112adb1112f2e237e7b7fc6ed92659862e8b8bc15fa543e3cdd953",
+    "packaged_checker_sha256": "070ae300945c04e011020fec6ad70c107c0f38839d830129c0563de0d03912cf",
+    "independent_cpp_verifier": {
+      "artifact": "src/independent_bdd_verifier_v72.cpp",
+      "sha256": "6f773a2b30159a8587248c706f5c8d1365924c416bfdc50cde7b46a5de2926a3",
+      "implementation": "Clean-room C++17 complemented-edge ITE ROBDD; zero shared code with Python verifier"
+    },
+    "upstream_solver_commits": {
+      "kissat": {
+        "version": "4.0.4",
+        "commit": "8af8e56f174b778aef3aa45af9f739b2a5f492c2"
+      },
+      "drat-trim": {
+        "commit": "2e3b2dc0ecf938addbd779d42877b6ed69d9a985"
+      }
+    },
+    "archived_certificates": [
+      {
+        "key": "fixedV3",
+        "sha256": "2cdda88398f9a3b3f71880ed1c44e2b3dd2972885387238e34fa3ef7f122694a",
+        "drat_checked": true,
+        "drat_trim_sha256": "f58f63b0f76945d4c4c9ff6e87afaf870f579e67c0f7cca589492df8fc7ebd47",
+        "checker_sha256": "64e1acf8f3112adb1112f2e237e7b7fc6ed92659862e8b8bc15fa543e3cdd953",
+        "python_version": "3.9.6",
+        "drat_verified_batches": 137,
+        "scope": "Archived single-run ROBDD-assisted SHA certificate; not a v7 hybrid run."
+      },
+      {
+        "key": "fixedStrict",
+        "sha256": "02590e8c2b074f3db783a8016c257cbc4077be57694b6420d6f3ef56df63add9",
+        "drat_checked": true,
+        "drat_trim_sha256": "f58f63b0f76945d4c4c9ff6e87afaf870f579e67c0f7cca589492df8fc7ebd47",
+        "checker_sha256": "64e1acf8f3112adb1112f2e237e7b7fc6ed92659862e8b8bc15fa543e3cdd953",
+        "python_version": "3.9.6",
+        "drat_verified_batches": 137,
+        "scope": "Archived single-run ROBDD-assisted SHA certificate; not a v7 hybrid run."
+      },
+      {
+        "key": "variableGate",
+        "sha256": "878ba3f0176182704e29b05216ed4335726d7ed979f87b824b7e65efb90e460c",
+        "drat_checked": true,
+        "drat_trim_sha256": "f58f63b0f76945d4c4c9ff6e87afaf870f579e67c0f7cca589492df8fc7ebd47",
+        "checker_sha256": "64e1acf8f3112adb1112f2e237e7b7fc6ed92659862e8b8bc15fa543e3cdd953",
+        "python_version": "3.9.6",
+        "drat_verified_batches": 139,
+        "scope": "Archived single-run ROBDD-assisted SHA certificate; not a v7 hybrid run."
+      },
+      {
+        "key": "variableStrict",
+        "sha256": "678329c69f9f5ebee9e76a1dc0bec8ca5eda2818b294ca51d0519b4a84415bf1",
+        "drat_checked": true,
+        "drat_trim_sha256": "f58f63b0f76945d4c4c9ff6e87afaf870f579e67c0f7cca589492df8fc7ebd47",
+        "checker_sha256": "64e1acf8f3112adb1112f2e237e7b7fc6ed92659862e8b8bc15fa543e3cdd953",
+        "python_version": "3.9.6",
+        "drat_verified_batches": 140,
+        "scope": "Archived single-run ROBDD-assisted SHA certificate; not a v7 hybrid run."
+      },
+      {
+        "key": "keccak",
+        "sha256": "43b7263d0795062925bbbf47b68ffb22b00c8da3b3b2b9a730638754453b420c",
+        "drat_checked": true,
+        "drat_trim_sha256": "f58f63b0f76945d4c4c9ff6e87afaf870f579e67c0f7cca589492df8fc7ebd47",
+        "checker_sha256": "64e1acf8f3112adb1112f2e237e7b7fc6ed92659862e8b8bc15fa543e3cdd953",
+        "python_version": "3.9.6",
+        "drat_verified_batches": 300,
+        "scope": "Archived single-run pure Tseitin SAT + DRAT permutation certificate."
+      },
+      {
+        "key": "ascon",
+        "sha256": "0352cbe578ea93850763f9f4434193297ba4c97bbc5564c904c5f07c9b6f6c0c",
+        "drat_checked": true,
+        "drat_trim_sha256": "f58f63b0f76945d4c4c9ff6e87afaf870f579e67c0f7cca589492df8fc7ebd47",
+        "checker_sha256": "64e1acf8f3112adb1112f2e237e7b7fc6ed92659862e8b8bc15fa543e3cdd953",
+        "python_version": "3.9.6",
+        "drat_verified_batches": 30,
+        "scope": "Archived single-run pure Tseitin SAT + DRAT permutation certificate."
+      },
+      {
+        "key": "fixedV2Min",
+        "sha256": "f03204bff20775dd252efad2bd7bef63c7b51207ddb71d2ddfad32bcab8d81cb",
+        "drat_checked": true,
+        "drat_trim_sha256": "f58f63b0f76945d4c4c9ff6e87afaf870f579e67c0f7cca589492df8fc7ebd47",
+        "checker_sha256": "64e1acf8f3112adb1112f2e237e7b7fc6ed92659862e8b8bc15fa543e3cdd953",
+        "python_version": "3.9.6",
+        "drat_verified_batches": 137,
+        "scope": "Archived single-run ROBDD-assisted SHA certificate; not a v7 hybrid run."
+      },
+      {
+        "key": "fixedCertifiedGate",
+        "sha256": "bf3005f3bc1e959cfd1b1060a6e00f245f77932ca8fde96999b45d87aeeaff64",
+        "drat_checked": true,
+        "drat_trim_sha256": "f58f63b0f76945d4c4c9ff6e87afaf870f579e67c0f7cca589492df8fc7ebd47",
+        "checker_sha256": "64e1acf8f3112adb1112f2e237e7b7fc6ed92659862e8b8bc15fa543e3cdd953",
+        "python_version": "3.9.6",
+        "drat_verified_batches": 137,
+        "scope": "Archived single-run ROBDD-assisted SHA certificate; not a v7 hybrid run."
+      },
+      {
+        "key": "keccakDepth",
+        "sha256": "c4b69e9b979a38f8fe5a1f13c29df99fac97393ce15ac2cb43034198e453cc84",
+        "drat_checked": true,
+        "drat_trim_sha256": "f58f63b0f76945d4c4c9ff6e87afaf870f579e67c0f7cca589492df8fc7ebd47",
+        "checker_sha256": "64e1acf8f3112adb1112f2e237e7b7fc6ed92659862e8b8bc15fa543e3cdd953",
+        "python_version": "3.9.6",
+        "drat_verified_batches": 300,
+        "scope": "Archived single-run pure Tseitin SAT + DRAT permutation certificate."
+      },
+      {
+        "key": "fixedV4",
+        "sha256": "eeaeb9c68e5c8a66a632b7d81f1d5f6dfd14e5e1699ee84b1191460b45b2c42a",
+        "drat_checked": true,
+        "drat_trim_sha256": "f58f63b0f76945d4c4c9ff6e87afaf870f579e67c0f7cca589492df8fc7ebd47",
+        "checker_sha256": "06d07bd12923cf048c6b5e6302b8725c974d78e793c906da0168de8c1107e1ed",
+        "python_version": "3.9.6",
+        "drat_verified_batches": 151,
+        "scope": "Archived single-run ROBDD-assisted SHA certificate; not a v7 hybrid run."
+      },
+      {
+        "key": "variableV4",
+        "sha256": "92179f5347cd017cc4772ff0d2e64a7046f68569767843d44121367b47472b22",
+        "drat_checked": true,
+        "drat_trim_sha256": "f58f63b0f76945d4c4c9ff6e87afaf870f579e67c0f7cca589492df8fc7ebd47",
+        "checker_sha256": "06d07bd12923cf048c6b5e6302b8725c974d78e793c906da0168de8c1107e1ed",
+        "python_version": "3.9.6",
+        "drat_verified_batches": 155,
+        "scope": "Archived single-run ROBDD-assisted SHA certificate; not a v7 hybrid run."
+      }
+    ],
+    "headlines": [
+      {
+        "key": "fixedV4",
+        "circuit_sha256": "eeaeb9c68e5c8a66a632b7d81f1d5f6dfd14e5e1699ee84b1191460b45b2c42a",
+        "two_machine_verified": true
+      },
+      {
+        "key": "variableV4",
+        "circuit_sha256": "92179f5347cd017cc4772ff0d2e64a7046f68569767843d44121367b47472b22",
+        "two_machine_verified": true
+      }
+    ],
+    "machines": [
+      {
+        "machine": "studio_ultra",
+        "hardware": "Apple M3 Ultra",
+        "os": "macOS 26.5.2",
+        "hybrid_certificate": {
+          "artifact": "reports/hybrid-sat-v7/studio_ultra/cec_certificates.json.gz",
+          "sha256": "fd413d463e84be18f507b33e0c1118349edec24dd6e0888802937b89a8a04b68"
+        },
+        "seconds": 1441.9517774590001,
+        "circuits": [
+          {
+            "key": "fixedV4",
+            "circuit_sha256": "eeaeb9c68e5c8a66a632b7d81f1d5f6dfd14e5e1699ee84b1191460b45b2c42a",
+            "pure_sat_obligations": 16407,
+            "bdd_assisted_obligations": 2848,
+            "obligations": 19255,
+            "cut_rejections": 0,
+            "cpp_certificate": {
+              "artifact": "reports/independent-cpp-bdd/cpp_bdd_fixed_studio_ultra.json",
+              "sha256": "3bf179fe65447ee7ad0442d5891255d6930230b8433d5d88a3166a6e5010db93"
+            },
+            "cpp_seconds": 66.0028726,
+            "cpp_obligations": 18783,
+            "cpp_outputs_verified": 256,
+            "cpp_cut_rejections": 0
+          },
+          {
+            "key": "variableV4",
+            "circuit_sha256": "92179f5347cd017cc4772ff0d2e64a7046f68569767843d44121367b47472b22",
+            "pure_sat_obligations": 16976,
+            "bdd_assisted_obligations": 2800,
+            "obligations": 19776,
+            "cut_rejections": 0,
+            "cpp_certificate": {
+              "artifact": "reports/independent-cpp-bdd/cpp_bdd_var_studio_ultra.json",
+              "sha256": "5966a500bf1a50e4a7a0a17489e276cb3f1215d13625ad78a3cd4b43a497e4ad"
+            },
+            "cpp_seconds": 48.7591454,
+            "cpp_obligations": 19104,
+            "cpp_outputs_verified": 256,
+            "cpp_cut_rejections": 0
+          }
+        ],
+        "deep_witness": {
+          "artifact": "reports/hybrid-sat-v7/studio_ultra/negative-controls/sha256_deep_bdd.json",
+          "sha256": "4bf9c767dc55e610073f1079f3720af0013b2612d1301c04b1142dbf6ea59905"
+        }
+      },
+      {
+        "machine": "mzr2",
+        "hardware": "Apple M4 Pro",
+        "os": "macOS 26.5.1",
+        "hybrid_certificate": {
+          "artifact": "reports/hybrid-sat-v7/mzr2/cec_certificates.json.gz",
+          "sha256": "5edab229bdf101206db5be77e28590f48cd2de61712b6b5a452e7158988c6fe4"
+        },
+        "seconds": 1326.68640375,
+        "circuits": [
+          {
+            "key": "fixedV4",
+            "circuit_sha256": "eeaeb9c68e5c8a66a632b7d81f1d5f6dfd14e5e1699ee84b1191460b45b2c42a",
+            "pure_sat_obligations": 16423,
+            "bdd_assisted_obligations": 2832,
+            "obligations": 19255,
+            "cut_rejections": 0,
+            "cpp_certificate": {
+              "artifact": "reports/independent-cpp-bdd/cpp_bdd_fixed_mzr2.json",
+              "sha256": "a76a201787b6d85948dec99d3cb35c761b7f40faec4e0e69fe112b8dd80d0380"
+            },
+            "cpp_seconds": 64.9180409,
+            "cpp_obligations": 18783,
+            "cpp_outputs_verified": 256,
+            "cpp_cut_rejections": 0
+          },
+          {
+            "key": "variableV4",
+            "circuit_sha256": "92179f5347cd017cc4772ff0d2e64a7046f68569767843d44121367b47472b22",
+            "pure_sat_obligations": 16976,
+            "bdd_assisted_obligations": 2800,
+            "obligations": 19776,
+            "cut_rejections": 0,
+            "cpp_certificate": {
+              "artifact": "reports/independent-cpp-bdd/cpp_bdd_var_mzr2.json",
+              "sha256": "cf0be3aeb1f95e10f215340e557fc61eab1dbdbcbbc51888be8be398ee06b532"
+            },
+            "cpp_seconds": 45.3957251,
+            "cpp_obligations": 19104,
+            "cpp_outputs_verified": 256,
+            "cpp_cut_rejections": 0
+          }
+        ],
+        "deep_witness": {
+          "artifact": "reports/hybrid-sat-v7/mzr2/negative-controls/sha256_deep_bdd.json",
+          "sha256": "4bf9c767dc55e610073f1079f3720af0013b2612d1301c04b1142dbf6ea59905"
+        }
+      }
+    ],
+    "artifact_scope": "Hybrid run certificates and logs are packaged; referenced per-batch CNF/DRAT files are not included in this release. DRAT verification outcomes and digests are archived in certificates; local release checks do not rerun solvers or DRAT.",
+    "python_self_test": {
+      "artifact": "reports/hybrid-sat-v7/self_test.log",
+      "sha256": "e9b86cb3d28a2fe7a63f5cbb08a89d162c15b09f8e1e64e2d82b75537e96ac17",
+      "command": "python3 -B src/formal_equiv_cec.py --self-test",
+      "exit_code": 0,
+      "checker_sha256": "070ae300945c04e011020fec6ad70c107c0f38839d830129c0563de0d03912cf",
+      "scope": "Local solver-free self-test; exhaustive tiny-CNF checks, no Kissat invocation."
+    },
+    "hybrid_sat_run_checker_sha256": "8b6ee698795e34b11c386cf5b684da41e20e4b38cb639a2158be07a0ee6e8d8e",
+    "checker_revision_note": "v7.2 added standalone --deep-sat-control-only and --verify-drat-bundle CLI modes and their solver-free self-tests; prove_pairs, obligation and solve are unchanged from the pre-CLI-extension revision used for the two-machine hybrid-SAT runs.",
+    "v72_evidence": {
+      "deep_sat_control": {
+        "artifact": "reports/formal-equiv/negative-controls/sha256_deep_sat.json",
+        "sha256": "bac754f73b3ee635b35b44960e1dcedb1758702ae0cf05d15081c8eb5a1704de"
+      },
+      "sat_cells_drat_replay": {
+        "artifact": "reports/formal-equiv/negative-controls/sat_cells_drat_replay.json",
+        "sha256": "a44ca1cbd37a4e46057b25a9f7a1c724210405d2395eb1afc29e650829304b23"
+      },
+      "converged_cpp_certificate": {
+        "artifact": "reports/independent-cpp-bdd/cpp_bdd_v4_var_converged.json",
+        "sha256": "3352bbe1dcf0a298693b5565f81b8a07cce1a27fd2022ff6a5d0d06dc2ee3512"
+      }
+    },
+    "r3_converged_certificates": [
+      {
+        "artifact": "reports/independent-cpp-bdd/cpp_bdd_v4_fixed_converged.json",
+        "sha256": "e43eeed2348652b66142a3b1007b8b44ba68452ebb73c2d5c4a484f983a39bb1"
+      },
+      {
+        "artifact": "reports/independent-cpp-bdd/cpp_bdd_v4_var_converged.json",
+        "sha256": "3352bbe1dcf0a298693b5565f81b8a07cce1a27fd2022ff6a5d0d06dc2ee3512"
+      }
+    ],
+    "r3_cpp_verifier": {
+      "artifact": "src/independent_bdd_verifier.cpp",
+      "sha256": "ca36e345457dd0ff25742faba205d2ae608d8e1f4b5f27f377bceebf2dcd4af0"
+    }
+  }
+}

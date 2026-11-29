@@ -1,0 +1,174 @@
+{
+  "baselines": [
+    {
+      "kind": "sha256-input512",
+      "metrics": {
+        "AND": 22385,
+        "AND-depth": 1604,
+        "XOR": 89248,
+        "XNOR": 3894,
+        "NOT": 355,
+        "Gates": 115882,
+        "Gate-depth": 5403
+      },
+      "vectors": 771,
+      "seconds_256": 0.0343793760985136,
+      "seconds_all": 0.10691966488957405,
+      "sha256": "29e1c2496429140cdd97fb5186a75e4e85ab70c1dd53037b7fd8bfdc8a575f7f",
+      "components": {
+        "T1 adders": {
+          "NOT": 102,
+          "Gates": 36553,
+          "AND": 7796,
+          "XOR": 25675,
+          "XNOR": 2980
+        },
+        "d + T1 adders": {
+          "AND": 1953,
+          "Gates": 9514,
+          "XNOR": 130,
+          "NOT": 62,
+          "XOR": 7369
+        },
+        "Sigma1": {
+          "XOR": 3979,
+          "Gates": 4035,
+          "XNOR": 56
+        },
+        "T1 + T2 adders": {
+          "NOT": 11,
+          "Gates": 9818,
+          "XOR": 7580,
+          "AND": 1983,
+          "XNOR": 244
+        },
+        "Sigma0": {
+          "XOR": 3894,
+          "Gates": 4055,
+          "XNOR": 161
+        },
+        "T2 adders": {
+          "NOT": 15,
+          "Gates": 9774,
+          "AND": 1985,
+          "XOR": 7765,
+          "XNOR": 9
+        },
+        "Ch": {
+          "NOT": 2,
+          "Gates": 5890,
+          "AND": 1984,
+          "XOR": 3874,
+          "XNOR": 30
+        },
+        "Maj": {
+          "XOR": 5709,
+          "Gates": 7905,
+          "XNOR": 211,
+          "NOT": 1,
+          "AND": 1984
+        },
+        "sigma1": {
+          "XOR": 2592,
+          "Gates": 2592
+        },
+        "sigma0": {
+          "XOR": 2928,
+          "Gates": 2928
+        },
+        "W adders": {
+          "XOR": 17712,
+          "Gates": 22176,
+          "AND": 4464
+        },
+        "feed-forward adders": {
+          "AND": 236,
+          "Gates": 641,
+          "XNOR": 73,
+          "NOT": 162,
+          "XOR": 170
+        },
+        "unassigned": {
+          "XOR": 1,
+          "Gates": 1
+        }
+      }
+    },
+    {
+      "kind": "sha256-iv256+input512",
+      "metrics": {
+        "AND": 22632,
+        "AND-depth": 1607,
+        "XOR": 92802,
+        "XNOR": 2840,
+        "NOT": 13,
+        "Gates": 118287,
+        "Gate-depth": 5458
+      },
+      "vectors": 1027,
+      "seconds_256": 0.03345908410847187,
+      "seconds_all": 0.13987508416175842,
+      "sha256": "ff1b53d45ff4408c0c2b28d32d8091f94faa9aff343c9889ec4d523bba75e5e0",
+      "components": {
+        "Sigma1": {
+          "XOR": 4096,
+          "Gates": 4096
+        },
+        "T1 adders": {
+          "XOR": 26538,
+          "Gates": 37263,
+          "AND": 7872,
+          "XNOR": 2840,
+          "NOT": 13
+        },
+        "Ch": {
+          "XOR": 4096,
+          "Gates": 6144,
+          "AND": 2048
+        },
+        "Maj": {
+          "XOR": 6144,
+          "Gates": 8192,
+          "AND": 2048
+        },
+        "Sigma0": {
+          "XOR": 4096,
+          "Gates": 4096
+        },
+        "T2 adders": {
+          "XOR": 7872,
+          "Gates": 9856,
+          "AND": 1984
+        },
+        "d + T1 adders": {
+          "XOR": 7872,
+          "Gates": 9856,
+          "AND": 1984
+        },
+        "T1 + T2 adders": {
+          "XOR": 7872,
+          "Gates": 9856,
+          "AND": 1984
+        },
+        "sigma1": {
+          "XOR": 2592,
+          "Gates": 2592
+        },
+        "sigma0": {
+          "XOR": 2928,
+          "Gates": 2928
+        },
+        "W adders": {
+          "XOR": 17712,
+          "Gates": 22176,
+          "AND": 4464
+        },
+        "feed-forward adders": {
+          "XOR": 984,
+          "Gates": 1232,
+          "AND": 248
+        }
+      }
+    }
+  ]
+}

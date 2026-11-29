@@ -1,0 +1,43 @@
+%NCFF-0.1-2026 (NIST Circuit File Format)
+begin circuit sat-window-optimized
+Inputs: x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16
+Outputs: y1 y2 y3 y4 y5 y6 y7 y8 y9 y10 y11 y12 y13 y14 y15 y16
+Internal: satw_w_0 satw_0 satw_w_1 satw_1 satw_w_3 satw_3 satw_w_4 satw_4 satw_w_5 satw_6 satw_w_7 satw_8 t14 t13 t11 t12 t16 t15
+GateSyntax: GateName Output Inputs
+begin SLP
+XOR satw_w_0 x8 x9
+XOR satw_0 x16 x6
+XOR satw_w_1 x14 satw_w_0
+XOR satw_1 x1 satw_0
+XOR y12 x3 satw_w_1
+XOR y4 x11 satw_1
+XOR satw_w_3 x16 y12
+XOR satw_3 x8 y4
+XOR satw_w_4 x10 satw_w_3
+XOR satw_4 x2 satw_3
+XOR satw_w_5 x4 satw_w_4
+XOR y2 x5 satw_w_4
+XOR y10 x13 satw_4
+XOR satw_6 x12 satw_4
+XOR y5 x13 satw_w_5
+XOR y13 x5 satw_6
+XOR y7 satw_w_1 satw_6
+XOR y15 satw_1 satw_w_5
+XOR satw_w_7 satw_w_3 y5
+XOR satw_8 satw_3 y13
+XOR y16 x7 satw_w_7
+XOR t14 satw_0 satw_w_7
+XOR y8 x15 satw_8
+XOR t13 x9 satw_8
+XOR t11 x12 y16
+XOR t12 x4 y8
+XOR y1 satw_w_1 t11
+XOR t16 x14 t11
+XOR y9 satw_1 t12
+XOR y3 t12 t14
+XOR t15 x9 t12
+XOR y6 x1 t16
+XOR y11 y1 t13
+XOR y14 x6 t15
+end SLP
+end circuit

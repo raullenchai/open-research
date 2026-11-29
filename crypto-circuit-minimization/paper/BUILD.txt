@@ -1,0 +1,90 @@
+V6.1 build and lightweight checks (from the package root)
+
+  python3 -B verify_all_records.py
+  python3 -B paper/collect_evidence.py
+  python3 -B paper/generate_metrics.py
+  /opt/homebrew/bin/tectonic -b /tmp/marqua-tex-bundle --keep-logs paper/main.tex
+  python3 -B paper/check_sources.py
+  python3 -B paper/generate_manifest.py
+  python3 -B paper/check_privacy.py
+  python3 -B paper/generate_manifest.py
+
+The preparation machine uses Tectonic 0.16.9 at /opt/homebrew/bin/tectonic.
+If network initialization fails, use an existing local TeX bundle:
+  tectonic -b PATH_TO_LOCAL_BUNDLE --keep-logs paper/main.tex
+The delivered PDF used a local cached bundle without network access. Python commands use
+the standard library and run no solver. All lightweight checks work standalone.
+
+One-command refresh after new certificates arrive:
+  python3 -B paper/collect_evidence.py --proof-dir PATH_TO_FORMAL_EQUIV_REPORTS
+
+Imports certificate.json files by exact decompressed artifact hash, refreshes
+each artifact's status, lemma count and runtime, then regenerates metrics.tex.
+Recompile the PDF afterwards. Never promote a status based on vectors or a
+15/15 counter. Fixed-IV statuses are independent, including the strict point.
+
+Evidence and replay
+
+reports/formal-equiv/*.json.gz contains sanitized certificates compressed deterministically.
+Archived Fixed-IV trust annotations preserve the original trust text; they do
+not alter proof outcomes. Negative controls bind hashes of sanitized JSON bytes.
+reports/proof_provenance.json records archived checker and Kissat hashes,
+Kissat 4.0.4, the copied checker hash and packaging-only adaptations.
+The retained DRAT certificates record Python 3.9.6; older archived proofs may omit it. The checker requires Python 3.9+.
+paper/evidence.json and RESULTS_SUMMARY.md list per-artifact proof runtimes;
+missing runtimes are explicitly unrecorded. manifest.json binds release files
+except itself, transient build files, and bytecode caches.
+
+DRAT-checked replay commands (NOT part of lightweight validation):
+  python3 -B src/formal_equiv_cec.py CIRCUIT_PATH --kissat PATH_TO_KISSAT --drat-trim PATH_TO_DRAT_TRIM --jobs 1 --out reports/formal-equiv-replay
+
+These commands invoke SAT/BDD and may be expensive. The two v4 circuit paths are
+listed in evidence.json as fixedV4 and variableMin. The packaged checker hash
+matches both fixedV4 and variableMin; both record maintainer-attested archived replay.
+Source-certificate hashes and annotation provenance are retained. Nine retained v5 certificates use src/formal_equiv_cec_v5.py.
+Do not relabel archived checker hashes or infer independent replay from DRAT flags.
+All 11 certified circuits have DRAT-checked batches and zero rejected cuts.
+DRAT verifies strengthened SAT miters; exact ROBDD code remains trusted.
+Complete original CNF/proof/log bundles and independent BDD replay remain future work.
+
+round_analysis.csv supplies all rounds for both interfaces, constants,
+trailing-zero valuations, analytical ripple costs and selected associations.
+round_histogram.json gives the exact choice histogram. Predicted local costs
+are not exported per-round gate counts: sharing/polarity rewriting prevents
+causal attribution by round, and the existing ablation stores only aggregate
+exported component costs. Unavailable per-round measurements are not invented.
+
+Release boundary
+
+The 174 G / D23 selector and 111 A / 560 G / D13 polynomial circuit are packaged
+and exactly verified. The reported 157 A / 495 G / D10 polynomial point still
+lacks matching bytes here and is not claimed. Bristol AD=1607 is documentary.
+Unit-cost XNOR differs from XOR+INV accounting. Four headline Fixed-IV certificates are complete with zero cut rejections;
+only the separate 111,216-gate fused-a/e variant remains INCOMPLETE at y133. ABC 1.01 results from M4 Pro are in reports/abc_benchmark.json. XAG-native mockturtle results are in reports/mockturtle_xag_benchmark.json:
+Historical v3 control: NIST 22296/22573 AND, v3 21899/22270 AND, all sim64_equiv=true (1024 vectors).
+The v4 resubstitution control is reports/mockturtle_xag_resub_benchmark.json;
+NIST 22296/22573 AND and v4 21776/22246 AND, all sim1024_equiv=true.
+Global ODC and broader resynthesis remain future work. Authors: Raullen Chai and Xinxin Fan, MachineFi Labs.
+Release reference: crypto-circuit-minimization-v6.1.
+Public repository: https://github.com/raullenchai/research (crypto_circuit_minimization/). No commit, push, solver run
+or public deposit is performed by the lightweight build commands.
+
+V6.1 additions
+
+src/sha256_v4.py and src/sha256_verify.py provide the v4 generator and its
+independent vector helper. reports/v4_ablation.json records ordered deltas;
+these are not a factorial experiment. Generator rebuilding is outside the
+lightweight release checks.
+
+reports/column_cell_lower_bounds.json binds the packaged reports/sat-cells/
+CNF and DRAT files. Archived verification status and 0.03--0.04 s DRAT timings
+are release-maintainer reports, not fresh local measurements. SAT traces are
+not UNSAT certificates. Both cell scripts are import-safe; executing them
+explicitly invokes Kissat and drat-trim and is NOT a lightweight check:
+  KISSAT=PATH_TO_KISSAT DRAT_TRIM=PATH_TO_DRAT_TRIM python3 -B src/check_column_cells.py
+  KISSAT=PATH_TO_KISSAT DRAT_TRIM=PATH_TO_DRAT_TRIM python3 -B src/check_exact_column_cells.py
+
+The resubstitution comparator still lacks a pinned tool revision, driver,
+seeds, output netlists and logs. Its archived simulation is not a universal
+proof. Complete SHA CNF/DRAT/log bundles and independent ROBDD verification
+remain outside this release; column-cell proof files are included separately.

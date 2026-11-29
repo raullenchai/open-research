@@ -1,0 +1,52 @@
+**1. CiC verdict: MAJOR REVISION — 4/10.**
+The constructions may be publishable; the present artifact does not substantiate its reproducibility claims sufficiently for unconditional acceptance. The strongest problems are a broken checker self-test, missing ablation machinery, unreproducible synthesis comparisons, and proof provenance resting on annotations rather than available replay evidence.
+
+Audit scope: confirmed HEAD `9879069` and the requested tag; read the complete paper, generated tables, bibliography, specified sources/reports, and relevant supporting files. There is no appendix. No SAT, CEC, DRAT, compilation, or circuit-generation jobs were run. Lightweight hashing confirmed the packaged checker identity and all column-cell CNF/trace hashes. Findings below distinguish demonstrated defects from assurance gaps.
+
+**2. P0 — Must-fix blockers**
+
+- **The checker’s self-test is statically guaranteed to fail.** [formal_equiv_cec.py:875](../src/formal_equiv_cec.py:875) requires all 64 schedule checkpoints; line 187 deliberately omits W62/W63. Lines 877–880 also demand a checkpoint set excluding the T1 checkpoints created at 206–215. Fix both assertions and demonstrate the complete self-test passes. This does not disprove the certificates, but it exposes an unvalidated release regression.
+
+- **The promised historical ablation driver is missing.** `paper/main.tex:303` explicitly says it is included. `paper/ablation.json` identifies compiler `513f4a28…` and driver `376a2528…`; packaged `src/sha256_opt.py` hashes to `92f4b2eb…`, and its `build()` at lines 584–646 lacks the reported `adaptive-v3` factor machinery. Supply the exact driver/compiler and commands reproducing all 18 rows and claimed artifact hashes. Hashing an archived JSON is not reproducing an experiment.
+
+- **The v4 sequential ablation is also not reproducible.** [sha256_v4.py:106](../src/sha256_v4.py:106) accepts only the interface flag and hardcodes the mechanisms. `reports/v4_ablation.json:1–170` contains metrics but no row netlist hashes, configurations, verification results, or generating-driver identity. Package explicit switches, row exports, independent checks, and deterministic regeneration.
+
+- **The v4 attribution hides substantial changes outside the named steps.** The fixed starting row is 21,902/111,466 versus historical v3’s 21,899/111,790; the variable starting row is 22,270/114,436 versus v3’s 22,270/114,782. Thus 324/346 gate savings precede the sequential experiment, while the measured steps save only 258/60 gates. `main.tex:62,78` discusses the fixed AND discrepancy but does not reconcile this gate attribution. Explain every intervening policy/export change; separate artifact-to-artifact differences from mechanism effects.
+
+- **The central synthesis controls cannot be independently reproduced.** `reports/mockturtle_xag_resub_benchmark.json:2–5` has counts and Boolean simulation flags, without tool commits, driver, input/output hashes, logs, or vectors. `reports/abc_benchmark.json` likewise lacks the converter, genlibs, pinned executable identity, and output netlists. [BUILD.txt:87](../paper/BUILD.txt:87) admits the missing comparator machinery. Release it and regenerate the tables; otherwise demote these headline controls to unverified historical observations.
+
+- **“Independent replay” is not evidenced by the released provenance.** The fixed-v4 certificate changes `source_independent_replay: false` to top-level `true`; variable-v4 changes an absent source value to `true`, both through maintainer attestation. `main.tex:239–244` discloses this, but disclosure does not supply the replay. Preserve original certificates and provide identifiable replay runs, commands, environment, checker identity, and logs. Use “maintainer-attested rerun” until stronger evidence exists.
+
+- **The SHA proof package is incomplete by construction.** `formal_equiv_cec.py:367–368` deletes DRAT traces, and 362–366 does not archive checker stdout/stderr. `main.tex:305` acknowledges absent CNF/proof/log bundles. Retain these artifacts and provide a verification-only replay path. Existing hashes and success flags establish provenance claims, not independently checkable proof contents.
+
+- **The proof assurance must be described at its actual strength.** `formal_equiv_cec.py:815–825` checks ROBDD equality and then inserts precisely that equality into the SAT instance. DRAT therefore cannot detect a false equality introduced by a buggy BDD computation. The paper acknowledges this correctly, but its abstract foregrounds DRAT counts as certification strength. Make the primary result explicitly a trusted-program ROBDD/composition proof with supplementary DRAT checks; provide reproducible validation of that trusted path.
+
+**3. P1 — High-leverage upgrades**
+
+- **Independently implement the critical ROBDD/cone/composition checks.** Rechecking only BDD `apply()` misses shared bugs in frontier extraction, signed cut mapping, memoization, and output coverage. Cross-check reconstructed obligations from saved netlists, or produce independently checkable derivations of the BDD lemmas. This would materially change my confidence.
+
+- **Turn the cell-bound paragraph into a proper computational theorem.** `main.tex:80–84` needs an explicit affine-normal-form completeness proof, justification that budget-\(r\) covers circuits with fewer ANDs, exact output relations, and constructive upper-bound circuits. The supplied encoding appears consistent with this argument; I found no demonstrated mathematical counterexample.
+
+- **Make cell verification fail closed.** `check_column_cells.py:89–97,99–124` prints failures and returns statuses that `main()` ignores; `check_exact_column_cells.py:97–105,107–148` has the same problem. Wrong SAT/UNSAT results or failed DRAT checks can still yield process success. Assert expected outcomes, archive logs, and decode SAT models into exhaustively checked witness circuits.
+
+- **Bind archived CNFs to the mathematical generator.** `paper/check_sources.py:122–140` checks hashes, headers, and literal ranges, not equality to regenerated encodings. Add solver-free deterministic CNF regeneration/comparison and independent truth-table validation. The packaged files’ hashes do match; their mathematical interpretation needs its own check.
+
+- **Package the deep-corruption witness, not just its success flag.** `formal_equiv_cec.py:714–724` evaluates a deterministic input but omits that input, both output vectors, and the circuit/checker hashes from `deep_res`. The archived report likewise contains only descriptive fields and `true`. Release a standalone witness verifier, then add mutations exercising wrong cuts, polarity, fused boundaries, and omitted outputs.
+
+- **Establish significance against reproducible, matched baselines.** The post-resubstitution advantage is 520/327 ANDs and only 972/621 XAG nodes; that is the meaningful comparison. Normalize interfaces and complement accounting, publish complete four-metric vectors, and explain why the gains merit CiC beyond competent application of established arithmetic identities. Broader synthesis sweeps would strengthen this; exhaustive optimization is unnecessary.
+
+- **Strengthen related-work engagement.** `main.tex:35,252,291,296` largely lists precedents and disclaimers. Identify precisely which search space, construction, or integration is new. Zhang–Huang directly studies the relevant small S-box optimization problems; compare matched functions and cost models rather than merely citing it. [Primary source](https://eprint.iacr.org/2023/1721).
+
+- **Resolve `y133` or quarantine the artifact more clearly.** `main.tex:233` honestly records incompleteness. This is not a blocker for correctly scoped v4 claims, but diagnosing it would test the checker’s claimed generality and remove a conspicuous unresolved assurance issue.
+
+**4. P2 — Writing, presentation, and polish**
+
+- **Specify the v4 selection policy.** `main.tex:111` gives `(AND, nodes, AND-depth)` for the historical construction; v4 uses `(AND, AND-depth, nodes, gate-depth)` at `sha256_v4.py:94–101,181–186,208–213`. State both explicitly and account for policy changes in the ablation.
+- **Remove stale source claims.** `sha256_v4.py:10` says round-63 absorption saves 32 ANDs; its sequential report says 24. Line 61 calls a heuristic menu “Minimum-AND.” `formal_equiv_cec.py:4–5,1013` describes proofs as raw/Tseitin-only despite ROBDD strengthening.
+- **Clarify the cell timing.** `check_column_cells.py:90` measures solver time, while `main.tex:84` reports DRAT time. Archive separately measured solver/checker times and their provenance.
+- **Delete the fixed-IV versus CCS “496 below” footnote** (`main.tex:184`). It compares different functions and contributes no scientific result. Keep the variable-IV threshold explicitly documentary.
+- **Reorganize around v4.** The paper reads like accumulated release notes: five current mechanisms, lengthy historical v3 accounting, supporting families, then a synthesis table embedded in the supporting-circuits section. Move historical detail and secondary portfolio material to an appendix; give v4 pseudocode, ablation, costs, and proof boundary the main narrative.
+- **Repair release inconsistencies.** README lines 13/40 describe 76 results plus two baselines; line 106 says 77 plus two. `proof_provenance.json:6` says Python was unrecorded while later fields specify 3.9.6. Scope historical metadata explicitly.
+- **Bibliography spot-checks did not reveal fabricated entries:** Jean’s 88-XOR paper and the Bristol SHA counts are supported by their primary pages. The remaining weakness is comparative analysis, not those citations. [Jean](https://eprint.iacr.org/2026/1481), [Bristol](https://nigelsmart.github.io/MPC-Circuits/).
+
+**My unconditional-accept bar:** repair the demonstrated defects; reproduce both ablations from released source; publish replayable proof and comparator artifacts; independently cross-check the critical BDD/composition path; and establish the contribution through matched comparisons. I would not demand global optimality or universal certification of explicitly excluded variants. I would demand that the paper’s central evidence be executable and inspectable rather than maintained as assertions in JSON.

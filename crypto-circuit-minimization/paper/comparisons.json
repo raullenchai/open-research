@@ -1,0 +1,29 @@
+{
+  "status": "DOCUMENTARY_NOT_NETLIST_REVERIFIED",
+  "sources": {
+    "bristol": "https://nigelsmart.github.io/MPC-Circuits/",
+    "ccs": "https://eprint.iacr.org/2017/566"
+  },
+  "bristol": {
+    "AND": 22573,
+    "XOR": 110644,
+    "NOT": 1856,
+    "AND-depth": 1607
+  },
+  "ccs": {
+    "AND": 22272,
+    "printed_Gates": 116245
+  },
+  "literature_bounds": {
+    "M3": 6,
+    "M6": 17
+  },
+  "probe": {
+    "seconds": 120,
+    "status": "UNKNOWN",
+    "core_upper_bounds": [
+      13,
+      17
+    ]
+  }
+}

@@ -1,0 +1,182 @@
+[
+  {
+    "name": "nist_fixed512",
+    "file": "sha256-input512.slp",
+    "orig_and": 22385,
+    "orig_total": 115882,
+    "abc_resyn2_dc2_unit": {
+      "and_gates": 76904,
+      "xor_gates": 31506,
+      "xnor_gates": 16801,
+      "not_gates": 97463,
+      "total_gates": 222674,
+      "aig_initial": {
+        "nodes": 295500,
+        "lev": 9176
+      },
+      "aig_after_resyn2_dc2_resyn2": {
+        "nodes": 188204,
+        "lev": 4469
+      },
+      "seconds": 34.78
+    },
+    "abc_resyn2_dc2_mc": {
+      "and_gates": 76904,
+      "xor_gates": 30156,
+      "xnor_gates": 18151,
+      "not_gates": 97408,
+      "total_gates": 222619,
+      "aig_initial": {
+        "nodes": 295500,
+        "lev": 9176
+      },
+      "aig_after_resyn2_dc2_resyn2": {
+        "nodes": 188204,
+        "lev": 4469
+      },
+      "seconds": 35.07
+    },
+    "driver": "src/baselines/run_abc_final.py",
+    "driver_sha256": "9441505fb9c7ef81567fe04e772d427e944383dfbc081f14064a1fa9a0757b3f",
+    "packaged_files_sha256": {
+      "src/baselines/run_abc_final.py": "9441505fb9c7ef81567fe04e772d427e944383dfbc081f14064a1fa9a0757b3f",
+      "src/baselines/xag_mc.genlib": "9fdafffaedd88a16196d9db928946ccad9a578d771085cef7b0650d45fb47d9b",
+      "src/baselines/xag_unit.genlib": "2b6b7c007bc41eac3b72c94aee9ebd09a83d11e5b8f2993f34af5f1f572f648f"
+    }
+  },
+  {
+    "name": "v3_fixed512_a21899",
+    "file": "sha256-input512-ripple-adaptive-v3-fused-last-e-no-dickson-a21899-ad1604-g111790-gd5099-xx89374-23133.slp.gz",
+    "orig_and": 21899,
+    "orig_total": 111790,
+    "abc_resyn2_dc2_unit": {
+      "and_gates": 72738,
+      "xor_gates": 33361,
+      "xnor_gates": 14597,
+      "not_gates": 86225,
+      "total_gates": 206921,
+      "aig_initial": {
+        "nodes": 289715,
+        "lev": 8609
+      },
+      "aig_after_resyn2_dc2_resyn2": {
+        "nodes": 183305,
+        "lev": 4085
+      },
+      "seconds": 25.53
+    },
+    "abc_resyn2_dc2_mc": {
+      "and_gates": 72738,
+      "xor_gates": 32499,
+      "xnor_gates": 15459,
+      "not_gates": 85973,
+      "total_gates": 206669,
+      "aig_initial": {
+        "nodes": 289715,
+        "lev": 8609
+      },
+      "aig_after_resyn2_dc2_resyn2": {
+        "nodes": 183305,
+        "lev": 4085
+      },
+      "seconds": 25.59
+    },
+    "driver": "src/baselines/run_abc_final.py",
+    "driver_sha256": "9441505fb9c7ef81567fe04e772d427e944383dfbc081f14064a1fa9a0757b3f",
+    "packaged_files_sha256": {
+      "src/baselines/run_abc_final.py": "9441505fb9c7ef81567fe04e772d427e944383dfbc081f14064a1fa9a0757b3f",
+      "src/baselines/xag_mc.genlib": "9fdafffaedd88a16196d9db928946ccad9a578d771085cef7b0650d45fb47d9b",
+      "src/baselines/xag_unit.genlib": "2b6b7c007bc41eac3b72c94aee9ebd09a83d11e5b8f2993f34af5f1f572f648f"
+    }
+  },
+  {
+    "name": "nist_var768",
+    "file": "sha256-iv256+input512.slp",
+    "orig_and": 22632,
+    "orig_total": 118287,
+    "abc_resyn2_dc2_unit": {
+      "and_gates": 79535,
+      "xor_gates": 31984,
+      "xnor_gates": 17246,
+      "not_gates": 100898,
+      "total_gates": 229663,
+      "aig_initial": {
+        "nodes": 303571,
+        "lev": 9310
+      },
+      "aig_after_resyn2_dc2_resyn2": {
+        "nodes": 192793,
+        "lev": 4517
+      },
+      "seconds": 35.93
+    },
+    "abc_resyn2_dc2_mc": {
+      "and_gates": 79535,
+      "xor_gates": 30617,
+      "xnor_gates": 18613,
+      "not_gates": 100841,
+      "total_gates": 229606,
+      "aig_initial": {
+        "nodes": 303571,
+        "lev": 9310
+      },
+      "aig_after_resyn2_dc2_resyn2": {
+        "nodes": 192793,
+        "lev": 4517
+      },
+      "seconds": 36.05
+    },
+    "driver": "src/baselines/run_abc_final.py",
+    "driver_sha256": "9441505fb9c7ef81567fe04e772d427e944383dfbc081f14064a1fa9a0757b3f",
+    "packaged_files_sha256": {
+      "src/baselines/run_abc_final.py": "9441505fb9c7ef81567fe04e772d427e944383dfbc081f14064a1fa9a0757b3f",
+      "src/baselines/xag_mc.genlib": "9fdafffaedd88a16196d9db928946ccad9a578d771085cef7b0650d45fb47d9b",
+      "src/baselines/xag_unit.genlib": "2b6b7c007bc41eac3b72c94aee9ebd09a83d11e5b8f2993f34af5f1f572f648f"
+    }
+  },
+  {
+    "name": "v3_var768_a22270",
+    "file": "sha256-iv256+input512-ripple-adaptive-v3-fused-last-no-dickson-a22270-ad1607-g114782-gd5177-xx92019-22730.slp.gz",
+    "orig_and": 22270,
+    "orig_total": 114782,
+    "abc_resyn2_dc2_unit": {
+      "and_gates": 75120,
+      "xor_gates": 34036,
+      "xnor_gates": 15017,
+      "not_gates": 89131,
+      "total_gates": 213304,
+      "aig_initial": {
+        "nodes": 298066,
+        "lev": 8748
+      },
+      "aig_after_resyn2_dc2_resyn2": {
+        "nodes": 188035,
+        "lev": 4137
+      },
+      "seconds": 26.17
+    },
+    "abc_resyn2_dc2_mc": {
+      "and_gates": 75120,
+      "xor_gates": 33158,
+      "xnor_gates": 15895,
+      "not_gates": 88910,
+      "total_gates": 213083,
+      "aig_initial": {
+        "nodes": 298066,
+        "lev": 8748
+      },
+      "aig_after_resyn2_dc2_resyn2": {
+        "nodes": 188035,
+        "lev": 4137
+      },
+      "seconds": 26.23
+    },
+    "driver": "src/baselines/run_abc_final.py",
+    "driver_sha256": "9441505fb9c7ef81567fe04e772d427e944383dfbc081f14064a1fa9a0757b3f",
+    "packaged_files_sha256": {
+      "src/baselines/run_abc_final.py": "9441505fb9c7ef81567fe04e772d427e944383dfbc081f14064a1fa9a0757b3f",
+      "src/baselines/xag_mc.genlib": "9fdafffaedd88a16196d9db928946ccad9a578d771085cef7b0650d45fb47d9b",
+      "src/baselines/xag_unit.genlib": "2b6b7c007bc41eac3b72c94aee9ebd09a83d11e5b8f2993f34af5f1f572f648f"
+    }
+  }
+]

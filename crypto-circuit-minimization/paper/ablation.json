@@ -1,0 +1,3547 @@
+{
+  "schema": 1,
+  "metric_order": [
+    "AND",
+    "AND-depth",
+    "XOR",
+    "XNOR",
+    "NOT",
+    "Gates",
+    "Gate-depth"
+  ],
+  "factors": [
+    "complemented_T1",
+    "zero_LSB_rail",
+    "round_63_fusion"
+  ],
+  "scope": "Full factorial; singleton rows isolate additions to baseline; marginals expose interactions. Vectors are not universal proofs.",
+  "fusion_policy": {
+    "fixed": "last-e",
+    "variable": "last"
+  },
+  "compiler_sha256": "513f4a28eea5c1f953339086eefcc78c2d22f09b0ff039120b20af64ba9c6bd9",
+  "script_sha256": "376a2528bfc8e670aadc74a9ffb969c284d89847d7fa33d348835a491f75ec27",
+  "rows": [
+    {
+      "id": "000",
+      "variable_iv": false,
+      "configuration": {
+        "strategy": "adaptive-v3",
+        "dickson": false,
+        "fusion": false,
+        "t1_options": [
+          "flat",
+          "fold-w",
+          "fold-h",
+          "presum"
+        ]
+      },
+      "metrics": {
+        "AND": 21942,
+        "XOR": 64551,
+        "XNOR": 24882,
+        "NOT": 55,
+        "Gates": 111430,
+        "Gate-depth": 5070,
+        "AND-depth": 1604
+      },
+      "components": {
+        "sigma0": {
+          "XOR": 2534,
+          "Gates": 2928,
+          "XNOR": 394
+        },
+        "sigma1": {
+          "XOR": 2063,
+          "Gates": 2592,
+          "XNOR": 529
+        },
+        "W adders": {
+          "XOR": 16406,
+          "Gates": 22080,
+          "AND": 4416,
+          "XNOR": 1258
+        },
+        "T1 adders": {
+          "XOR": 16254,
+          "Gates": 32615,
+          "AND": 7473,
+          "XNOR": 8867,
+          "NOT": 21
+        },
+        "T2 + T1 fused adders": {
+          "XOR": 9751,
+          "Gates": 19301,
+          "XNOR": 5677,
+          "NOT": 2,
+          "AND": 3871
+        },
+        "d + T1 adders": {
+          "XNOR": 2828,
+          "Gates": 9535,
+          "AND": 1978,
+          "XOR": 4719,
+          "NOT": 10
+        },
+        "Sigma1": {
+          "XOR": 2037,
+          "Gates": 4032,
+          "XNOR": 1995
+        },
+        "Sigma0": {
+          "XNOR": 242,
+          "Gates": 4032,
+          "XOR": 3790
+        },
+        "Ch": {
+          "NOT": 4,
+          "Gates": 5892,
+          "AND": 1984,
+          "XOR": 2950,
+          "XNOR": 954
+        },
+        "Maj": {
+          "NOT": 1,
+          "Gates": 7841,
+          "AND": 1984,
+          "XOR": 3931,
+          "XNOR": 1925
+        },
+        "feed-forward adders": {
+          "XNOR": 213,
+          "Gates": 579,
+          "AND": 236,
+          "NOT": 14,
+          "XOR": 116
+        },
+        "interface": {
+          "NOT": 3,
+          "Gates": 3
+        }
+      },
+      "round_choices": [
+        "flat",
+        "flat",
+        "presum",
+        "presum",
+        "flat",
+        "flat",
+        "fold-h",
+        "flat",
+        "fold-h",
+        "flat",
+        "flat",
+        "flat",
+        "fold-h",
+        "flat",
+        "flat",
+        "fold-h",
+        "flat",
+        "flat",
+        "flat",
+        "fold-h",
+        "flat",
+        "flat",
+        "fold-h",
+        "flat",
+        "flat",
+        "flat",
+        "fold-h",
+        "flat",
+        "flat",
+        "flat",
+        "flat",
+        "flat",
+        "flat",
+        "fold-h",
+        "fold-h",
+        "flat",
+        "fold-h",
+        "flat",
+        "flat",
+        "flat",
+        "flat",
+        "flat",
+        "fold-h",
+        "flat",
+        "flat",
+        "fold-h",
+        "flat",
+        "fold-h",
+        "flat",
+        "fold-h",
+        "fold-h",
+        "flat",
+        "flat",
+        "flat",
+        "flat",
+        "flat",
+        "flat",
+        "flat",
+        "fold-h",
+        "fold-h",
+        "flat",
+        "flat",
+        "flat",
+        "flat"
+      ],
+      "const_uses": 0,
+      "slp_sha256": "2b94a115785698ab1b9706549dda981564ee80e1a70af560edcde820125e7cd3",
+      "verification": {
+        "status": "PASS",
+        "fips_reference_vectors": 899,
+        "independent_vectors": 771,
+        "hashlib_messages": 128
+      },
+      "delta_from_baseline": {
+        "AND": 0,
+        "XOR": 0,
+        "XNOR": 0,
+        "NOT": 0,
+        "Gates": 0,
+        "Gate-depth": 0,
+        "AND-depth": 0
+      },
+      "marginal_effects": {}
+    },
+    {
+      "id": "001",
+      "variable_iv": false,
+      "configuration": {
+        "strategy": "adaptive-v3",
+        "dickson": false,
+        "fusion": "last-e",
+        "t1_options": [
+          "flat",
+          "fold-w",
+          "fold-h",
+          "presum"
+        ]
+      },
+      "metrics": {
+        "AND": 21942,
+        "XOR": 64506,
+        "XNOR": 24917,
+        "NOT": 53,
+        "Gates": 111418,
+        "Gate-depth": 5070,
+        "AND-depth": 1604
+      },
+      "components": {
+        "sigma0": {
+          "XOR": 2534,
+          "Gates": 2928,
+          "XNOR": 394
+        },
+        "sigma1": {
+          "XOR": 2063,
+          "Gates": 2592,
+          "XNOR": 529
+        },
+        "W adders": {
+          "XOR": 16406,
+          "Gates": 22080,
+          "AND": 4416,
+          "XNOR": 1258
+        },
+        "T1 adders": {
+          "XOR": 16249,
+          "Gates": 32615,
+          "AND": 7473,
+          "XNOR": 8872,
+          "NOT": 21
+        },
+        "T2 + T1 fused adders": {
+          "XOR": 9752,
+          "Gates": 19301,
+          "XNOR": 5676,
+          "NOT": 2,
+          "AND": 3871
+        },
+        "d + T1 adders": {
+          "XNOR": 2810,
+          "Gates": 9406,
+          "AND": 1947,
+          "XOR": 4639,
+          "NOT": 10
+        },
+        "Sigma1": {
+          "XOR": 2037,
+          "Gates": 4032,
+          "XNOR": 1995
+        },
+        "Sigma0": {
+          "XNOR": 261,
+          "Gates": 4032,
+          "XOR": 3771
+        },
+        "Ch": {
+          "NOT": 4,
+          "Gates": 5892,
+          "AND": 1984,
+          "XOR": 2950,
+          "XNOR": 954
+        },
+        "Maj": {
+          "NOT": 1,
+          "Gates": 7841,
+          "AND": 1984,
+          "XOR": 3918,
+          "XNOR": 1938
+        },
+        "feed-forward fused": {
+          "AND": 61,
+          "Gates": 187,
+          "XNOR": 39,
+          "XOR": 87
+        },
+        "feed-forward adders": {
+          "XNOR": 191,
+          "Gates": 509,
+          "AND": 206,
+          "NOT": 12,
+          "XOR": 100
+        },
+        "interface": {
+          "NOT": 3,
+          "Gates": 3
+        }
+      },
+      "round_choices": [
+        "flat",
+        "flat",
+        "presum",
+        "presum",
+        "flat",
+        "flat",
+        "fold-h",
+        "flat",
+        "fold-h",
+        "flat",
+        "flat",
+        "flat",
+        "fold-h",
+        "flat",
+        "flat",
+        "fold-h",
+        "flat",
+        "flat",
+        "flat",
+        "fold-h",
+        "flat",
+        "flat",
+        "fold-h",
+        "flat",
+        "flat",
+        "flat",
+        "fold-h",
+        "flat",
+        "flat",
+        "flat",
+        "flat",
+        "flat",
+        "flat",
+        "fold-h",
+        "fold-h",
+        "flat",
+        "fold-h",
+        "flat",
+        "flat",
+        "flat",
+        "flat",
+        "flat",
+        "fold-h",
+        "flat",
+        "flat",
+        "fold-h",
+        "flat",
+        "fold-h",
+        "flat",
+        "fold-h",
+        "fold-h",
+        "flat",
+        "flat",
+        "flat",
+        "flat",
+        "flat",
+        "flat",
+        "flat",
+        "fold-h",
+        "fold-h",
+        "flat",
+        "flat",
+        "flat",
+        "flat"
+      ],
+      "const_uses": 0,
+      "slp_sha256": "794555c8784ab267730382074a77b8bcb67c04ba934e5d948a0a7b609b0f1922",
+      "verification": {
+        "status": "PASS",
+        "fips_reference_vectors": 899,
+        "independent_vectors": 771,
+        "hashlib_messages": 128
+      },
+      "delta_from_baseline": {
+        "AND": 0,
+        "XOR": -45,
+        "XNOR": 35,
+        "NOT": -2,
+        "Gates": -12,
+        "Gate-depth": 0,
+        "AND-depth": 0
+      },
+      "marginal_effects": {
+        "fusion": {
+          "AND": 0,
+          "XOR": -45,
+          "XNOR": 35,
+          "NOT": -2,
+          "Gates": -12,
+          "Gate-depth": 0,
+          "AND-depth": 0
+        }
+      }
+    },
+    {
+      "id": "010",
+      "variable_iv": false,
+      "configuration": {
+        "strategy": "adaptive-v3",
+        "dickson": false,
+        "fusion": false,
+        "t1_options": [
+          "flat",
+          "fold-w",
+          "fold-h",
+          "presum",
+          "rail-k",
+          "rail2-k"
+        ]
+      },
+      "metrics": {
+        "AND": 21917,
+        "XOR": 65174,
+        "XNOR": 24294,
+        "NOT": 90,
+        "Gates": 111475,
+        "Gate-depth": 5108,
+        "AND-depth": 1604
+      },
+      "components": {
+        "sigma0": {
+          "XOR": 2766,
+          "Gates": 2928,
+          "XNOR": 162
+        },
+        "sigma1": {
+          "XOR": 2351,
+          "Gates": 2592,
+          "XNOR": 241
+        },
+        "W adders": {
+          "XOR": 17065,
+          "Gates": 22080,
+          "AND": 4416,
+          "XNOR": 599
+        },
+        "T1 adders": {
+          "XOR": 15825,
+          "Gates": 32661,
+          "AND": 7448,
+          "XNOR": 9333,
+          "NOT": 55
+        },
+        "T2 + T1 fused adders": {
+          "XOR": 9827,
+          "Gates": 19301,
+          "XNOR": 5601,
+          "NOT": 2,
+          "AND": 3871
+        },
+        "d + T1 adders": {
+          "XNOR": 2881,
+          "Gates": 9535,
+          "AND": 1978,
+          "XOR": 4664,
+          "NOT": 12
+        },
+        "Sigma1": {
+          "XOR": 1975,
+          "Gates": 4032,
+          "XNOR": 2057
+        },
+        "Sigma0": {
+          "XNOR": 222,
+          "Gates": 4032,
+          "XOR": 3810
+        },
+        "Ch": {
+          "NOT": 3,
+          "Gates": 5891,
+          "AND": 1984,
+          "XOR": 2876,
+          "XNOR": 1028
+        },
+        "Maj": {
+          "NOT": 1,
+          "Gates": 7841,
+          "AND": 1984,
+          "XOR": 3900,
+          "XNOR": 1956
+        },
+        "feed-forward adders": {
+          "XNOR": 214,
+          "Gates": 578,
+          "AND": 236,
+          "NOT": 13,
+          "XOR": 115
+        },
+        "interface": {
+          "NOT": 4,
+          "Gates": 4
+        }
+      },
+      "round_choices": [
+        "flat",
+        "flat",
+        "presum",
+        "presum",
+        "flat",
+        "rail-k",
+        "fold-h",
+        "rail-k",
+        "fold-h",
+        "rail-k",
+        "rail2-k",
+        "flat",
+        "fold-h",
+        "rail2-k",
+        "flat",
+        "fold-h",
+        "rail-k",
+        "rail2-k",
+        "rail2-k",
+        "fold-h",
+        "flat",
+        "rail2-k",
+        "fold-h",
+        "rail2-k",
+        "rail2-k",
+        "rail-k",
+        "fold-h",
+        "flat",
+        "flat",
+        "flat",
+        "rail-k",
+        "flat",
+        "rail-k",
+        "fold-h",
+        "fold-h",
+        "flat",
+        "fold-h",
+        "flat",
+        "rail2-k",
+        "rail-k",
+        "rail-k",
+        "flat",
+        "fold-h",
+        "flat",
+        "rail-k",
+        "fold-h",
+        "rail-k",
+        "fold-h",
+        "rail2-k",
+        "fold-h",
+        "fold-h",
+        "rail-k",
+        "flat",
+        "rail2-k",
+        "flat",
+        "flat",
+        "rail2-k",
+        "flat",
+        "fold-h",
+        "fold-h",
+        "rail2-k",
+        "flat",
+        "flat",
+        "rail2-k"
+      ],
+      "const_uses": 0,
+      "slp_sha256": "601d9b67ee024ef2e0a2756efed8f16f4ad1c5ea53b56586d4c27030f028569c",
+      "verification": {
+        "status": "PASS",
+        "fips_reference_vectors": 899,
+        "independent_vectors": 771,
+        "hashlib_messages": 128
+      },
+      "delta_from_baseline": {
+        "AND": -25,
+        "XOR": 623,
+        "XNOR": -588,
+        "NOT": 35,
+        "Gates": 45,
+        "Gate-depth": 38,
+        "AND-depth": 0
+      },
+      "marginal_effects": {
+        "rail": {
+          "AND": -25,
+          "XOR": 623,
+          "XNOR": -588,
+          "NOT": 35,
+          "Gates": 45,
+          "Gate-depth": 38,
+          "AND-depth": 0
+        }
+      }
+    },
+    {
+      "id": "011",
+      "variable_iv": false,
+      "configuration": {
+        "strategy": "adaptive-v3",
+        "dickson": false,
+        "fusion": "last-e",
+        "t1_options": [
+          "flat",
+          "fold-w",
+          "fold-h",
+          "presum",
+          "rail-k",
+          "rail2-k"
+        ]
+      },
+      "metrics": {
+        "AND": 21917,
+        "XOR": 65145,
+        "XNOR": 24313,
+        "NOT": 88,
+        "Gates": 111463,
+        "Gate-depth": 5108,
+        "AND-depth": 1604
+      },
+      "components": {
+        "sigma0": {
+          "XOR": 2766,
+          "Gates": 2928,
+          "XNOR": 162
+        },
+        "sigma1": {
+          "XOR": 2351,
+          "Gates": 2592,
+          "XNOR": 241
+        },
+        "W adders": {
+          "XOR": 17065,
+          "Gates": 22080,
+          "AND": 4416,
+          "XNOR": 599
+        },
+        "T1 adders": {
+          "XOR": 15821,
+          "Gates": 32661,
+          "AND": 7448,
+          "XNOR": 9337,
+          "NOT": 55
+        },
+        "T2 + T1 fused adders": {
+          "XOR": 9823,
+          "Gates": 19301,
+          "XNOR": 5605,
+          "NOT": 2,
+          "AND": 3871
+        },
+        "d + T1 adders": {
+          "XNOR": 2847,
+          "Gates": 9404,
+          "AND": 1947,
+          "XOR": 4598,
+          "NOT": 12
+        },
+        "Sigma1": {
+          "XOR": 1975,
+          "Gates": 4032,
+          "XNOR": 2057
+        },
+        "Sigma0": {
+          "XNOR": 237,
+          "Gates": 4032,
+          "XOR": 3795
+        },
+        "Ch": {
+          "NOT": 3,
+          "Gates": 5891,
+          "AND": 1984,
+          "XOR": 2876,
+          "XNOR": 1028
+        },
+        "Maj": {
+          "NOT": 1,
+          "Gates": 7841,
+          "AND": 1984,
+          "XOR": 3891,
+          "XNOR": 1965
+        },
+        "feed-forward fused": {
+          "AND": 61,
+          "Gates": 189,
+          "XNOR": 43,
+          "XOR": 85
+        },
+        "feed-forward adders": {
+          "XNOR": 192,
+          "Gates": 508,
+          "AND": 206,
+          "NOT": 11,
+          "XOR": 99
+        },
+        "interface": {
+          "NOT": 4,
+          "Gates": 4
+        }
+      },
+      "round_choices": [
+        "flat",
+        "flat",
+        "presum",
+        "presum",
+        "flat",
+        "rail-k",
+        "fold-h",
+        "rail-k",
+        "fold-h",
+        "rail-k",
+        "rail2-k",
+        "flat",
+        "fold-h",
+        "rail2-k",
+        "flat",
+        "fold-h",
+        "rail-k",
+        "rail2-k",
+        "rail2-k",
+        "fold-h",
+        "flat",
+        "rail2-k",
+        "fold-h",
+        "rail2-k",
+        "rail2-k",
+        "rail-k",
+        "fold-h",
+        "flat",
+        "flat",
+        "flat",
+        "rail-k",
+        "flat",
+        "rail-k",
+        "fold-h",
+        "fold-h",
+        "flat",
+        "fold-h",
+        "flat",
+        "rail2-k",
+        "rail-k",
+        "rail-k",
+        "flat",
+        "fold-h",
+        "flat",
+        "rail-k",
+        "fold-h",
+        "rail-k",
+        "fold-h",
+        "rail2-k",
+        "fold-h",
+        "fold-h",
+        "rail-k",
+        "flat",
+        "rail2-k",
+        "flat",
+        "flat",
+        "rail2-k",
+        "flat",
+        "fold-h",
+        "fold-h",
+        "rail2-k",
+        "flat",
+        "flat",
+        "rail2-k"
+      ],
+      "const_uses": 0,
+      "slp_sha256": "bc3abdb58acc481fdc33ec5bc79b6fc6516840e8571ca69782f71bd663eac8b7",
+      "verification": {
+        "status": "PASS",
+        "fips_reference_vectors": 899,
+        "independent_vectors": 771,
+        "hashlib_messages": 128
+      },
+      "delta_from_baseline": {
+        "AND": -25,
+        "XOR": 594,
+        "XNOR": -569,
+        "NOT": 33,
+        "Gates": 33,
+        "Gate-depth": 38,
+        "AND-depth": 0
+      },
+      "marginal_effects": {
+        "rail": {
+          "AND": -25,
+          "XOR": 639,
+          "XNOR": -604,
+          "NOT": 35,
+          "Gates": 45,
+          "Gate-depth": 38,
+          "AND-depth": 0
+        },
+        "fusion": {
+          "AND": 0,
+          "XOR": -29,
+          "XNOR": 19,
+          "NOT": -2,
+          "Gates": -12,
+          "Gate-depth": 0,
+          "AND-depth": 0
+        }
+      }
+    },
+    {
+      "id": "100",
+      "variable_iv": false,
+      "configuration": {
+        "strategy": "adaptive-v3",
+        "dickson": false,
+        "fusion": false,
+        "t1_options": [
+          "flat",
+          "fold-w",
+          "fold-h",
+          "presum",
+          "negated",
+          "negated-fold-h",
+          "negated-presum"
+        ]
+      },
+      "metrics": {
+        "AND": 21924,
+        "XOR": 66043,
+        "XNOR": 23208,
+        "NOT": 485,
+        "Gates": 111660,
+        "Gate-depth": 5062,
+        "AND-depth": 1604
+      },
+      "components": {
+        "sigma0": {
+          "XOR": 2769,
+          "Gates": 2928,
+          "XNOR": 159
+        },
+        "sigma1": {
+          "XOR": 2404,
+          "Gates": 2592,
+          "XNOR": 188
+        },
+        "W adders": {
+          "XOR": 17234,
+          "Gates": 22080,
+          "AND": 4416,
+          "XNOR": 430
+        },
+        "T1 adders": {
+          "XOR": 16387,
+          "Gates": 32700,
+          "XNOR": 8555,
+          "AND": 7455,
+          "NOT": 303
+        },
+        "T2 + T1 fused adders": {
+          "XOR": 9798,
+          "Gates": 19299,
+          "XNOR": 5629,
+          "NOT": 1,
+          "AND": 3871
+        },
+        "d + T1 adders": {
+          "XNOR": 2879,
+          "Gates": 9533,
+          "AND": 1978,
+          "XOR": 4666,
+          "NOT": 10
+        },
+        "Sigma1": {
+          "XNOR": 1775,
+          "Gates": 4032,
+          "XOR": 2257
+        },
+        "Sigma0": {
+          "XNOR": 277,
+          "Gates": 4032,
+          "XOR": 3755
+        },
+        "Ch": {
+          "NOT": 154,
+          "Gates": 6042,
+          "AND": 1984,
+          "XOR": 2784,
+          "XNOR": 1120
+        },
+        "Maj": {
+          "NOT": 1,
+          "Gates": 7841,
+          "AND": 1984,
+          "XOR": 3873,
+          "XNOR": 1983
+        },
+        "feed-forward adders": {
+          "XNOR": 213,
+          "Gates": 580,
+          "AND": 236,
+          "NOT": 15,
+          "XOR": 116
+        },
+        "interface": {
+          "NOT": 1,
+          "Gates": 1
+        }
+      },
+      "round_choices": [
+        "negated",
+        "negated",
+        "presum",
+        "presum",
+        "negated-fold-h",
+        "negated",
+        "fold-h",
+        "negated",
+        "fold-h",
+        "flat",
+        "flat",
+        "negated-fold-h",
+        "fold-h",
+        "negated",
+        "negated-fold-h",
+        "fold-h",
+        "negated",
+        "negated",
+        "flat",
+        "fold-h",
+        "negated-fold-h",
+        "flat",
+        "fold-h",
+        "negated",
+        "flat",
+        "flat",
+        "fold-h",
+        "negated-fold-h",
+        "negated-fold-h",
+        "negated-fold-h",
+        "flat",
+        "negated-fold-h",
+        "flat",
+        "fold-h",
+        "fold-h",
+        "negated-fold-h",
+        "fold-h",
+        "negated-fold-h",
+        "flat",
+        "flat",
+        "negated",
+        "negated-fold-h",
+        "fold-h",
+        "negated-fold-h",
+        "flat",
+        "fold-h",
+        "flat",
+        "fold-h",
+        "flat",
+        "fold-h",
+        "fold-h",
+        "flat",
+        "negated-fold-h",
+        "flat",
+        "negated-fold-h",
+        "negated-fold-h",
+        "negated",
+        "negated-fold-h",
+        "fold-h",
+        "fold-h",
+        "negated",
+        "negated-fold-h",
+        "negated-fold-h",
+        "negated"
+      ],
+      "const_uses": 0,
+      "slp_sha256": "08989101a8735b969ef15c280472dac6813d1639c5dac3cd66cb304355c4ab48",
+      "verification": {
+        "status": "PASS",
+        "fips_reference_vectors": 899,
+        "independent_vectors": 771,
+        "hashlib_messages": 128
+      },
+      "delta_from_baseline": {
+        "AND": -18,
+        "XOR": 1492,
+        "XNOR": -1674,
+        "NOT": 430,
+        "Gates": 230,
+        "Gate-depth": -8,
+        "AND-depth": 0
+      },
+      "marginal_effects": {
+        "complement": {
+          "AND": -18,
+          "XOR": 1492,
+          "XNOR": -1674,
+          "NOT": 430,
+          "Gates": 230,
+          "Gate-depth": -8,
+          "AND-depth": 0
+        }
+      }
+    },
+    {
+      "id": "101",
+      "variable_iv": false,
+      "configuration": {
+        "strategy": "adaptive-v3",
+        "dickson": false,
+        "fusion": "last-e",
+        "t1_options": [
+          "flat",
+          "fold-w",
+          "fold-h",
+          "presum",
+          "negated",
+          "negated-fold-h",
+          "negated-presum"
+        ]
+      },
+      "metrics": {
+        "AND": 21924,
+        "XOR": 66024,
+        "XNOR": 23217,
+        "NOT": 483,
+        "Gates": 111648,
+        "Gate-depth": 5062,
+        "AND-depth": 1604
+      },
+      "components": {
+        "sigma0": {
+          "XOR": 2769,
+          "Gates": 2928,
+          "XNOR": 159
+        },
+        "sigma1": {
+          "XOR": 2404,
+          "Gates": 2592,
+          "XNOR": 188
+        },
+        "W adders": {
+          "XOR": 17234,
+          "Gates": 22080,
+          "AND": 4416,
+          "XNOR": 430
+        },
+        "T1 adders": {
+          "XOR": 16392,
+          "Gates": 32700,
+          "XNOR": 8550,
+          "AND": 7455,
+          "NOT": 303
+        },
+        "T2 + T1 fused adders": {
+          "XOR": 9802,
+          "Gates": 19299,
+          "XNOR": 5625,
+          "NOT": 1,
+          "AND": 3871
+        },
+        "d + T1 adders": {
+          "XNOR": 2845,
+          "Gates": 9403,
+          "AND": 1947,
+          "XOR": 4601,
+          "NOT": 10
+        },
+        "Sigma1": {
+          "XNOR": 1775,
+          "Gates": 4032,
+          "XOR": 2257
+        },
+        "Sigma0": {
+          "XNOR": 297,
+          "Gates": 4032,
+          "XOR": 3735
+        },
+        "Ch": {
+          "NOT": 154,
+          "Gates": 6042,
+          "AND": 1984,
+          "XOR": 2784,
+          "XNOR": 1120
+        },
+        "Maj": {
+          "NOT": 1,
+          "Gates": 7841,
+          "AND": 1984,
+          "XOR": 3859,
+          "XNOR": 1997
+        },
+        "feed-forward fused": {
+          "AND": 61,
+          "Gates": 188,
+          "XNOR": 40,
+          "XOR": 87
+        },
+        "feed-forward adders": {
+          "XNOR": 191,
+          "Gates": 510,
+          "AND": 206,
+          "NOT": 13,
+          "XOR": 100
+        },
+        "interface": {
+          "NOT": 1,
+          "Gates": 1
+        }
+      },
+      "round_choices": [
+        "negated",
+        "negated",
+        "presum",
+        "presum",
+        "negated-fold-h",
+        "negated",
+        "fold-h",
+        "negated",
+        "fold-h",
+        "flat",
+        "flat",
+        "negated-fold-h",
+        "fold-h",
+        "negated",
+        "negated-fold-h",
+        "fold-h",
+        "negated",
+        "negated",
+        "flat",
+        "fold-h",
+        "negated-fold-h",
+        "flat",
+        "fold-h",
+        "negated",
+        "flat",
+        "flat",
+        "fold-h",
+        "negated-fold-h",
+        "negated-fold-h",
+        "negated-fold-h",
+        "flat",
+        "negated-fold-h",
+        "flat",
+        "fold-h",
+        "fold-h",
+        "negated-fold-h",
+        "fold-h",
+        "negated-fold-h",
+        "flat",
+        "flat",
+        "negated",
+        "negated-fold-h",
+        "fold-h",
+        "negated-fold-h",
+        "flat",
+        "fold-h",
+        "flat",
+        "fold-h",
+        "flat",
+        "fold-h",
+        "fold-h",
+        "flat",
+        "negated-fold-h",
+        "flat",
+        "negated-fold-h",
+        "negated-fold-h",
+        "negated",
+        "negated-fold-h",
+        "fold-h",
+        "fold-h",
+        "negated",
+        "negated-fold-h",
+        "negated-fold-h",
+        "negated"
+      ],
+      "const_uses": 0,
+      "slp_sha256": "4db260fc24e5dcadd2b04cd8b877e6076d68e52bdfd1baf4ba9eb1101ab04f49",
+      "verification": {
+        "status": "PASS",
+        "fips_reference_vectors": 899,
+        "independent_vectors": 771,
+        "hashlib_messages": 128
+      },
+      "delta_from_baseline": {
+        "AND": -18,
+        "XOR": 1473,
+        "XNOR": -1665,
+        "NOT": 428,
+        "Gates": 218,
+        "Gate-depth": -8,
+        "AND-depth": 0
+      },
+      "marginal_effects": {
+        "complement": {
+          "AND": -18,
+          "XOR": 1518,
+          "XNOR": -1700,
+          "NOT": 430,
+          "Gates": 230,
+          "Gate-depth": -8,
+          "AND-depth": 0
+        },
+        "fusion": {
+          "AND": 0,
+          "XOR": -19,
+          "XNOR": 9,
+          "NOT": -2,
+          "Gates": -12,
+          "Gate-depth": 0,
+          "AND-depth": 0
+        }
+      }
+    },
+    {
+      "id": "110",
+      "variable_iv": false,
+      "configuration": {
+        "strategy": "adaptive-v3",
+        "dickson": false,
+        "fusion": false,
+        "t1_options": [
+          "flat",
+          "fold-w",
+          "fold-h",
+          "presum",
+          "negated",
+          "negated-fold-h",
+          "negated-presum",
+          "rail-k",
+          "negated-rail-k",
+          "rail2-k",
+          "negated-rail2-k"
+        ]
+      },
+      "metrics": {
+        "AND": 21899,
+        "XOR": 66275,
+        "XNOR": 23109,
+        "NOT": 519,
+        "Gates": 111802,
+        "Gate-depth": 5099,
+        "AND-depth": 1604
+      },
+      "components": {
+        "sigma0": {
+          "XOR": 2912,
+          "Gates": 2928,
+          "XNOR": 16
+        },
+        "sigma1": {
+          "XOR": 2574,
+          "Gates": 2592,
+          "XNOR": 18
+        },
+        "W adders": {
+          "XOR": 17617,
+          "Gates": 22080,
+          "AND": 4416,
+          "XNOR": 47
+        },
+        "T1 adders": {
+          "XOR": 16030,
+          "Gates": 32839,
+          "XNOR": 9045,
+          "AND": 7430,
+          "NOT": 334
+        },
+        "T2 + T1 fused adders": {
+          "XOR": 9717,
+          "Gates": 19299,
+          "XNOR": 5710,
+          "NOT": 1,
+          "AND": 3871
+        },
+        "d + T1 adders": {
+          "XNOR": 2903,
+          "Gates": 9533,
+          "AND": 1978,
+          "XOR": 4642,
+          "NOT": 10
+        },
+        "Sigma1": {
+          "XNOR": 1804,
+          "Gates": 4032,
+          "XOR": 2228
+        },
+        "Sigma0": {
+          "XNOR": 272,
+          "Gates": 4032,
+          "XOR": 3760
+        },
+        "Ch": {
+          "NOT": 155,
+          "Gates": 6043,
+          "AND": 1984,
+          "XOR": 2766,
+          "XNOR": 1138
+        },
+        "Maj": {
+          "NOT": 1,
+          "Gates": 7841,
+          "AND": 1984,
+          "XOR": 3915,
+          "XNOR": 1941
+        },
+        "feed-forward adders": {
+          "XNOR": 215,
+          "Gates": 581,
+          "AND": 236,
+          "NOT": 16,
+          "XOR": 114
+        },
+        "interface": {
+          "NOT": 2,
+          "Gates": 2
+        }
+      },
+      "round_choices": [
+        "negated",
+        "negated",
+        "presum",
+        "presum",
+        "negated-fold-h",
+        "negated-rail2-k",
+        "fold-h",
+        "negated-rail2-k",
+        "fold-h",
+        "rail-k",
+        "rail2-k",
+        "negated-fold-h",
+        "fold-h",
+        "negated-rail-k",
+        "negated-fold-h",
+        "fold-h",
+        "negated-rail2-k",
+        "negated-rail-k",
+        "negated-rail-k",
+        "fold-h",
+        "negated-fold-h",
+        "rail2-k",
+        "fold-h",
+        "negated-rail-k",
+        "rail2-k",
+        "rail-k",
+        "fold-h",
+        "negated-fold-h",
+        "negated-fold-h",
+        "negated-fold-h",
+        "rail-k",
+        "negated-fold-h",
+        "rail-k",
+        "fold-h",
+        "fold-h",
+        "negated-fold-h",
+        "fold-h",
+        "negated-fold-h",
+        "rail2-k",
+        "rail-k",
+        "negated-rail2-k",
+        "negated-fold-h",
+        "fold-h",
+        "negated-fold-h",
+        "rail-k",
+        "fold-h",
+        "rail-k",
+        "fold-h",
+        "rail2-k",
+        "fold-h",
+        "fold-h",
+        "negated-rail2-k",
+        "negated-fold-h",
+        "rail2-k",
+        "negated-fold-h",
+        "negated-fold-h",
+        "negated-rail-k",
+        "negated-fold-h",
+        "fold-h",
+        "fold-h",
+        "negated-rail-k",
+        "negated-fold-h",
+        "negated-fold-h",
+        "negated-rail-k"
+      ],
+      "const_uses": 0,
+      "slp_sha256": "343c3ff9e23f0781f034dda58e742a68d2591e7f4494f90bc0db6be7d4095797",
+      "verification": {
+        "status": "PASS",
+        "fips_reference_vectors": 899,
+        "independent_vectors": 771,
+        "hashlib_messages": 128
+      },
+      "delta_from_baseline": {
+        "AND": -43,
+        "XOR": 1724,
+        "XNOR": -1773,
+        "NOT": 464,
+        "Gates": 372,
+        "Gate-depth": 29,
+        "AND-depth": 0
+      },
+      "marginal_effects": {
+        "complement": {
+          "AND": -18,
+          "XOR": 1101,
+          "XNOR": -1185,
+          "NOT": 429,
+          "Gates": 327,
+          "Gate-depth": -9,
+          "AND-depth": 0
+        },
+        "rail": {
+          "AND": -25,
+          "XOR": 232,
+          "XNOR": -99,
+          "NOT": 34,
+          "Gates": 142,
+          "Gate-depth": 37,
+          "AND-depth": 0
+        }
+      }
+    },
+    {
+      "id": "111",
+      "variable_iv": false,
+      "configuration": {
+        "strategy": "adaptive-v3",
+        "dickson": false,
+        "fusion": "last-e",
+        "t1_options": [
+          "flat",
+          "fold-w",
+          "fold-h",
+          "presum",
+          "negated",
+          "negated-fold-h",
+          "negated-presum",
+          "rail-k",
+          "negated-rail-k",
+          "rail2-k",
+          "negated-rail2-k"
+        ]
+      },
+      "metrics": {
+        "AND": 21899,
+        "XOR": 66241,
+        "XNOR": 23133,
+        "NOT": 517,
+        "Gates": 111790,
+        "Gate-depth": 5099,
+        "AND-depth": 1604
+      },
+      "components": {
+        "sigma0": {
+          "XOR": 2912,
+          "Gates": 2928,
+          "XNOR": 16
+        },
+        "sigma1": {
+          "XOR": 2574,
+          "Gates": 2592,
+          "XNOR": 18
+        },
+        "W adders": {
+          "XOR": 17617,
+          "Gates": 22080,
+          "AND": 4416,
+          "XNOR": 47
+        },
+        "T1 adders": {
+          "XOR": 16027,
+          "Gates": 32839,
+          "XNOR": 9048,
+          "AND": 7430,
+          "NOT": 334
+        },
+        "T2 + T1 fused adders": {
+          "XOR": 9713,
+          "Gates": 19299,
+          "XNOR": 5714,
+          "NOT": 1,
+          "AND": 3871
+        },
+        "d + T1 adders": {
+          "XNOR": 2866,
+          "Gates": 9402,
+          "AND": 1947,
+          "XOR": 4579,
+          "NOT": 10
+        },
+        "Sigma1": {
+          "XNOR": 1804,
+          "Gates": 4032,
+          "XOR": 2228
+        },
+        "Sigma0": {
+          "XNOR": 286,
+          "Gates": 4032,
+          "XOR": 3746
+        },
+        "Ch": {
+          "NOT": 155,
+          "Gates": 6043,
+          "AND": 1984,
+          "XOR": 2766,
+          "XNOR": 1138
+        },
+        "Maj": {
+          "NOT": 1,
+          "Gates": 7841,
+          "AND": 1984,
+          "XOR": 3899,
+          "XNOR": 1957
+        },
+        "feed-forward fused": {
+          "AND": 61,
+          "Gates": 189,
+          "XNOR": 47,
+          "XOR": 81
+        },
+        "feed-forward adders": {
+          "XNOR": 192,
+          "Gates": 511,
+          "AND": 206,
+          "NOT": 14,
+          "XOR": 99
+        },
+        "interface": {
+          "NOT": 2,
+          "Gates": 2
+        }
+      },
+      "round_choices": [
+        "negated",
+        "negated",
+        "presum",
+        "presum",
+        "negated-fold-h",
+        "negated-rail2-k",
+        "fold-h",
+        "negated-rail2-k",
+        "fold-h",
+        "rail-k",
+        "rail2-k",
+        "negated-fold-h",
+        "fold-h",
+        "negated-rail-k",
+        "negated-fold-h",
+        "fold-h",
+        "negated-rail2-k",
+        "negated-rail-k",
+        "negated-rail-k",
+        "fold-h",
+        "negated-fold-h",
+        "rail2-k",
+        "fold-h",
+        "negated-rail-k",
+        "rail2-k",
+        "rail-k",
+        "fold-h",
+        "negated-fold-h",
+        "negated-fold-h",
+        "negated-fold-h",
+        "rail-k",
+        "negated-fold-h",
+        "rail-k",
+        "fold-h",
+        "fold-h",
+        "negated-fold-h",
+        "fold-h",
+        "negated-fold-h",
+        "rail2-k",
+        "rail-k",
+        "negated-rail2-k",
+        "negated-fold-h",
+        "fold-h",
+        "negated-fold-h",
+        "rail-k",
+        "fold-h",
+        "rail-k",
+        "fold-h",
+        "rail2-k",
+        "fold-h",
+        "fold-h",
+        "negated-rail2-k",
+        "negated-fold-h",
+        "rail2-k",
+        "negated-fold-h",
+        "negated-fold-h",
+        "negated-rail-k",
+        "negated-fold-h",
+        "fold-h",
+        "fold-h",
+        "negated-rail-k",
+        "negated-fold-h",
+        "negated-fold-h",
+        "negated-rail-k"
+      ],
+      "const_uses": 0,
+      "slp_sha256": "2cdda88398f9a3b3f71880ed1c44e2b3dd2972885387238e34fa3ef7f122694a",
+      "verification": {
+        "status": "PASS",
+        "fips_reference_vectors": 899,
+        "independent_vectors": 771,
+        "hashlib_messages": 128
+      },
+      "delta_from_baseline": {
+        "AND": -43,
+        "XOR": 1690,
+        "XNOR": -1749,
+        "NOT": 462,
+        "Gates": 360,
+        "Gate-depth": 29,
+        "AND-depth": 0
+      },
+      "marginal_effects": {
+        "complement": {
+          "AND": -18,
+          "XOR": 1096,
+          "XNOR": -1180,
+          "NOT": 429,
+          "Gates": 327,
+          "Gate-depth": -9,
+          "AND-depth": 0
+        },
+        "rail": {
+          "AND": -25,
+          "XOR": 217,
+          "XNOR": -84,
+          "NOT": 34,
+          "Gates": 142,
+          "Gate-depth": 37,
+          "AND-depth": 0
+        },
+        "fusion": {
+          "AND": 0,
+          "XOR": -34,
+          "XNOR": 24,
+          "NOT": -2,
+          "Gates": -12,
+          "Gate-depth": 0,
+          "AND-depth": 0
+        }
+      }
+    },
+    {
+      "id": "phase",
+      "variable_iv": false,
+      "configuration": {
+        "strategy": "adaptive-phase",
+        "dickson": false,
+        "fusion": "last"
+      },
+      "metrics": {
+        "AND": 21943,
+        "XOR": 65747,
+        "XNOR": 23458,
+        "NOT": 68,
+        "Gates": 111216,
+        "Gate-depth": 5045,
+        "AND-depth": 1604
+      },
+      "components": {
+        "sigma0": {
+          "XOR": 2707,
+          "Gates": 2928,
+          "XNOR": 221
+        },
+        "sigma1": {
+          "XOR": 2319,
+          "Gates": 2592,
+          "XNOR": 273
+        },
+        "W adders": {
+          "XOR": 17030,
+          "Gates": 22080,
+          "AND": 4416,
+          "XNOR": 634
+        },
+        "T1 adders": {
+          "XOR": 16421,
+          "Gates": 32418,
+          "XNOR": 8495,
+          "AND": 7473,
+          "NOT": 29
+        },
+        "T2 + T1 fused adders": {
+          "XOR": 9658,
+          "Gates": 19022,
+          "XNOR": 5553,
+          "NOT": 1,
+          "AND": 3810
+        },
+        "d + T1 adders": {
+          "XNOR": 2805,
+          "Gates": 9404,
+          "AND": 1948,
+          "XOR": 4641,
+          "NOT": 10
+        },
+        "Sigma1": {
+          "XNOR": 1992,
+          "Gates": 4032,
+          "XOR": 2040
+        },
+        "Sigma0": {
+          "XNOR": 274,
+          "Gates": 4032,
+          "XOR": 3758
+        },
+        "Ch": {
+          "NOT": 14,
+          "Gates": 5902,
+          "AND": 1984,
+          "XOR": 2945,
+          "XNOR": 959
+        },
+        "Maj": {
+          "NOT": 1,
+          "Gates": 7841,
+          "AND": 1984,
+          "XOR": 3897,
+          "XNOR": 1959
+        },
+        "feed-forward fused": {
+          "AND": 152,
+          "Gates": 525,
+          "XOR": 248,
+          "XNOR": 125
+        },
+        "feed-forward adders": {
+          "XOR": 83,
+          "Gates": 436,
+          "AND": 176,
+          "XNOR": 168,
+          "NOT": 9
+        },
+        "interface": {
+          "NOT": 4,
+          "Gates": 4
+        }
+      },
+      "round_choices": [
+        "negated",
+        "negated",
+        "presum",
+        "presum",
+        "negated",
+        "negated",
+        "fold-h",
+        "negated",
+        "fold-h",
+        "flat",
+        "flat",
+        "negated",
+        "fold-h",
+        "negated",
+        "flat",
+        "fold-h",
+        "negated",
+        "negated",
+        "flat",
+        "fold-h",
+        "negated",
+        "flat",
+        "fold-h",
+        "negated",
+        "flat",
+        "flat",
+        "fold-h",
+        "negated",
+        "flat",
+        "flat",
+        "flat",
+        "flat",
+        "flat",
+        "fold-h",
+        "fold-h",
+        "flat",
+        "fold-h",
+        "negated",
+        "flat",
+        "flat",
+        "negated",
+        "flat",
+        "fold-h",
+        "negated",
+        "flat",
+        "fold-h",
+        "flat",
+        "fold-h",
+        "flat",
+        "fold-h",
+        "fold-h",
+        "flat",
+        "flat",
+        "flat",
+        "negated",
+        "negated",
+        "negated",
+        "negated",
+        "fold-h",
+        "fold-h",
+        "negated",
+        "flat",
+        "negated",
+        "negated"
+      ],
+      "const_uses": 0,
+      "slp_sha256": "fd38772522994e014f11ee7f6f8b3384abbaa6ccb10c60f8a94d532aac16b043",
+      "verification": {
+        "status": "PASS",
+        "fips_reference_vectors": 899,
+        "independent_vectors": 771,
+        "hashlib_messages": 128
+      },
+      "delta_from_baseline": {
+        "AND": 1,
+        "XOR": 1196,
+        "XNOR": -1424,
+        "NOT": 13,
+        "Gates": -214,
+        "Gate-depth": -25,
+        "AND-depth": 0
+      }
+    },
+    {
+      "id": "000",
+      "variable_iv": true,
+      "configuration": {
+        "strategy": "adaptive-v3",
+        "dickson": false,
+        "fusion": false,
+        "t1_options": [
+          "flat",
+          "fold-w",
+          "fold-h",
+          "presum"
+        ]
+      },
+      "metrics": {
+        "AND": 22317,
+        "XOR": 67286,
+        "XNOR": 24797,
+        "NOT": 0,
+        "Gates": 114400,
+        "Gate-depth": 5139,
+        "AND-depth": 1607
+      },
+      "components": {
+        "sigma0": {
+          "XOR": 2534,
+          "Gates": 2928,
+          "XNOR": 394
+        },
+        "sigma1": {
+          "XOR": 2063,
+          "Gates": 2592,
+          "XNOR": 529
+        },
+        "W adders": {
+          "XOR": 16406,
+          "Gates": 22080,
+          "AND": 4416,
+          "XNOR": 1258
+        },
+        "Sigma1": {
+          "XOR": 2127,
+          "Gates": 4096,
+          "XNOR": 1969
+        },
+        "Ch": {
+          "XOR": 3137,
+          "Gates": 6144,
+          "AND": 2048,
+          "XNOR": 959
+        },
+        "Sigma0": {
+          "XOR": 4000,
+          "Gates": 4096,
+          "XNOR": 96
+        },
+        "Maj": {
+          "XOR": 4177,
+          "Gates": 8192,
+          "AND": 2048,
+          "XNOR": 1967
+        },
+        "T1 adders": {
+          "XOR": 16815,
+          "Gates": 33600,
+          "AND": 7669,
+          "XNOR": 9116
+        },
+        "T2 + T1 fused adders": {
+          "XOR": 9951,
+          "Gates": 19584,
+          "AND": 3904,
+          "XNOR": 5729
+        },
+        "d + T1 adders": {
+          "XOR": 5180,
+          "Gates": 9856,
+          "AND": 1984,
+          "XNOR": 2692
+        },
+        "feed-forward adders": {
+          "XOR": 896,
+          "Gates": 1232,
+          "AND": 248,
+          "XNOR": 88
+        }
+      },
+      "round_choices": [
+        "fold-h",
+        "flat",
+        "flat",
+        "flat",
+        "flat",
+        "flat",
+        "fold-h",
+        "flat",
+        "fold-h",
+        "flat",
+        "flat",
+        "flat",
+        "fold-h",
+        "flat",
+        "flat",
+        "fold-h",
+        "flat",
+        "flat",
+        "flat",
+        "fold-h",
+        "flat",
+        "flat",
+        "fold-h",
+        "flat",
+        "flat",
+        "flat",
+        "fold-h",
+        "flat",
+        "flat",
+        "flat",
+        "flat",
+        "flat",
+        "flat",
+        "fold-h",
+        "fold-h",
+        "flat",
+        "fold-h",
+        "flat",
+        "flat",
+        "flat",
+        "flat",
+        "flat",
+        "fold-h",
+        "flat",
+        "flat",
+        "fold-h",
+        "flat",
+        "fold-h",
+        "flat",
+        "fold-h",
+        "fold-h",
+        "flat",
+        "flat",
+        "flat",
+        "flat",
+        "flat",
+        "flat",
+        "flat",
+        "fold-h",
+        "fold-h",
+        "flat",
+        "flat",
+        "flat",
+        "flat"
+      ],
+      "const_uses": 0,
+      "slp_sha256": "16966aae1c664f5f1cafd4c4d24f418b0f135ce2ab243fffe2dec2755d861a57",
+      "verification": {
+        "status": "PASS",
+        "fips_reference_vectors": 2042,
+        "independent_vectors": 1027,
+        "hashlib_messages": 128
+      },
+      "delta_from_baseline": {
+        "AND": 0,
+        "XOR": 0,
+        "XNOR": 0,
+        "NOT": 0,
+        "Gates": 0,
+        "Gate-depth": 0,
+        "AND-depth": 0
+      },
+      "marginal_effects": {}
+    },
+    {
+      "id": "001",
+      "variable_iv": true,
+      "configuration": {
+        "strategy": "adaptive-v3",
+        "dickson": false,
+        "fusion": "last",
+        "t1_options": [
+          "flat",
+          "fold-w",
+          "fold-h",
+          "presum"
+        ]
+      },
+      "metrics": {
+        "AND": 22316,
+        "XOR": 67259,
+        "XNOR": 24823,
+        "NOT": 0,
+        "Gates": 114398,
+        "Gate-depth": 5137,
+        "AND-depth": 1607
+      },
+      "components": {
+        "sigma0": {
+          "XOR": 2534,
+          "Gates": 2928,
+          "XNOR": 394
+        },
+        "sigma1": {
+          "XOR": 2063,
+          "Gates": 2592,
+          "XNOR": 529
+        },
+        "W adders": {
+          "XOR": 16406,
+          "Gates": 22080,
+          "AND": 4416,
+          "XNOR": 1258
+        },
+        "Sigma1": {
+          "XOR": 2127,
+          "Gates": 4096,
+          "XNOR": 1969
+        },
+        "Ch": {
+          "XOR": 3137,
+          "Gates": 6144,
+          "AND": 2048,
+          "XNOR": 959
+        },
+        "Sigma0": {
+          "XOR": 4003,
+          "Gates": 4096,
+          "XNOR": 93
+        },
+        "Maj": {
+          "XOR": 4174,
+          "Gates": 8192,
+          "AND": 2048,
+          "XNOR": 1970
+        },
+        "T1 adders": {
+          "XOR": 16815,
+          "Gates": 33600,
+          "AND": 7669,
+          "XNOR": 9116
+        },
+        "T2 + T1 fused adders": {
+          "XOR": 9798,
+          "Gates": 19278,
+          "AND": 3843,
+          "XNOR": 5637
+        },
+        "d + T1 adders": {
+          "XOR": 5103,
+          "Gates": 9702,
+          "AND": 1953,
+          "XNOR": 2646
+        },
+        "feed-forward fused": {
+          "XNOR": 202,
+          "Gates": 766,
+          "XOR": 411,
+          "AND": 153
+        },
+        "feed-forward adders": {
+          "XOR": 688,
+          "Gates": 924,
+          "AND": 186,
+          "XNOR": 50
+        }
+      },
+      "round_choices": [
+        "fold-h",
+        "flat",
+        "flat",
+        "flat",
+        "flat",
+        "flat",
+        "fold-h",
+        "flat",
+        "fold-h",
+        "flat",
+        "flat",
+        "flat",
+        "fold-h",
+        "flat",
+        "flat",
+        "fold-h",
+        "flat",
+        "flat",
+        "flat",
+        "fold-h",
+        "flat",
+        "flat",
+        "fold-h",
+        "flat",
+        "flat",
+        "flat",
+        "fold-h",
+        "flat",
+        "flat",
+        "flat",
+        "flat",
+        "flat",
+        "flat",
+        "fold-h",
+        "fold-h",
+        "flat",
+        "fold-h",
+        "flat",
+        "flat",
+        "flat",
+        "flat",
+        "flat",
+        "fold-h",
+        "flat",
+        "flat",
+        "fold-h",
+        "flat",
+        "fold-h",
+        "flat",
+        "fold-h",
+        "fold-h",
+        "flat",
+        "flat",
+        "flat",
+        "flat",
+        "flat",
+        "flat",
+        "flat",
+        "fold-h",
+        "fold-h",
+        "flat",
+        "flat",
+        "flat",
+        "flat"
+      ],
+      "const_uses": 0,
+      "slp_sha256": "883f10c535a61f759e400897f84801f69042b808d86fbd80125ede701d4f439b",
+      "verification": {
+        "status": "PASS",
+        "fips_reference_vectors": 2042,
+        "independent_vectors": 1027,
+        "hashlib_messages": 128
+      },
+      "delta_from_baseline": {
+        "AND": -1,
+        "XOR": -27,
+        "XNOR": 26,
+        "NOT": 0,
+        "Gates": -2,
+        "Gate-depth": -2,
+        "AND-depth": 0
+      },
+      "marginal_effects": {
+        "fusion": {
+          "AND": -1,
+          "XOR": -27,
+          "XNOR": 26,
+          "NOT": 0,
+          "Gates": -2,
+          "Gate-depth": -2,
+          "AND-depth": 0
+        }
+      }
+    },
+    {
+      "id": "010",
+      "variable_iv": true,
+      "configuration": {
+        "strategy": "adaptive-v3",
+        "dickson": false,
+        "fusion": false,
+        "t1_options": [
+          "flat",
+          "fold-w",
+          "fold-h",
+          "presum",
+          "rail-k",
+          "rail2-k"
+        ]
+      },
+      "metrics": {
+        "AND": 22290,
+        "XOR": 67937,
+        "XNOR": 24176,
+        "NOT": 37,
+        "Gates": 114440,
+        "Gate-depth": 5179,
+        "AND-depth": 1607
+      },
+      "components": {
+        "sigma0": {
+          "XOR": 2766,
+          "Gates": 2928,
+          "XNOR": 162
+        },
+        "sigma1": {
+          "XOR": 2351,
+          "Gates": 2592,
+          "XNOR": 241
+        },
+        "W adders": {
+          "XOR": 17065,
+          "Gates": 22080,
+          "AND": 4416,
+          "XNOR": 599
+        },
+        "Sigma1": {
+          "XOR": 2147,
+          "Gates": 4096,
+          "XNOR": 1949
+        },
+        "Ch": {
+          "XOR": 3086,
+          "Gates": 6144,
+          "AND": 2048,
+          "XNOR": 1010
+        },
+        "Sigma0": {
+          "XOR": 4003,
+          "Gates": 4096,
+          "XNOR": 93
+        },
+        "Maj": {
+          "XOR": 4192,
+          "Gates": 8192,
+          "AND": 2048,
+          "XNOR": 1952
+        },
+        "T1 adders": {
+          "XOR": 16430,
+          "Gates": 33640,
+          "AND": 7642,
+          "XNOR": 9531,
+          "NOT": 37
+        },
+        "T2 + T1 fused adders": {
+          "XOR": 9926,
+          "Gates": 19584,
+          "AND": 3904,
+          "XNOR": 5754
+        },
+        "d + T1 adders": {
+          "XOR": 5086,
+          "Gates": 9856,
+          "AND": 1984,
+          "XNOR": 2786
+        },
+        "feed-forward adders": {
+          "XOR": 885,
+          "Gates": 1232,
+          "AND": 248,
+          "XNOR": 99
+        }
+      },
+      "round_choices": [
+        "fold-h",
+        "rail-k",
+        "flat",
+        "rail-k",
+        "flat",
+        "rail-k",
+        "fold-h",
+        "rail-k",
+        "fold-h",
+        "rail-k",
+        "rail2-k",
+        "flat",
+        "fold-h",
+        "rail2-k",
+        "flat",
+        "fold-h",
+        "rail-k",
+        "rail2-k",
+        "rail2-k",
+        "fold-h",
+        "flat",
+        "rail2-k",
+        "fold-h",
+        "rail2-k",
+        "rail2-k",
+        "rail-k",
+        "fold-h",
+        "flat",
+        "flat",
+        "flat",
+        "rail-k",
+        "flat",
+        "rail-k",
+        "fold-h",
+        "fold-h",
+        "flat",
+        "fold-h",
+        "flat",
+        "rail2-k",
+        "rail-k",
+        "rail-k",
+        "flat",
+        "fold-h",
+        "flat",
+        "rail-k",
+        "fold-h",
+        "rail-k",
+        "fold-h",
+        "rail2-k",
+        "fold-h",
+        "fold-h",
+        "rail-k",
+        "flat",
+        "rail2-k",
+        "flat",
+        "flat",
+        "rail2-k",
+        "flat",
+        "fold-h",
+        "fold-h",
+        "rail2-k",
+        "flat",
+        "flat",
+        "rail2-k"
+      ],
+      "const_uses": 0,
+      "slp_sha256": "f69675b751bdb7ed336175c497caab412498c0e41d91b4be1422e29f49ec4562",
+      "verification": {
+        "status": "PASS",
+        "fips_reference_vectors": 2042,
+        "independent_vectors": 1027,
+        "hashlib_messages": 128
+      },
+      "delta_from_baseline": {
+        "AND": -27,
+        "XOR": 651,
+        "XNOR": -621,
+        "NOT": 37,
+        "Gates": 40,
+        "Gate-depth": 40,
+        "AND-depth": 0
+      },
+      "marginal_effects": {
+        "rail": {
+          "AND": -27,
+          "XOR": 651,
+          "XNOR": -621,
+          "NOT": 37,
+          "Gates": 40,
+          "Gate-depth": 40,
+          "AND-depth": 0
+        }
+      }
+    },
+    {
+      "id": "011",
+      "variable_iv": true,
+      "configuration": {
+        "strategy": "adaptive-v3",
+        "dickson": false,
+        "fusion": "last",
+        "t1_options": [
+          "flat",
+          "fold-w",
+          "fold-h",
+          "presum",
+          "rail-k",
+          "rail2-k"
+        ]
+      },
+      "metrics": {
+        "AND": 22289,
+        "XOR": 67902,
+        "XNOR": 24210,
+        "NOT": 37,
+        "Gates": 114438,
+        "Gate-depth": 5177,
+        "AND-depth": 1607
+      },
+      "components": {
+        "sigma0": {
+          "XOR": 2766,
+          "Gates": 2928,
+          "XNOR": 162
+        },
+        "sigma1": {
+          "XOR": 2351,
+          "Gates": 2592,
+          "XNOR": 241
+        },
+        "W adders": {
+          "XOR": 17065,
+          "Gates": 22080,
+          "AND": 4416,
+          "XNOR": 599
+        },
+        "Sigma1": {
+          "XOR": 2147,
+          "Gates": 4096,
+          "XNOR": 1949
+        },
+        "Ch": {
+          "XOR": 3086,
+          "Gates": 6144,
+          "AND": 2048,
+          "XNOR": 1010
+        },
+        "Sigma0": {
+          "XOR": 4006,
+          "Gates": 4096,
+          "XNOR": 90
+        },
+        "Maj": {
+          "XOR": 4189,
+          "Gates": 8192,
+          "AND": 2048,
+          "XNOR": 1955
+        },
+        "T1 adders": {
+          "XOR": 16430,
+          "Gates": 33640,
+          "AND": 7642,
+          "XNOR": 9531,
+          "NOT": 37
+        },
+        "T2 + T1 fused adders": {
+          "XOR": 9772,
+          "Gates": 19278,
+          "AND": 3843,
+          "XNOR": 5663
+        },
+        "d + T1 adders": {
+          "XOR": 5004,
+          "Gates": 9702,
+          "AND": 1953,
+          "XNOR": 2745
+        },
+        "feed-forward fused": {
+          "XOR": 406,
+          "Gates": 766,
+          "XNOR": 207,
+          "AND": 153
+        },
+        "feed-forward adders": {
+          "XOR": 680,
+          "Gates": 924,
+          "AND": 186,
+          "XNOR": 58
+        }
+      },
+      "round_choices": [
+        "fold-h",
+        "rail-k",
+        "flat",
+        "rail-k",
+        "flat",
+        "rail-k",
+        "fold-h",
+        "rail-k",
+        "fold-h",
+        "rail-k",
+        "rail2-k",
+        "flat",
+        "fold-h",
+        "rail2-k",
+        "flat",
+        "fold-h",
+        "rail-k",
+        "rail2-k",
+        "rail2-k",
+        "fold-h",
+        "flat",
+        "rail2-k",
+        "fold-h",
+        "rail2-k",
+        "rail2-k",
+        "rail-k",
+        "fold-h",
+        "flat",
+        "flat",
+        "flat",
+        "rail-k",
+        "flat",
+        "rail-k",
+        "fold-h",
+        "fold-h",
+        "flat",
+        "fold-h",
+        "flat",
+        "rail2-k",
+        "rail-k",
+        "rail-k",
+        "flat",
+        "fold-h",
+        "flat",
+        "rail-k",
+        "fold-h",
+        "rail-k",
+        "fold-h",
+        "rail2-k",
+        "fold-h",
+        "fold-h",
+        "rail-k",
+        "flat",
+        "rail2-k",
+        "flat",
+        "flat",
+        "rail2-k",
+        "flat",
+        "fold-h",
+        "fold-h",
+        "rail2-k",
+        "flat",
+        "flat",
+        "rail2-k"
+      ],
+      "const_uses": 0,
+      "slp_sha256": "fe12f687ccf2b6197a35d057a3671dcb6b3deb5318aef624cbeda736abb3d6ec",
+      "verification": {
+        "status": "PASS",
+        "fips_reference_vectors": 2042,
+        "independent_vectors": 1027,
+        "hashlib_messages": 128
+      },
+      "delta_from_baseline": {
+        "AND": -28,
+        "XOR": 616,
+        "XNOR": -587,
+        "NOT": 37,
+        "Gates": 38,
+        "Gate-depth": 38,
+        "AND-depth": 0
+      },
+      "marginal_effects": {
+        "rail": {
+          "AND": -27,
+          "XOR": 643,
+          "XNOR": -613,
+          "NOT": 37,
+          "Gates": 40,
+          "Gate-depth": 40,
+          "AND-depth": 0
+        },
+        "fusion": {
+          "AND": -1,
+          "XOR": -35,
+          "XNOR": 34,
+          "NOT": 0,
+          "Gates": -2,
+          "Gate-depth": -2,
+          "AND-depth": 0
+        }
+      }
+    },
+    {
+      "id": "100",
+      "variable_iv": true,
+      "configuration": {
+        "strategy": "adaptive-v3",
+        "dickson": false,
+        "fusion": false,
+        "t1_options": [
+          "flat",
+          "fold-w",
+          "fold-h",
+          "presum",
+          "negated",
+          "negated-fold-h",
+          "negated-presum"
+        ]
+      },
+      "metrics": {
+        "AND": 22298,
+        "XOR": 68809,
+        "XNOR": 23069,
+        "NOT": 456,
+        "Gates": 114632,
+        "Gate-depth": 5138,
+        "AND-depth": 1607
+      },
+      "components": {
+        "sigma0": {
+          "XOR": 2769,
+          "Gates": 2928,
+          "XNOR": 159
+        },
+        "sigma1": {
+          "XOR": 2404,
+          "Gates": 2592,
+          "XNOR": 188
+        },
+        "W adders": {
+          "XOR": 17234,
+          "Gates": 22080,
+          "AND": 4416,
+          "XNOR": 430
+        },
+        "Sigma1": {
+          "XOR": 2257,
+          "Gates": 4096,
+          "XNOR": 1839
+        },
+        "Ch": {
+          "XOR": 2905,
+          "Gates": 6324,
+          "AND": 2048,
+          "NOT": 180,
+          "XNOR": 1191
+        },
+        "Sigma0": {
+          "XOR": 4003,
+          "Gates": 4096,
+          "XNOR": 93
+        },
+        "Maj": {
+          "XOR": 4215,
+          "Gates": 8192,
+          "AND": 2048,
+          "XNOR": 1929
+        },
+        "T1 adders": {
+          "XOR": 17095,
+          "Gates": 33652,
+          "AND": 7650,
+          "XNOR": 8631,
+          "NOT": 276
+        },
+        "T2 + T1 fused adders": {
+          "XOR": 9890,
+          "Gates": 19584,
+          "AND": 3904,
+          "XNOR": 5790
+        },
+        "d + T1 adders": {
+          "XOR": 5147,
+          "Gates": 9856,
+          "AND": 1984,
+          "XNOR": 2725
+        },
+        "feed-forward adders": {
+          "XOR": 890,
+          "Gates": 1232,
+          "AND": 248,
+          "XNOR": 94
+        }
+      },
+      "round_choices": [
+        "fold-h",
+        "flat",
+        "negated-fold-h",
+        "negated",
+        "negated-fold-h",
+        "negated",
+        "fold-h",
+        "negated",
+        "fold-h",
+        "flat",
+        "flat",
+        "negated-fold-h",
+        "fold-h",
+        "negated",
+        "negated-fold-h",
+        "fold-h",
+        "negated",
+        "negated",
+        "flat",
+        "fold-h",
+        "negated-fold-h",
+        "flat",
+        "fold-h",
+        "negated",
+        "flat",
+        "flat",
+        "fold-h",
+        "negated-fold-h",
+        "negated-fold-h",
+        "negated-fold-h",
+        "flat",
+        "negated-fold-h",
+        "flat",
+        "fold-h",
+        "fold-h",
+        "negated-fold-h",
+        "fold-h",
+        "negated-fold-h",
+        "flat",
+        "flat",
+        "negated",
+        "negated-fold-h",
+        "fold-h",
+        "negated-fold-h",
+        "flat",
+        "fold-h",
+        "flat",
+        "fold-h",
+        "flat",
+        "fold-h",
+        "fold-h",
+        "flat",
+        "negated-fold-h",
+        "flat",
+        "negated-fold-h",
+        "negated-fold-h",
+        "negated",
+        "negated-fold-h",
+        "fold-h",
+        "fold-h",
+        "negated",
+        "negated-fold-h",
+        "negated-fold-h",
+        "negated"
+      ],
+      "const_uses": 0,
+      "slp_sha256": "81e8e955c9aff2aaadebeb4abfc2d2acce9ba8c1ac8f15ec2084eec91e7faa55",
+      "verification": {
+        "status": "PASS",
+        "fips_reference_vectors": 2042,
+        "independent_vectors": 1027,
+        "hashlib_messages": 128
+      },
+      "delta_from_baseline": {
+        "AND": -19,
+        "XOR": 1523,
+        "XNOR": -1728,
+        "NOT": 456,
+        "Gates": 232,
+        "Gate-depth": -1,
+        "AND-depth": 0
+      },
+      "marginal_effects": {
+        "complement": {
+          "AND": -19,
+          "XOR": 1523,
+          "XNOR": -1728,
+          "NOT": 456,
+          "Gates": 232,
+          "Gate-depth": -1,
+          "AND-depth": 0
+        }
+      }
+    },
+    {
+      "id": "101",
+      "variable_iv": true,
+      "configuration": {
+        "strategy": "adaptive-v3",
+        "dickson": false,
+        "fusion": "last",
+        "t1_options": [
+          "flat",
+          "fold-w",
+          "fold-h",
+          "presum",
+          "negated",
+          "negated-fold-h",
+          "negated-presum"
+        ]
+      },
+      "metrics": {
+        "AND": 22297,
+        "XOR": 68788,
+        "XNOR": 23089,
+        "NOT": 456,
+        "Gates": 114630,
+        "Gate-depth": 5136,
+        "AND-depth": 1607
+      },
+      "components": {
+        "sigma0": {
+          "XOR": 2769,
+          "Gates": 2928,
+          "XNOR": 159
+        },
+        "sigma1": {
+          "XOR": 2404,
+          "Gates": 2592,
+          "XNOR": 188
+        },
+        "W adders": {
+          "XOR": 17234,
+          "Gates": 22080,
+          "AND": 4416,
+          "XNOR": 430
+        },
+        "Sigma1": {
+          "XOR": 2257,
+          "Gates": 4096,
+          "XNOR": 1839
+        },
+        "Ch": {
+          "XOR": 2905,
+          "Gates": 6324,
+          "AND": 2048,
+          "NOT": 180,
+          "XNOR": 1191
+        },
+        "Sigma0": {
+          "XOR": 4003,
+          "Gates": 4096,
+          "XNOR": 93
+        },
+        "Maj": {
+          "XOR": 4215,
+          "Gates": 8192,
+          "AND": 2048,
+          "XNOR": 1929
+        },
+        "T1 adders": {
+          "XOR": 17095,
+          "Gates": 33652,
+          "AND": 7650,
+          "XNOR": 8631,
+          "NOT": 276
+        },
+        "T2 + T1 fused adders": {
+          "XOR": 9737,
+          "Gates": 19278,
+          "AND": 3843,
+          "XNOR": 5698
+        },
+        "d + T1 adders": {
+          "XOR": 5070,
+          "Gates": 9702,
+          "AND": 1953,
+          "XNOR": 2679
+        },
+        "feed-forward fused": {
+          "XOR": 420,
+          "Gates": 766,
+          "XNOR": 193,
+          "AND": 153
+        },
+        "feed-forward adders": {
+          "XOR": 679,
+          "Gates": 924,
+          "AND": 186,
+          "XNOR": 59
+        }
+      },
+      "round_choices": [
+        "fold-h",
+        "flat",
+        "negated-fold-h",
+        "negated",
+        "negated-fold-h",
+        "negated",
+        "fold-h",
+        "negated",
+        "fold-h",
+        "flat",
+        "flat",
+        "negated-fold-h",
+        "fold-h",
+        "negated",
+        "negated-fold-h",
+        "fold-h",
+        "negated",
+        "negated",
+        "flat",
+        "fold-h",
+        "negated-fold-h",
+        "flat",
+        "fold-h",
+        "negated",
+        "flat",
+        "flat",
+        "fold-h",
+        "negated-fold-h",
+        "negated-fold-h",
+        "negated-fold-h",
+        "flat",
+        "negated-fold-h",
+        "flat",
+        "fold-h",
+        "fold-h",
+        "negated-fold-h",
+        "fold-h",
+        "negated-fold-h",
+        "flat",
+        "flat",
+        "negated",
+        "negated-fold-h",
+        "fold-h",
+        "negated-fold-h",
+        "flat",
+        "fold-h",
+        "flat",
+        "fold-h",
+        "flat",
+        "fold-h",
+        "fold-h",
+        "flat",
+        "negated-fold-h",
+        "flat",
+        "negated-fold-h",
+        "negated-fold-h",
+        "negated",
+        "negated-fold-h",
+        "fold-h",
+        "fold-h",
+        "negated",
+        "negated-fold-h",
+        "negated-fold-h",
+        "negated"
+      ],
+      "const_uses": 0,
+      "slp_sha256": "c4fa7f81494e05563fe5d226bdb41f15e436e16e458942fc04a28531e9317b4b",
+      "verification": {
+        "status": "PASS",
+        "fips_reference_vectors": 2042,
+        "independent_vectors": 1027,
+        "hashlib_messages": 128
+      },
+      "delta_from_baseline": {
+        "AND": -20,
+        "XOR": 1502,
+        "XNOR": -1708,
+        "NOT": 456,
+        "Gates": 230,
+        "Gate-depth": -3,
+        "AND-depth": 0
+      },
+      "marginal_effects": {
+        "complement": {
+          "AND": -19,
+          "XOR": 1529,
+          "XNOR": -1734,
+          "NOT": 456,
+          "Gates": 232,
+          "Gate-depth": -1,
+          "AND-depth": 0
+        },
+        "fusion": {
+          "AND": -1,
+          "XOR": -21,
+          "XNOR": 20,
+          "NOT": 0,
+          "Gates": -2,
+          "Gate-depth": -2,
+          "AND-depth": 0
+        }
+      }
+    },
+    {
+      "id": "110",
+      "variable_iv": true,
+      "configuration": {
+        "strategy": "adaptive-v3",
+        "dickson": false,
+        "fusion": false,
+        "t1_options": [
+          "flat",
+          "fold-w",
+          "fold-h",
+          "presum",
+          "negated",
+          "negated-fold-h",
+          "negated-presum",
+          "rail-k",
+          "negated-rail-k",
+          "rail2-k",
+          "negated-rail2-k"
+        ]
+      },
+      "metrics": {
+        "AND": 22271,
+        "XOR": 69286,
+        "XNOR": 22734,
+        "NOT": 493,
+        "Gates": 114784,
+        "Gate-depth": 5178,
+        "AND-depth": 1607
+      },
+      "components": {
+        "sigma0": {
+          "XOR": 2912,
+          "Gates": 2928,
+          "XNOR": 16
+        },
+        "sigma1": {
+          "XOR": 2574,
+          "Gates": 2592,
+          "XNOR": 18
+        },
+        "W adders": {
+          "XOR": 17617,
+          "Gates": 22080,
+          "AND": 4416,
+          "XNOR": 47
+        },
+        "Sigma1": {
+          "XOR": 2330,
+          "Gates": 4096,
+          "XNOR": 1766
+        },
+        "Ch": {
+          "XOR": 3008,
+          "Gates": 6292,
+          "AND": 2048,
+          "NOT": 148,
+          "XNOR": 1088
+        },
+        "Sigma0": {
+          "XOR": 4000,
+          "Gates": 4096,
+          "XNOR": 96
+        },
+        "Maj": {
+          "XOR": 4148,
+          "Gates": 8192,
+          "AND": 2048,
+          "XNOR": 1996
+        },
+        "T1 adders": {
+          "XOR": 16706,
+          "Gates": 33836,
+          "AND": 7623,
+          "XNOR": 9162,
+          "NOT": 345
+        },
+        "T2 + T1 fused adders": {
+          "XOR": 9998,
+          "Gates": 19584,
+          "AND": 3904,
+          "XNOR": 5682
+        },
+        "d + T1 adders": {
+          "XOR": 5093,
+          "Gates": 9856,
+          "AND": 1984,
+          "XNOR": 2779
+        },
+        "feed-forward adders": {
+          "XOR": 900,
+          "Gates": 1232,
+          "AND": 248,
+          "XNOR": 84
+        }
+      },
+      "round_choices": [
+        "fold-h",
+        "rail-k",
+        "negated-fold-h",
+        "negated-rail2-k",
+        "negated-fold-h",
+        "negated-rail2-k",
+        "fold-h",
+        "negated-rail2-k",
+        "fold-h",
+        "rail-k",
+        "rail2-k",
+        "negated-fold-h",
+        "fold-h",
+        "negated-rail-k",
+        "negated-fold-h",
+        "fold-h",
+        "negated-rail2-k",
+        "negated-rail-k",
+        "negated-rail-k",
+        "fold-h",
+        "negated-fold-h",
+        "rail2-k",
+        "fold-h",
+        "negated-rail-k",
+        "rail2-k",
+        "rail-k",
+        "fold-h",
+        "negated-fold-h",
+        "negated-fold-h",
+        "negated-fold-h",
+        "rail-k",
+        "negated-fold-h",
+        "rail-k",
+        "fold-h",
+        "fold-h",
+        "negated-fold-h",
+        "fold-h",
+        "negated-fold-h",
+        "rail2-k",
+        "rail-k",
+        "negated-rail2-k",
+        "negated-fold-h",
+        "fold-h",
+        "negated-fold-h",
+        "rail-k",
+        "fold-h",
+        "rail-k",
+        "fold-h",
+        "rail2-k",
+        "fold-h",
+        "fold-h",
+        "negated-rail2-k",
+        "negated-fold-h",
+        "rail2-k",
+        "negated-fold-h",
+        "negated-fold-h",
+        "negated-rail-k",
+        "negated-fold-h",
+        "fold-h",
+        "fold-h",
+        "negated-rail-k",
+        "negated-fold-h",
+        "negated-fold-h",
+        "negated-rail-k"
+      ],
+      "const_uses": 0,
+      "slp_sha256": "8c23586484ec912312aba98cda03b573248c588d596717fe43eaab05b846f861",
+      "verification": {
+        "status": "PASS",
+        "fips_reference_vectors": 2042,
+        "independent_vectors": 1027,
+        "hashlib_messages": 128
+      },
+      "delta_from_baseline": {
+        "AND": -46,
+        "XOR": 2000,
+        "XNOR": -2063,
+        "NOT": 493,
+        "Gates": 384,
+        "Gate-depth": 39,
+        "AND-depth": 0
+      },
+      "marginal_effects": {
+        "complement": {
+          "AND": -19,
+          "XOR": 1349,
+          "XNOR": -1442,
+          "NOT": 456,
+          "Gates": 344,
+          "Gate-depth": -1,
+          "AND-depth": 0
+        },
+        "rail": {
+          "AND": -27,
+          "XOR": 477,
+          "XNOR": -335,
+          "NOT": 37,
+          "Gates": 152,
+          "Gate-depth": 40,
+          "AND-depth": 0
+        }
+      }
+    },
+    {
+      "id": "111",
+      "variable_iv": true,
+      "configuration": {
+        "strategy": "adaptive-v3",
+        "dickson": false,
+        "fusion": "last",
+        "t1_options": [
+          "flat",
+          "fold-w",
+          "fold-h",
+          "presum",
+          "negated",
+          "negated-fold-h",
+          "negated-presum",
+          "rail-k",
+          "negated-rail-k",
+          "rail2-k",
+          "negated-rail2-k"
+        ]
+      },
+      "metrics": {
+        "AND": 22270,
+        "XOR": 69289,
+        "XNOR": 22730,
+        "NOT": 493,
+        "Gates": 114782,
+        "Gate-depth": 5177,
+        "AND-depth": 1607
+      },
+      "components": {
+        "sigma0": {
+          "XOR": 2912,
+          "Gates": 2928,
+          "XNOR": 16
+        },
+        "sigma1": {
+          "XOR": 2574,
+          "Gates": 2592,
+          "XNOR": 18
+        },
+        "W adders": {
+          "XOR": 17617,
+          "Gates": 22080,
+          "AND": 4416,
+          "XNOR": 47
+        },
+        "Sigma1": {
+          "XOR": 2330,
+          "Gates": 4096,
+          "XNOR": 1766
+        },
+        "Ch": {
+          "XOR": 3008,
+          "Gates": 6292,
+          "AND": 2048,
+          "NOT": 148,
+          "XNOR": 1088
+        },
+        "Sigma0": {
+          "XOR": 4003,
+          "Gates": 4096,
+          "XNOR": 93
+        },
+        "Maj": {
+          "XOR": 4145,
+          "Gates": 8192,
+          "AND": 2048,
+          "XNOR": 1999
+        },
+        "T1 adders": {
+          "XOR": 16706,
+          "Gates": 33836,
+          "AND": 7623,
+          "XNOR": 9162,
+          "NOT": 345
+        },
+        "T2 + T1 fused adders": {
+          "XOR": 9855,
+          "Gates": 19278,
+          "AND": 3843,
+          "XNOR": 5580
+        },
+        "d + T1 adders": {
+          "XOR": 5020,
+          "Gates": 9702,
+          "AND": 1953,
+          "XNOR": 2729
+        },
+        "feed-forward fused": {
+          "XNOR": 183,
+          "Gates": 766,
+          "XOR": 430,
+          "AND": 153
+        },
+        "feed-forward adders": {
+          "XOR": 689,
+          "Gates": 924,
+          "AND": 186,
+          "XNOR": 49
+        }
+      },
+      "round_choices": [
+        "fold-h",
+        "rail-k",
+        "negated-fold-h",
+        "negated-rail2-k",
+        "negated-fold-h",
+        "negated-rail2-k",
+        "fold-h",
+        "negated-rail2-k",
+        "fold-h",
+        "rail-k",
+        "rail2-k",
+        "negated-fold-h",
+        "fold-h",
+        "negated-rail-k",
+        "negated-fold-h",
+        "fold-h",
+        "negated-rail2-k",
+        "negated-rail-k",
+        "negated-rail-k",
+        "fold-h",
+        "negated-fold-h",
+        "rail2-k",
+        "fold-h",
+        "negated-rail-k",
+        "rail2-k",
+        "rail-k",
+        "fold-h",
+        "negated-fold-h",
+        "negated-fold-h",
+        "negated-fold-h",
+        "rail-k",
+        "negated-fold-h",
+        "rail-k",
+        "fold-h",
+        "fold-h",
+        "negated-fold-h",
+        "fold-h",
+        "negated-fold-h",
+        "rail2-k",
+        "rail-k",
+        "negated-rail2-k",
+        "negated-fold-h",
+        "fold-h",
+        "negated-fold-h",
+        "rail-k",
+        "fold-h",
+        "rail-k",
+        "fold-h",
+        "rail2-k",
+        "fold-h",
+        "fold-h",
+        "negated-rail2-k",
+        "negated-fold-h",
+        "rail2-k",
+        "negated-fold-h",
+        "negated-fold-h",
+        "negated-rail-k",
+        "negated-fold-h",
+        "fold-h",
+        "fold-h",
+        "negated-rail-k",
+        "negated-fold-h",
+        "negated-fold-h",
+        "negated-rail-k"
+      ],
+      "const_uses": 0,
+      "slp_sha256": "dec7bc5c1dd5db9f8807422adb0a1d5c6de7334115fe3ce16c9b0723408a9db5",
+      "verification": {
+        "status": "PASS",
+        "fips_reference_vectors": 2042,
+        "independent_vectors": 1027,
+        "hashlib_messages": 128
+      },
+      "delta_from_baseline": {
+        "AND": -47,
+        "XOR": 2003,
+        "XNOR": -2067,
+        "NOT": 493,
+        "Gates": 382,
+        "Gate-depth": 38,
+        "AND-depth": 0
+      },
+      "marginal_effects": {
+        "complement": {
+          "AND": -19,
+          "XOR": 1387,
+          "XNOR": -1480,
+          "NOT": 456,
+          "Gates": 344,
+          "Gate-depth": 0,
+          "AND-depth": 0
+        },
+        "rail": {
+          "AND": -27,
+          "XOR": 501,
+          "XNOR": -359,
+          "NOT": 37,
+          "Gates": 152,
+          "Gate-depth": 41,
+          "AND-depth": 0
+        },
+        "fusion": {
+          "AND": -1,
+          "XOR": 3,
+          "XNOR": -4,
+          "NOT": 0,
+          "Gates": -2,
+          "Gate-depth": -1,
+          "AND-depth": 0
+        }
+      }
+    },
+    {
+      "id": "phase",
+      "variable_iv": true,
+      "configuration": {
+        "strategy": "adaptive-phase",
+        "dickson": false,
+        "fusion": "last"
+      },
+      "metrics": {
+        "AND": 22316,
+        "XOR": 68541,
+        "XNOR": 23307,
+        "NOT": 0,
+        "Gates": 114164,
+        "Gate-depth": 5136,
+        "AND-depth": 1607
+      },
+      "components": {
+        "sigma0": {
+          "XOR": 2707,
+          "Gates": 2928,
+          "XNOR": 221
+        },
+        "sigma1": {
+          "XOR": 2319,
+          "Gates": 2592,
+          "XNOR": 273
+        },
+        "W adders": {
+          "XOR": 17030,
+          "Gates": 22080,
+          "AND": 4416,
+          "XNOR": 634
+        },
+        "Sigma1": {
+          "XOR": 2161,
+          "Gates": 4096,
+          "XNOR": 1935
+        },
+        "Ch": {
+          "XOR": 3149,
+          "Gates": 6144,
+          "AND": 2048,
+          "XNOR": 947
+        },
+        "Sigma0": {
+          "XOR": 4018,
+          "Gates": 4096,
+          "XNOR": 78
+        },
+        "Maj": {
+          "XOR": 4188,
+          "Gates": 8192,
+          "AND": 2048,
+          "XNOR": 1956
+        },
+        "T1 adders": {
+          "XOR": 17117,
+          "Gates": 33366,
+          "AND": 7669,
+          "XNOR": 8580
+        },
+        "T2 + T1 fused adders": {
+          "XOR": 9703,
+          "Gates": 19278,
+          "AND": 3843,
+          "XNOR": 5732
+        },
+        "d + T1 adders": {
+          "XOR": 5019,
+          "Gates": 9702,
+          "AND": 1953,
+          "XNOR": 2730
+        },
+        "feed-forward fused": {
+          "XNOR": 173,
+          "Gates": 766,
+          "XOR": 440,
+          "AND": 153
+        },
+        "feed-forward adders": {
+          "XOR": 690,
+          "Gates": 924,
+          "AND": 186,
+          "XNOR": 48
+        }
+      },
+      "round_choices": [
+        "fold-h",
+        "flat",
+        "negated",
+        "negated",
+        "negated",
+        "negated",
+        "fold-h",
+        "negated",
+        "fold-h",
+        "flat",
+        "flat",
+        "negated",
+        "fold-h",
+        "negated",
+        "flat",
+        "fold-h",
+        "negated",
+        "negated",
+        "flat",
+        "fold-h",
+        "negated",
+        "flat",
+        "fold-h",
+        "negated",
+        "flat",
+        "flat",
+        "fold-h",
+        "negated",
+        "flat",
+        "flat",
+        "flat",
+        "flat",
+        "flat",
+        "fold-h",
+        "fold-h",
+        "flat",
+        "fold-h",
+        "negated",
+        "flat",
+        "flat",
+        "negated",
+        "flat",
+        "fold-h",
+        "negated",
+        "flat",
+        "fold-h",
+        "flat",
+        "fold-h",
+        "flat",
+        "fold-h",
+        "fold-h",
+        "flat",
+        "flat",
+        "flat",
+        "negated",
+        "negated",
+        "negated",
+        "negated",
+        "fold-h",
+        "fold-h",
+        "negated",
+        "flat",
+        "negated",
+        "negated"
+      ],
+      "const_uses": 0,
+      "slp_sha256": "878ba3f0176182704e29b05216ed4335726d7ed979f87b824b7e65efb90e460c",
+      "verification": {
+        "status": "PASS",
+        "fips_reference_vectors": 2042,
+        "independent_vectors": 1027,
+        "hashlib_messages": 128
+      },
+      "delta_from_baseline": {
+        "AND": -1,
+        "XOR": 1255,
+        "XNOR": -1490,
+        "NOT": 0,
+        "Gates": -236,
+        "Gate-depth": -3,
+        "AND-depth": 0
+      }
+    }
+  ],
+  "elapsed_seconds": 39.73288795724511
+}

@@ -1,0 +1,138 @@
+{
+  "date_utc": "2026-11-29",
+  "mockturtle_commit": "a3f817de4005ee6ae12b4dd1ffcf4a4f910691d7",
+  "driver": "src/baselines/xag_resub_converged.cpp",
+  "driver_sha256": "8346fcdb98edd06a3420b812282844216e72e240b025acfe4584b34a1d0b2400",
+  "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.5)",
+  "host_cpu": "Apple M2 Pro",
+  "os_version": "macOS 26.5.2",
+  "log": "reports/xag_resub_regenerated.log",
+  "log_sha256": "7480b44df3b55612ac29733c3f52c58ef0688712f9d03090c0c0ed18cefac5b8",
+  "results": [
+    {
+      "name": "nist_fixed512",
+      "slp_and": 22385,
+      "slp_gates": 115882,
+      "xag_init": {
+        "and": 22296,
+        "xor": 91090,
+        "nodes": 113386,
+        "and_depth": 1604,
+        "gate_depth": 5390
+      },
+      "rounds_to_convergence": 2,
+      "final": {
+        "and": 22296,
+        "xor": 87211,
+        "nodes": 109507,
+        "and_depth": 1605,
+        "gate_depth": 5327
+      },
+      "export_path": "converged_out/nist_fixed512_converged.slp",
+      "exported": {
+        "and": 22296,
+        "xor": 64740,
+        "xnor": 22475,
+        "not": 2271,
+        "total_gates": 111782
+      },
+      "sim4096_equiv": true,
+      "seed": "0x20261127",
+      "seconds": 13.545
+    },
+    {
+      "name": "v4_fixed512_a21776",
+      "slp_and": 21776,
+      "slp_gates": 111208,
+      "xag_init": {
+        "and": 21776,
+        "xor": 89338,
+        "nodes": 111114,
+        "and_depth": 1604,
+        "gate_depth": 5104
+      },
+      "rounds_to_convergence": 2,
+      "final": {
+        "and": 21776,
+        "xor": 86759,
+        "nodes": 108535,
+        "and_depth": 1604,
+        "gate_depth": 5095
+      },
+      "export_path": "converged_out/v4_fixed512_a21776_converged.slp",
+      "exported": {
+        "and": 21776,
+        "xor": 66881,
+        "xnor": 19883,
+        "not": 2485,
+        "total_gates": 111025
+      },
+      "sim4096_equiv": true,
+      "seed": "0x20261127",
+      "seconds": 12.3966
+    },
+    {
+      "name": "nist_var768",
+      "slp_and": 22632,
+      "slp_gates": 118287,
+      "xag_init": {
+        "and": 22573,
+        "xor": 93666,
+        "nodes": 116239,
+        "and_depth": 1607,
+        "gate_depth": 5458
+      },
+      "rounds_to_convergence": 2,
+      "final": {
+        "and": 22573,
+        "xor": 89789,
+        "nodes": 112362,
+        "and_depth": 1607,
+        "gate_depth": 5395
+      },
+      "export_path": "converged_out/nist_var768_converged.slp",
+      "exported": {
+        "and": 22573,
+        "xor": 67821,
+        "xnor": 21968,
+        "not": 2030,
+        "total_gates": 114392
+      },
+      "sim4096_equiv": true,
+      "seed": "0x20261127",
+      "seconds": 13.6442
+    },
+    {
+      "name": "v4_var768_a22246",
+      "slp_and": 22246,
+      "slp_gates": 114376,
+      "xag_init": {
+        "and": 22246,
+        "xor": 92053,
+        "nodes": 114299,
+        "and_depth": 1607,
+        "gate_depth": 5165
+      },
+      "rounds_to_convergence": 2,
+      "final": {
+        "and": 22246,
+        "xor": 89495,
+        "nodes": 111741,
+        "and_depth": 1607,
+        "gate_depth": 5165
+      },
+      "export_path": "converged_out/v4_var768_a22246_converged.slp",
+      "exported": {
+        "and": 22246,
+        "xor": 69816,
+        "xnor": 19679,
+        "not": 2436,
+        "total_gates": 114177
+      },
+      "sim4096_equiv": true,
+      "seed": "0x20261127",
+      "seconds": 12.8357
+    }
+  ],
+  "hash_comparison": "All four uncompressed export hashes match the historical benchmark exactly."
+}

@@ -1,0 +1,564 @@
+{
+  "schema_version": 7,
+  "generator_sha256": "ae1101d6409bfd6b1f5f2d8d978234a00e336c5e48eb6bcfc2b1170135cb2d45",
+  "dependency_sha256": {
+    "src/sha256_opt.py": "92f4b2eb837ae2f5a491d36d5930a609e44d3256915475b8085172346ddb20c0",
+    "src/sha256_verify.py": "032188ff63bf09504b5b79e7dacc93f55cbb711143bf7abcb10d1c4ca1dfbaec",
+    "src/verifier.py": "ae6f0711a4e6724efd175d58c641ef5219cd0b49a6fd05fbd34d1e33284496fb"
+  },
+  "metric_order": [
+    "AND",
+    "XOR",
+    "XNOR",
+    "NOT",
+    "Gates",
+    "AND-depth",
+    "Gate-depth"
+  ],
+  "attribution_notes": [
+    "Rows contain six sequential Fixed-IV and three sequential Variable-IV mechanism ablations; deltas are order-dependent, not standalone savings.",
+    "Supplementary Variable-IV rows preserve every historical row: r0_bypass and r63_iv4 are no-ops, but const_extract expands the adder menu and changes XOR/XNOR/NOT/depth even with zero AND delta.",
+    "const_extract bundles partial constant-bit extraction, constant-d shifts, sum-rail constant injection, and the expanded Fixed-IV final adder menu; its savings cannot be attributed to bit extraction alone.",
+    "All rows use polarity optimization. Gates counts all AND, XOR, XNOR and NOT instructions. Hashes and archive equality cover exact uncompressed UTF-8 SLP bytes, including headers and final newline.",
+    "Vector checks are reproducible evidence, not an exhaustive equivalence proof; no SAT is used."
+  ],
+  "v3_to_v4_base_reconciliation": {
+    "explanation": "The historical v3_base label was incorrect: all-off is a separately rebuilt v4-base. Archived v3 uses (AND, nodes, AD); v4-base uses (AND, AD, nodes, GD) and polarity optimization. These are baseline construction/export differences, not savings from the five switches. The net changes below reconcile the archived counts; they do not isolate policy and polarity contributions.",
+    "archived_v3_policy": [
+      "AND",
+      "nodes",
+      "AD"
+    ],
+    "v4_base_policy": [
+      "AND",
+      "AD",
+      "nodes",
+      "GD"
+    ],
+    "v4_base_polarity_optimization": true,
+    "fixed": {
+      "archived_v3": {
+        "AND": 21899,
+        "Gates": 111790
+      },
+      "v4_base": {
+        "AND": 21902,
+        "Gates": 111466
+      },
+      "delta": {
+        "AND": 3,
+        "Gates": -324
+      }
+    },
+    "variable": {
+      "archived_v3": {
+        "AND": 22270,
+        "Gates": 114782
+      },
+      "v4_base": {
+        "AND": 22270,
+        "Gates": 114436
+      },
+      "delta": {
+        "AND": 0,
+        "Gates": -346
+      }
+    }
+  },
+  "rows": [
+    {
+      "variable": false,
+      "step": "v4_base",
+      "mechanisms": {
+        "unit_shift": false,
+        "w6263": false,
+        "r0_bypass": false,
+        "r63_iv4": false,
+        "const_extract": false
+      },
+      "metrics": {
+        "AND": 21902,
+        "AND-depth": 1604,
+        "XOR": 67715,
+        "XNOR": 21689,
+        "NOT": 160,
+        "Gates": 111466,
+        "Gate-depth": 5075
+      },
+      "delta_and": 0,
+      "incremental_deltas": {
+        "AND": 0,
+        "XOR": 0,
+        "XNOR": 0,
+        "NOT": 0,
+        "Gates": 0,
+        "AND-depth": 0,
+        "Gate-depth": 0
+      },
+      "slp_sha256": "5193181d6063f7fd29363967257281feb3ff69aff2f7036ecb100f1203571756",
+      "generator_sha256": "ae1101d6409bfd6b1f5f2d8d978234a00e336c5e48eb6bcfc2b1170135cb2d45",
+      "verification": {
+        "status": "PASS",
+        "vectors": 256,
+        "seed": 24198389798,
+        "corpus_sha256": "84042b148f816530015aa72fc34608989244949f1e5b0d484c5e88c474d4ccc7",
+        "oracle": "hashlib.sha256",
+        "compression_hashlib_cross_checks": 256
+      }
+    },
+    {
+      "variable": false,
+      "step": "+unit_shift",
+      "mechanisms": {
+        "unit_shift": true,
+        "w6263": false,
+        "r0_bypass": false,
+        "r63_iv4": false,
+        "const_extract": false
+      },
+      "metrics": {
+        "AND": 21870,
+        "AND-depth": 1604,
+        "XOR": 67626,
+        "XNOR": 21756,
+        "NOT": 140,
+        "Gates": 111392,
+        "Gate-depth": 5073
+      },
+      "delta_and": -32,
+      "incremental_deltas": {
+        "AND": -32,
+        "XOR": -89,
+        "XNOR": 67,
+        "NOT": -20,
+        "Gates": -74,
+        "AND-depth": 0,
+        "Gate-depth": -2
+      },
+      "slp_sha256": "b857c26c3ba1a32983313ffd59106a0098227862009b3f0b70195b07bd722b69",
+      "generator_sha256": "ae1101d6409bfd6b1f5f2d8d978234a00e336c5e48eb6bcfc2b1170135cb2d45",
+      "verification": {
+        "status": "PASS",
+        "vectors": 256,
+        "seed": 24198389798,
+        "corpus_sha256": "84042b148f816530015aa72fc34608989244949f1e5b0d484c5e88c474d4ccc7",
+        "oracle": "hashlib.sha256",
+        "compression_hashlib_cross_checks": 256
+      }
+    },
+    {
+      "variable": false,
+      "step": "+w62_63",
+      "mechanisms": {
+        "unit_shift": true,
+        "w6263": true,
+        "r0_bypass": false,
+        "r63_iv4": false,
+        "const_extract": false
+      },
+      "metrics": {
+        "AND": 21864,
+        "AND-depth": 1604,
+        "XOR": 67617,
+        "XNOR": 21763,
+        "NOT": 140,
+        "Gates": 111384,
+        "Gate-depth": 5073
+      },
+      "delta_and": -6,
+      "incremental_deltas": {
+        "AND": -6,
+        "XOR": -9,
+        "XNOR": 7,
+        "NOT": 0,
+        "Gates": -8,
+        "AND-depth": 0,
+        "Gate-depth": 0
+      },
+      "slp_sha256": "4541edf64af30a03cb577d511a892a579952f60f2c186bc671bb729e34390cfd",
+      "generator_sha256": "ae1101d6409bfd6b1f5f2d8d978234a00e336c5e48eb6bcfc2b1170135cb2d45",
+      "verification": {
+        "status": "PASS",
+        "vectors": 256,
+        "seed": 24198389798,
+        "corpus_sha256": "84042b148f816530015aa72fc34608989244949f1e5b0d484c5e88c474d4ccc7",
+        "oracle": "hashlib.sha256",
+        "compression_hashlib_cross_checks": 256
+      }
+    },
+    {
+      "variable": false,
+      "step": "+r0_bypass",
+      "mechanisms": {
+        "unit_shift": true,
+        "w6263": true,
+        "r0_bypass": true,
+        "r63_iv4": false,
+        "const_extract": false
+      },
+      "metrics": {
+        "AND": 21837,
+        "AND-depth": 1604,
+        "XOR": 67585,
+        "XNOR": 21758,
+        "NOT": 112,
+        "Gates": 111292,
+        "Gate-depth": 5069
+      },
+      "delta_and": -27,
+      "incremental_deltas": {
+        "AND": -27,
+        "XOR": -32,
+        "XNOR": -5,
+        "NOT": -28,
+        "Gates": -92,
+        "AND-depth": 0,
+        "Gate-depth": -4
+      },
+      "slp_sha256": "37861fce12a0f1cacf411e7b1f37a1a6fc833399faff4431ade605a17c3bdeab",
+      "generator_sha256": "ae1101d6409bfd6b1f5f2d8d978234a00e336c5e48eb6bcfc2b1170135cb2d45",
+      "verification": {
+        "status": "PASS",
+        "vectors": 256,
+        "seed": 24198389798,
+        "corpus_sha256": "84042b148f816530015aa72fc34608989244949f1e5b0d484c5e88c474d4ccc7",
+        "oracle": "hashlib.sha256",
+        "compression_hashlib_cross_checks": 256
+      }
+    },
+    {
+      "variable": false,
+      "step": "+r63_iv4",
+      "mechanisms": {
+        "unit_shift": true,
+        "w6263": true,
+        "r0_bypass": true,
+        "r63_iv4": true,
+        "const_extract": false
+      },
+      "metrics": {
+        "AND": 21813,
+        "AND-depth": 1604,
+        "XOR": 67605,
+        "XNOR": 21717,
+        "NOT": 109,
+        "Gates": 111244,
+        "Gate-depth": 5068
+      },
+      "delta_and": -24,
+      "incremental_deltas": {
+        "AND": -24,
+        "XOR": 20,
+        "XNOR": -41,
+        "NOT": -3,
+        "Gates": -48,
+        "AND-depth": 0,
+        "Gate-depth": -1
+      },
+      "slp_sha256": "ba90291281d15e2e6d2b0eed39790971abd257219e6db0c3de0aaa805bc341fe",
+      "generator_sha256": "ae1101d6409bfd6b1f5f2d8d978234a00e336c5e48eb6bcfc2b1170135cb2d45",
+      "verification": {
+        "status": "PASS",
+        "vectors": 256,
+        "seed": 24198389798,
+        "corpus_sha256": "84042b148f816530015aa72fc34608989244949f1e5b0d484c5e88c474d4ccc7",
+        "oracle": "hashlib.sha256",
+        "compression_hashlib_cross_checks": 256
+      }
+    },
+    {
+      "variable": false,
+      "step": "+const_extract (full v4)",
+      "mechanisms": {
+        "unit_shift": true,
+        "w6263": true,
+        "r0_bypass": true,
+        "r63_iv4": true,
+        "const_extract": true
+      },
+      "metrics": {
+        "AND": 21776,
+        "AND-depth": 1604,
+        "XOR": 67118,
+        "XNOR": 22220,
+        "NOT": 94,
+        "Gates": 111208,
+        "Gate-depth": 5104
+      },
+      "delta_and": -37,
+      "incremental_deltas": {
+        "AND": -37,
+        "XOR": -487,
+        "XNOR": 503,
+        "NOT": -15,
+        "Gates": -36,
+        "AND-depth": 0,
+        "Gate-depth": 36
+      },
+      "slp_sha256": "eeaeb9c68e5c8a66a632b7d81f1d5f6dfd14e5e1699ee84b1191460b45b2c42a",
+      "generator_sha256": "ae1101d6409bfd6b1f5f2d8d978234a00e336c5e48eb6bcfc2b1170135cb2d45",
+      "verification": {
+        "status": "PASS",
+        "vectors": 256,
+        "seed": 24198389798,
+        "corpus_sha256": "84042b148f816530015aa72fc34608989244949f1e5b0d484c5e88c474d4ccc7",
+        "oracle": "hashlib.sha256",
+        "compression_hashlib_cross_checks": 256
+      }
+    },
+    {
+      "variable": true,
+      "step": "v4_base",
+      "mechanisms": {
+        "unit_shift": false,
+        "w6263": false,
+        "r0_bypass": false,
+        "r63_iv4": false,
+        "const_extract": false
+      },
+      "metrics": {
+        "AND": 22270,
+        "AND-depth": 1607,
+        "XOR": 70435,
+        "XNOR": 21638,
+        "NOT": 93,
+        "Gates": 114436,
+        "Gate-depth": 5198
+      },
+      "delta_and": 0,
+      "incremental_deltas": {
+        "AND": 0,
+        "XOR": 0,
+        "XNOR": 0,
+        "NOT": 0,
+        "Gates": 0,
+        "AND-depth": 0,
+        "Gate-depth": 0
+      },
+      "slp_sha256": "e48e56700b65c10f64a8a24ddf1592041443face6eeb5ece8481a3cbbc09b1fa",
+      "generator_sha256": "ae1101d6409bfd6b1f5f2d8d978234a00e336c5e48eb6bcfc2b1170135cb2d45",
+      "verification": {
+        "status": "PASS",
+        "vectors": 256,
+        "seed": 24198389799,
+        "corpus_sha256": "e2482f27417621947dd4ceff986dc4bbf9bb9bddc3d3837779a7f5bcbb6fec52",
+        "oracle": "sha256_verify.compression + sha256_opt.compress",
+        "compression_hashlib_cross_checks": 256
+      }
+    },
+    {
+      "variable": true,
+      "step": "+unit_shift",
+      "mechanisms": {
+        "unit_shift": true,
+        "w6263": false,
+        "r0_bypass": false,
+        "r63_iv4": false,
+        "const_extract": false
+      },
+      "metrics": {
+        "AND": 22252,
+        "AND-depth": 1607,
+        "XOR": 70480,
+        "XNOR": 21577,
+        "NOT": 78,
+        "Gates": 114387,
+        "Gate-depth": 5198
+      },
+      "delta_and": -18,
+      "incremental_deltas": {
+        "AND": -18,
+        "XOR": 45,
+        "XNOR": -61,
+        "NOT": -15,
+        "Gates": -49,
+        "AND-depth": 0,
+        "Gate-depth": 0
+      },
+      "slp_sha256": "292d91e0962b6f4384e662c889d58111fe25f55f469772bf31745518780186c9",
+      "generator_sha256": "ae1101d6409bfd6b1f5f2d8d978234a00e336c5e48eb6bcfc2b1170135cb2d45",
+      "verification": {
+        "status": "PASS",
+        "vectors": 256,
+        "seed": 24198389799,
+        "corpus_sha256": "e2482f27417621947dd4ceff986dc4bbf9bb9bddc3d3837779a7f5bcbb6fec52",
+        "oracle": "sha256_verify.compression + sha256_opt.compress",
+        "compression_hashlib_cross_checks": 256
+      }
+    },
+    {
+      "variable": true,
+      "step": "+w62_63",
+      "mechanisms": {
+        "unit_shift": true,
+        "w6263": true,
+        "r0_bypass": false,
+        "r63_iv4": false,
+        "const_extract": false
+      },
+      "metrics": {
+        "AND": 22246,
+        "AND-depth": 1607,
+        "XOR": 70487,
+        "XNOR": 21566,
+        "NOT": 78,
+        "Gates": 114377,
+        "Gate-depth": 5198
+      },
+      "delta_and": -6,
+      "incremental_deltas": {
+        "AND": -6,
+        "XOR": 7,
+        "XNOR": -11,
+        "NOT": 0,
+        "Gates": -10,
+        "AND-depth": 0,
+        "Gate-depth": 0
+      },
+      "slp_sha256": "0d533eb91a6ceceb96980eaea22e9f309db91c7644a090bdbc5338abc4b73108",
+      "generator_sha256": "ae1101d6409bfd6b1f5f2d8d978234a00e336c5e48eb6bcfc2b1170135cb2d45",
+      "verification": {
+        "status": "PASS",
+        "vectors": 256,
+        "seed": 24198389799,
+        "corpus_sha256": "e2482f27417621947dd4ceff986dc4bbf9bb9bddc3d3837779a7f5bcbb6fec52",
+        "oracle": "sha256_verify.compression + sha256_opt.compress",
+        "compression_hashlib_cross_checks": 256
+      }
+    }
+  ],
+  "supplementary_variable_rows": [
+    {
+      "variable": true,
+      "step": "+r0_bypass",
+      "mechanisms": {
+        "unit_shift": true,
+        "w6263": true,
+        "r0_bypass": true,
+        "r63_iv4": false,
+        "const_extract": false
+      },
+      "metrics": {
+        "AND": 22246,
+        "AND-depth": 1607,
+        "XOR": 70487,
+        "XNOR": 21566,
+        "NOT": 78,
+        "Gates": 114377,
+        "Gate-depth": 5198
+      },
+      "delta_and": 0,
+      "incremental_deltas": {
+        "AND": 0,
+        "XOR": 0,
+        "XNOR": 0,
+        "NOT": 0,
+        "Gates": 0,
+        "AND-depth": 0,
+        "Gate-depth": 0
+      },
+      "slp_sha256": "0d533eb91a6ceceb96980eaea22e9f309db91c7644a090bdbc5338abc4b73108",
+      "generator_sha256": "ae1101d6409bfd6b1f5f2d8d978234a00e336c5e48eb6bcfc2b1170135cb2d45",
+      "verification": {
+        "status": "PASS",
+        "vectors": 256,
+        "seed": 24198389799,
+        "corpus_sha256": "e2482f27417621947dd4ceff986dc4bbf9bb9bddc3d3837779a7f5bcbb6fec52",
+        "oracle": "sha256_verify.compression + sha256_opt.compress",
+        "compression_hashlib_cross_checks": 256
+      }
+    },
+    {
+      "variable": true,
+      "step": "+r63_iv4",
+      "mechanisms": {
+        "unit_shift": true,
+        "w6263": true,
+        "r0_bypass": true,
+        "r63_iv4": true,
+        "const_extract": false
+      },
+      "metrics": {
+        "AND": 22246,
+        "AND-depth": 1607,
+        "XOR": 70487,
+        "XNOR": 21566,
+        "NOT": 78,
+        "Gates": 114377,
+        "Gate-depth": 5198
+      },
+      "delta_and": 0,
+      "incremental_deltas": {
+        "AND": 0,
+        "XOR": 0,
+        "XNOR": 0,
+        "NOT": 0,
+        "Gates": 0,
+        "AND-depth": 0,
+        "Gate-depth": 0
+      },
+      "slp_sha256": "0d533eb91a6ceceb96980eaea22e9f309db91c7644a090bdbc5338abc4b73108",
+      "generator_sha256": "ae1101d6409bfd6b1f5f2d8d978234a00e336c5e48eb6bcfc2b1170135cb2d45",
+      "verification": {
+        "status": "PASS",
+        "vectors": 256,
+        "seed": 24198389799,
+        "corpus_sha256": "e2482f27417621947dd4ceff986dc4bbf9bb9bddc3d3837779a7f5bcbb6fec52",
+        "oracle": "sha256_verify.compression + sha256_opt.compress",
+        "compression_hashlib_cross_checks": 256
+      }
+    },
+    {
+      "variable": true,
+      "step": "+const_extract (full v4)",
+      "mechanisms": {
+        "unit_shift": true,
+        "w6263": true,
+        "r0_bypass": true,
+        "r63_iv4": true,
+        "const_extract": true
+      },
+      "metrics": {
+        "AND": 22246,
+        "AND-depth": 1607,
+        "XOR": 70077,
+        "XNOR": 21976,
+        "NOT": 77,
+        "Gates": 114376,
+        "Gate-depth": 5165
+      },
+      "delta_and": 0,
+      "incremental_deltas": {
+        "AND": 0,
+        "XOR": -410,
+        "XNOR": 410,
+        "NOT": -1,
+        "Gates": -1,
+        "AND-depth": 0,
+        "Gate-depth": -33
+      },
+      "slp_sha256": "92179f5347cd017cc4772ff0d2e64a7046f68569767843d44121367b47472b22",
+      "generator_sha256": "ae1101d6409bfd6b1f5f2d8d978234a00e336c5e48eb6bcfc2b1170135cb2d45",
+      "verification": {
+        "status": "PASS",
+        "vectors": 256,
+        "seed": 24198389799,
+        "corpus_sha256": "e2482f27417621947dd4ceff986dc4bbf9bb9bddc3d3837779a7f5bcbb6fec52",
+        "oracle": "sha256_verify.compression + sha256_opt.compress",
+        "compression_hashlib_cross_checks": 256
+      }
+    }
+  ],
+  "archive_comparisons": [
+    {
+      "file": "circuits/track8_sha256/sha256-input512-ripple-v4-nextgen-a21776-ad1604-g111208-gd5104-xx89338-22220.slp.gz",
+      "slp_byte_for_byte": "PASS",
+      "sha256": "eeaeb9c68e5c8a66a632b7d81f1d5f6dfd14e5e1699ee84b1191460b45b2c42a"
+    },
+    {
+      "file": "circuits/track8_sha256/sha256-iv256+input512-ripple-v4-nextgen-a22246-ad1607-g114376-gd5165-xx92053-21976.slp.gz",
+      "slp_byte_for_byte": "PASS",
+      "sha256": "92179f5347cd017cc4772ff0d2e64a7046f68569767843d44121367b47472b22"
+    }
+  ]
+}
