@@ -1,0 +1,26 @@
+Technical verification summary
+Raullen Chai (MachineFi Labs)
+Email: raullen@machinefi.com
+
+Instance: challenge-3-39-0; GF(31), n=39, m=78, seed=0.
+PASS: independent integer evaluation; 78/78 original equations zero modulo 31.
+PASS: verifier invocation from both the research directory and an unrelated working directory.
+PASS: Python script syntax and Spark worker shell syntax.
+PASS: Tectonic compilation; zero errors and zero warnings.
+PASS: PDF metadata, text extraction, and visual layout review; eleven A4 pages.
+
+Winning guess: x_38=18; generator #0; delta=236352.
+BW1: approximately 16.95 hours. BW2: exactly 24,169.18 seconds.
+BW3: 124.11 seconds. The BW2 duration excludes BW1 and BW3.
+Integrity check: shasum -a 256 -c artifacts/SHA256SUMS
+Solution check: python3 scripts/verify_solution.py
+
+Major revision validation (28 November 2026):
+- Recomputed Hilbert coefficients and hybrid dimensions with exact integers.
+- Distinguished verified-root evidence from uncertified negative/rank results.
+- Audited BW1/BW2 memory, projection, arithmetic, and checkpoint descriptions
+  against the unchanged campaign CUDA snapshots.
+- Bibliography contains only the 14 explicitly enumerated allowed references
+  (the revision request calls the list 13, but enumerates 14).
+- Synthetic timings and roofline estimates are not hardware-counter evidence.
+- GPU campaign was not rerun for this manuscript revision.

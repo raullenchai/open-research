@@ -1,0 +1,935 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[hmargin=21mm,vmargin=18mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf]
+\setmonofont{lmmono10-regular.otf}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black,
+ pdftitle={Breaking the Fukuoka MQ Challenge Type III (n=39, m=78) Record on Commodity GPUs},
+ pdfauthor={Raullen Chai (MachineFi Labs), raullen@machinefi.com}}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Fukuoka MQ Challenge Type III: $n=39$}
+\fancyhead[R]{\small Raullen Chai}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\parskip}{1pt}
+\setlength{\parindent}{1em}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\small}{\fontsize{10.5}{12.5}\selectfont}
+\newcommand{\F}{\mathbb{F}_{31}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\title{\Large\bfseries Breaking the Fukuoka MQ Challenge Type III\texorpdfstring{\\}{ }($n=39$, $m=78$) Record on Commodity GPUs}
+\author{Raullen Chai\\MachineFi Labs\\\texttt{raullen@machinefi.com}}
+\date{28 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The Fukuoka MQ Challenge tests how fast real machines can solve random
+quadratic equations over finite fields---the hardness assumption behind
+multivariate post-quantum signatures. Its Type III track ($\F$, $m=2n$)
+had stood at $n=38$, $m=76$ for six years, since August 2020.
+Guessing one variable drops the linearization degree from eight to seven,
+turning 78 quadratics into a 45.4-million-variable linear system that
+cannot fit explicitly in GPU memory.
+We solve it with an implicit INT8 Tensor Core Krylov sampler (BW1), a
+host-memory-tiled GPU polynomial-matrix solver (BW2), and fast root
+extraction (BW3).
+Evaluating eight of 31 guesses in approximately 96 hours recovered a
+verified 78/78 root at $x_{38}=18$.
+Our six-GPU study finds that commodity high-SM-count L40S cards beat flagship
+H100/B200 accelerators on BW1 cost per guess, putting an expected
+16-guess search around \$740 of L40S cloud GPU compute, excluding host
+charges. RTX PRO 6000 delivers the fastest measured full runs.
+The solution awaits official leaderboard confirmation; released sources
+and an independent verifier make the result directly checkable.
+\end{abstract}
+
+\section{Introduction}
+A system of quadratic equations is easy to check once its variables are
+known. Finding those values can be vastly harder. Multivariate
+post-quantum signatures, including UOV and MAYO, build on this gap,
+though their structured systems need scheme-specific analysis.
+The Fukuoka MQ Challenge, established by Yasuda et al.~\cite{yasuda2015},
+turns the hardness question into a concrete silicon yardstick: how much
+time, memory, and money does solving a public random instance actually take?
+
+Type III is a clean prime-field testbed: its equations live over $\F$
+and there are twice as many equations as variables ($m=2n$).
+The $\mathbb{F}_2$ bit-slicing used in Boolean Types I and IV does not
+carry over directly. On 3 August 2020, Tung Chou, Ruben Niederhagen,
+and Bo-Yin Yang solved $n=38$, $m=76$ in 23.34 days on two AMD EPYC
+7742 processors~\cite{challenge}. That record stood for six years.
+Here we solve \code{challenge-3-39-0}, the next instance.
+
+Table~\ref{tab:records} contrasts a decade of multi-week, multi-socket CPU
+records (16--73 days) with our commodity/cloud GPU campaign, breaking the
+six-year plateau at $n=39$, $m=78$, pending official confirmation.
+
+\begin{table}[htbp]
+\centering
+\caption{Progression of Fukuoka MQ Challenge Type III ($\F$, $m=2n$) records.}
+\label{tab:records}
+\fontsize{8.5}{10}\selectfont
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}llllll@{}}
+\toprule
+Date & $(n,m)$ & Team & Algorithm & Hardware & Elapsed time\\
+\midrule
+2015-09 & $(35,70)$ & Chou, Niederhagen, & XL + BW & $4\times$ AMD Opteron & 49.0 d\\
+ & & Yang & & 6282 SE & (48d 23h 32m)\\
+2016-07 & $(36,72)$ & Chou, Niederhagen, & XL + BW & $4\times$ AMD Opteron & 72.6 d\\
+ & & Yang & & 6282 SE & (72d 14h 17m)\\
+2019-06 & $(37,74)$ & Ito, Shinohara, & F4-style & $4\times$ Xeon E5-4669 v4 & 56.1 d\\
+ & & Uchiyama & & (1 TB) & (56d 1h 33m)\\
+2020-07 & $(37,74)$ & Chou, Niederhagen, & XL + BW & $2\times$ AMD EPYC 7742 & 16.1 d\\
+ & & Yang & & & (16.06 d)\\
+2020-08 & $(38,76)$ & Chou, Niederhagen, & XL + BW & $2\times$ AMD EPYC 7742 & 23.3 d\\
+ & & Yang & & & (23.34 d)\\
+\midrule
+2026-11* & $(39,78)$ & \textbf{This work} & Hybrid $k=1$ XL & Heterogeneous GPUs & $\sim$4.0 d (8 guesses;\\
+ & & & + GPU BW & ($1\times$ L40S win) & 23.7 h win)\\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{\linewidth}
+\fontsize{8}{10}\selectfont
+Historical data: official Hall of Fame~\cite{challenge}; names, algorithm
+labels, and units abbreviated, with exact reported runtimes in parentheses.
+All five prior records used multi-socket CPU servers.
+*Submitted 28 Nov 2026 PST (29 Nov JST); pending official leaderboard
+confirmation. The GPU time covers the heterogeneous eight-guess campaign;
+23.7 h is the winning L40S guess, not the full search.
+\end{minipage}
+\end{table}
+
+\paragraph{One more variable is a cliff.}
+The semi-regular degree model predicts that $n=39$ requires degree eight:
+314.5 million linearized unknowns. Fixing just $x_{38}$ restores degree
+seven and 45.38 million unknowns. We exchange one enormous problem for
+31 independent guesses, each small enough for the following pipeline.
+
+\paragraph{BW1: make a compact trace of a huge matrix.}
+The GPU repeatedly multiplies a 45.4-million-row implicit matrix by a
+192-column vector block for $L=354{,}546$ steps. At each step it keeps
+only a $384\times192$ projection. The full sequence occupies 26.14 GB
+on disk; packed INT8 Tensor Core arithmetic needs only about 14 GB of
+VRAM because the matrix itself is never stored.
+
+\paragraph{BW2: find the rule behind that trace.}
+Reading only the sequence, polynomial-matrix arithmetic over $\F[z]$
+finds its minimal linear recurrence. Divide-and-conquer reduction keeps
+the large polynomials in host memory and sends tiles to the GPU.
+This is the memory-heavy stage: about 104--118 GB of host RAM.
+
+\paragraph{BW3: turn the recurrence into a root.}
+Substituting the recurrence into the stored projections reads out the
+38 remaining variables in about two minutes. We then append the guessed
+coordinate and check all 78 original quadratics modulo 31.
+The final equation check certifies the root independently of the solver.
+
+\paragraph{Our contributions.}
+We deliver a verified $n=39$, $m=78$ solution, submitted on
+28 November 2026 PST (29 November JST), pending official confirmation;
+an end-to-end GPU pipeline combining packed, matrix-free XL with
+host-memory-tiled BW2; and a six-GPU hardware-economics study.
+L40S leads measured cloud value, while RTX PRO 6000 leads full-run speed:
+streaming-multiprocessor (SM) density per dollar matters more here than
+flagship high-bandwidth-memory (HBM) AI throughput. All CUDA sources,
+launchers, and verification artifacts are publicly available at
+\url{https://github.com/raullenchai/open-research/tree/main/mq-type3-gpu}.
+
+\paragraph{Related work and positioning.}
+These engineering choices build on two decades of algebraic cryptanalysis
+and sparse linear algebra. Algebraic elimination converts quadratic
+equations into structured linear algebra: XL builds a higher-degree
+Macaulay system~\cite{courtois2000}, F4 batches polynomial reductions
+into matrices~\cite{faugere1999} (with recent F4 improvements
+in~\cite{sakata2023}), and F5's signature criterion prunes redundant
+reductions~\cite{faugere2002}---motivating our static prefix pruning of
+one Macaulay slice. Semi-regular degree estimates~\cite{bardet2005} and
+hybrid variable specialization~\cite{bettale2009} set the slice size and
+guess count. Sparse black-box linear algebra keeps that slice implicit:
+Wiedemann's projected Krylov sequences~\cite{wiedemann1986} and
+Coppersmith's block extension~\cite{coppersmith1994} replace explicit
+factorization with repeated operator applications, while fast generator
+and polynomial-matrix methods~\cite{thome2002,giorgi2003} recover
+relations from the projections. Parallel XL combined these ingredients
+on CPU clusters~\cite{cheng2012}, producing the historical Type III
+records in Table~\ref{tab:records}; we bring that pipeline onto
+commodity GPUs via packed INT8 execution, four-target compression, and
+host-memory tiling.
+
+\section{Hybrid XL and square compression}
+This section establishes the algebraic foundation behind our GPU solver.
+Because Block Wiedemann operates on a square linear operator $A_a$, we
+cannot feed it 78 nonlinear quadratics in 39 variables directly, and a
+naive degree-eight linearization reaches 314.5 million unknowns. We
+apply two algebraic reductions before any GPU kernel runs: fixing one
+variable to drop the degree to seven (45.38 million unknowns), then
+pruning and folding the 75.08 million redundant rows into a square
+$45.38\text{M}\times45.38\text{M}$ operator evaluated on the fly.
+
+Let $f_0,\ldots,f_{77}\in\F[x_0,\ldots,x_{38}]$ be the quadratic
+polynomials in the official instance. We specialize the last variable:
+\[
+ f_i^{(a)}(x_0,\ldots,x_{37})
+   =f_i(x_0,\ldots,x_{37},a),\qquad a\in\F.
+\]
+The search now has 31 independent guesses, each with
+$n_{\mathrm{eff}}=38$ and $m=78$. 
+
+
+At degree $D=7$, affine monomials of degree at most seven (or homogenized
+monomials of degree seven) index the Macaulay columns:
+\[
+ N=\binom{n_{\mathrm{eff}}+D}{D}=45{,}379{,}620.
+\]
+\subsection{Degree prediction and the hybrid trade-off}
+For 78 generic quadratics after one specialization, the formal semi-regular
+Hilbert series of the homogenized system in 39 variables is
+\[
+ \widetilde H(z)=\frac{(1-z^2)^{78}}{(1-z)^{39}},\qquad
+ [z^d]\widetilde H(z)=\sum_{j=0}^{\lfloor d/2\rfloor}
+ (-1)^j\binom{78}{j}\binom{38+d-2j}{d-2j}.
+\]
+Expansion through degree seven gives
+\[
+ 1,\ 39,\ 702,\ 7618,\ 54093,\ 248235,\ 594776,\ -658{,}008.
+\]
+The semi-regular model truncates at the first nonpositive coefficient,
+predicting $D=7$. We use this model to select the degree.
+More generally the denominator
+is $(1-z)^{n-k+1}$ after fixing $k$ affine variables. Table~\ref{tab:hybrid}
+compares the resulting predictions, with $N=\binom{n-k+D}{D}$.
+
+\begin{table}[htbp]\centering\small
+\begin{tabular}{rrrrrrr}
+\toprule
+$n$ & $m$ & $k$ & $[z^6]\widetilde H$ & $[z^7]\widetilde H$ & $D$ & $N$\\
+\midrule
+39 & 78 & 0 & 905,464 & $+247,456$ & 8 & 314,457,495\\
+39 & 78 & 1 & 594,776 & $-658,008$ & 7 & 45,379,620\\
+39 & 78 & 2 & 346,541 & $-1,252,784$ & 7 & 38,320,568\\
+40 & 80 & 1 & 781,300 & $-365,560$ & 7 & 53,524,680\\
+\bottomrule
+\end{tabular}
+\caption{Hybrid specialization trade-off under the semi-regular model.
+The search space contains $31^k$ guesses.}\label{tab:hybrid}
+\end{table}
+
+Without specialization, BW1 work grows about $48\times$ and BW2 memory
+about $7\times$. Fixing two variables saves only 16\% in $N$ while
+multiplying guesses by 31; $k=1$ is the practical choice here
+(Appendix~\ref{app:bounds}).
+
+\subsection{Pruning the redundant equations}
+The specialized quadratics are homogenized using a new coordinate denoted
+$x_h$ (set to one when dehomogenizing). For monomial ordering, this
+coordinate follows $x_{37}$; the original variable $x_{38}$ is fixed to $a$. RREF over $\F$ splits the 780 degree-two
+monomials into 78 pivot monomials $x_{\alpha_i}x_{\beta_i}$ and 702
+non-pivot terms. Monomials are ordered by increasing $\beta$, then $\alpha$,
+with $\alpha\leq\beta$. The pruning rule requires all 78 pivots; the source exits if that
+precondition fails.
+For each degree-five homogenized multiplier $u$, the pruning rule retains equations
+$0,\ldots,\operatorname{keep}(u)-1$, where
+\[
+\operatorname{keep}(u)=
+\begin{cases}
+1+\min\{i:\beta_i<n_{\mathrm{eff}},\ x_{\alpha_i}x_{\beta_i}\mid u\},
+ &\text{if the set is nonempty},\\
+m,&\text{otherwise}.
+\end{cases}
+\]
+Repeated variables require multiplicity two in the divisibility test.
+This applies the signature-based pruning principle to a static Macaulay
+degree slice.
+Writing $T=\binom{43}{5}=962{,}598$ for the multiplier count gives
+\[
+ mT=78\binom{43}{5}=75{,}082{,}644,\qquad
+ R=R_{\mathrm{F5}}=54{,}453{,}321,\qquad E=R-N=9{,}073{,}701.
+\]
+The rectangular matrix $B_a\in\F^{R\times N}$ is applied without being
+materialized; row offsets and prefix counts encode its retained rows.
+
+\subsection{Four-target gather fold}
+The square operator is $A_a=CD_\rho B_a$, where $D_\rho$ is a deterministic
+pseudorandom diagonal matrix with entries in $\{1,\ldots,30\}$, and
+\[
+ (Cy)_i=y_i+\sum_{t=0}^3 c_t(i)y_{N+\iota_t(i)},\quad 0\leq i<N.
+\]
+Appendix~\ref{app:bounds} specifies the deterministic hash schedule.
+The first gather covers every extra row because $N>E$; a warp owns each
+output row, avoiding write races. Coverage alone does not prove rank preservation.
+
+No rank loss appeared in 200/200 small-degree tests. These checks support
+empirical use of the fold. At full size, the nonzero monomial evaluation
+vector of the recovered root establishes $\operatorname{rank}(B_{18})\leq N-1$.
+
+\section{GPU Block Wiedemann pipeline}
+This section turns the implicit operator $A_a$ into an end-to-end GPU
+solver, connecting BW1 (packed INT8 Krylov sampling in 14 GB of VRAM),
+BW2 (host-memory-tiled polynomial-matrix reduction in 104--118 GB of
+RAM), and BW3 (two-minute coordinate recovery) so a single guess runs
+without storing the Macaulay matrix or fitting full polynomial matrices
+on the GPU.
+
+\subsection{BW1: packed sequence generation}
+Write $A_a$ for the square operator associated with guess $a$. Conceptually,
+Block Wiedemann collects a projected Krylov sequence
+\[
+ S_j=U^{\mathsf T}A_a^j V\in\F^{384\times192},
+ \qquad U\in\F^{N\times m_L},\quad V\in\F^{N\times b}.
+\]
+Here $U$ is a coordinate-selection matrix: its first 39 columns select the
+38 variable coordinates and the constant; the remaining 345 select distinct
+pseudorandom coordinates without duplication. The sparse projection makes sequence extraction inexpensive. We use
+different left and right block sizes:
+\[
+ b=192,\qquad m_L=384,\qquad M=m_L+b=576,
+ \qquad L=\left\lceil N/384\right\rceil+
+ \left\lceil N/192\right\rceil+16=354{,}546.
+\]
+The generator phase uses $n_R=b$ and a transposed sequence convention.
+
+
+A one-pass INT8 Tensor Core SpMM pads the 78 equations to
+$m_{\mathrm{pad}}=80$. Coefficients and vector entries are unpacked for
+integer matrix multiplication, reduced modulo 31, and packed again;
+a separate four-target gather fold produces the square result.
+Five-bit packing puts each 192-element row in 128 bytes.
+The two primary buffers occupy 13.940 GB; total explicit allocations
+are 14.004 GB, excluding CUDA runtime overhead.
+The $L+1$ samples $S_0,\ldots,S_L$ occupy
+$16+(L+1)384\cdot192=26{,}140{,}041{,}232$ bytes, including the
+four-integer header. Appendix~\ref{app:bounds} gives the layout and exact
+integer bounds. The winning run was uninterrupted; restart limitations
+are stated in Section~\ref{sec:results}.
+
+\subsection{BW2: a recurrence from host-resident polynomials}
+The shifted transposed series and structured approximant input are
+\[
+ S_{\mathrm{top}}(z)=\sum_{k=0}^{L-1}S_{k+1}^{\mathsf T}z^k
+ \in\F[z]^{192\times384}.
+\]
+The initial shift is $(0^{192},-1^{384})$. The input is
+\[
+ H(z)=\begin{bmatrix}S_{\mathrm{top}}(z)\\I_{m_L}\end{bmatrix}.
+\]
+The minimal approximant basis satisfies $PH\equiv0\pmod{z^L}$ with shifted row degrees
+tracked by $\delta$. PM-Basis splits order $L$ at $h=\lfloor L/2\rfloor$:
+compute $P_1$ to order $h$, form $G=z^{-h}P_1H\bmod z^{L-h}$,
+compute $P_2$ for $G$ with the updated shift, and compose $P=P_2P_1$.
+This reduces generator construction to polynomial-matrix products.
+The residual product exploits the identity block's constant-degree support
+to avoid allocating and processing zeros. Streaming the sequence into
+polynomial form avoids a full raw copy.
+
+Prefix recursion uses degree limits without eagerly copying each prefix.
+BW3 needs only the first $n_R$ basis columns, so final composition computes
+\[
+ P_{\mathrm{needed}}=P_2\,P_1[:,0:n_R].
+\]
+Here the slice uses an exclusive upper bound. Together with the low-copy
+recursion and structured input handling, this reduces peak host RAM
+from approximately 220 GB to an observed working-set range of 104--118 GB.
+
+Large products use VRAM-aware, two-dimensional GPU tiles. Lowering the
+large-tile threshold from 45 to 38 GiB admits L40S to the 96/64/48/32
+branch, cutting BW2 from 8.10--8.23 h to 6.68--6.71 h.
+Small-degree products use cuBLAS DGEMM with persistent buffers.
+Barrett RREF base cases use up to eight OpenMP threads, with a persistent
+region within each call: 0.399 ms/call on Xeon, or 2.36 minutes across
+354,546 calls (less than 1\% of BW2).
+DGEMM's bounded integer sums are exact in FP64; large cuFFT products
+require a rounding condition not checked online by the campaign binary.
+Appendix~\ref{app:bw2} gives live-object RAM accounting, transform buffers,
+and the precision distinction; Appendix~\ref{app:bounds} proves the
+Barrett update bound.
+
+\subsection{BW3: projected root recovery}
+Only the first 192 basis columns are needed. Reversing a generator row
+and combining it with the stored sequence recovers the variable and
+constant coordinates, without replaying the full Krylov computation.
+A projected zero check screens candidates; acceptance requires exact
+evaluation of all 78 original quadratics. Recovery took 124.11 s for
+the winning guess. Appendix~\ref{app:bw2} specifies the projection test.
+
+\section{Six-GPU benchmarks and hardware selection}
+We now move from architecture to empirical hardware measurements across
+six GPU generations, comparing per-step throughput, full-run BW1/BW2
+times, and cloud rental rates to identify which GPUs are cost-effective
+for prime-field Block Wiedemann XL and which are poorly suited.
+
+Table~\ref{tab:steps} fixes $N=45{,}379{,}620$, $D=7$,
+$b=192$, and $m_L=384$. SpMM and Fold4 are timed separately. Across devices, ``Effective T-MAC/s'' denotes
+\[
+ \mathrm{T\!\!\!-MAC/s}_{\mathrm{eff}}=
+ \frac{N\cdot780\cdot192}{10^{12}t_{\mathrm{step}}}.
+\]
+Useful non-pivot work is $7.34\times10^{12}$ MACs/step; this
+normalization differs from executed padded MMA work (Appendix~\ref{app:bounds}).
+Table~\ref{tab:steps} reports four synthetic iterations after one warmup.
+Step timings and full-run durations have no error bars or hardware counters.
+
+\begin{table}[htbp]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Device & SMs & SpMM (s) & Fold4 (s) & Step (s) & T-MAC/s\\
+\midrule
+RTX PRO 6000 & 188 & 0.0933 & 0.0221 & 0.1155 & 58.86\\
+B200 & 148 & 0.1096 & 0.0156 & 0.1252 & 54.27\\
+H100 & 132 & 0.1196 & 0.0160 & 0.1356 & 50.11\\
+L40S & 142 & 0.1093 & 0.0518 & 0.1611 & 42.17\\
+DGX Spark & 48 & 0.3751 & 0.1556 & 0.5307 & 12.81\\
+L4 & 58 & 0.4342 & 0.1428 & 0.5771 & 11.78\\
+\bottomrule
+\end{tabular}
+\caption{Full-dimension SpMM/Fold4 microbenchmarks. Components and totals
+are rounded independently, which can produce small discrepancies in their sums.}
+\label{tab:steps}
+\end{table}
+
+The RTX PRO 6000 Blackwell has 96 GB and was run on Colab G4. B200
+(192 GB), H100 (80 GB), and L40S (48 GB) measurements used Modal. DGX Spark
+uses GB10 with 128 GiB unified memory ($\sim$121 GiB available to user
+space), and the Colab L4 has 24 GB. Table~\ref{tab:phases} reports the available phase durations.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{lrrl}
+\toprule
+Device & BW1 (h) & BW2 (h) & Scope\\
+\midrule
+RTX PRO 6000 & 11.24--11.28 & 3.91--4.05 & Full runs\\
+B200 & 12.3 & --- & BW1 step-extrapolated\\
+H100 & 13.4 & --- & BW1 step-extrapolated\\
+L40S & 16.65--17.18 & 6.68--6.71 & Full; BW2 after fix\\
+DGX Spark & 54.03--54.55 & 16.44--16.50 & Full runs\\
+L4 & --- & --- & Step timing only\\
+\bottomrule
+\end{tabular}
+\caption{Phase durations. Dashes indicate phases without measurements.}
+\label{tab:phases}
+\end{table}
+
+RTX PRO 6000 totals 15.15--15.33 h per guess for BW1+BW2.
+The historical 23.34-day (560.2 h) CPU record covers a full $n=38$ solve;
+these GPU times cover individual $n=39$ guesses, so search cost must
+be included. Full-run versus step-timing differences are documented in
+Appendix~\ref{app:artifacts}.
+
+\paragraph{Bandwidth and SM pipelines.}
+Fold4's nominal 34.9 GB/step traffic explains the advantage of fast memory,
+but H100 and B200 have nearly identical Fold4 times (0.0160 and 0.0156 s)
+despite different peak HBM bandwidth. For five devices,
+$\mathrm{SMs}\times t_{\mathrm{SpMM}}$ lies in 15.5--18.0 SM$\cdot$s;
+L4 is the exception at 25.2 SM$\cdot$s with a 72 W envelope.
+This supports an SM-pipeline limit in gather, unpack, and synchronization;
+no hardware counters establish the exact stall or saturation.
+Appendix~\ref{app:bounds} retains traffic and reuse calculations.
+
+\paragraph{Cloud cost.}
+Table~\ref{tab:cost} uses campaign Modal rates. H100 and B200 cost
+71\% and 148\% more than L40S for benchmark BW1; BW2 and other resources
+cost extra. Rental premiums exceed their measured BW1 time savings.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{lrrl}
+\toprule
+Device & Modal rate & BW1 cost/guess & Basis\\
+\midrule
+B200 & \$6.25/h & \$76.9 & 12.3 h step-extrapolated\\
+H100 & \$3.95/h & \$52.9 & 13.4 h step-extrapolated\\
+L40S & \$1.95/h & $\sim$\$31.0 & Step benchmark\\
+L40S & \$1.95/h & \$32.5--\$33.5 & 16.65--17.18 h full runs\\
+\bottomrule
+\end{tabular}
+\caption{BW1 GPU cost per guess at campaign rates.}
+\label{tab:cost}
+\end{table}
+
+\paragraph{Hardware selection and fleet projections.}
+L40S leads tested Modal cloud value: 48 GB,
+142 SMs, and about 78\% of B200's benchmark throughput at 31\% of its
+hourly price (\$1.95/h).
+Projecting an all-L40S fleet, the winning run's 16.95 h BW1 and 6.71 h BW2
+total about 23.7 h per guess,
+or \$46.2 in GPU compute at the campaign rate.
+Under the uniform-position model, 16 expected guesses require about
+379 GPU-hours and \$740; all 31 guesses require about 735 GPU-hours
+and about \$1,430. These projections exclude BW3, host-RAM and CPU surcharges,
+transfers, and scheduling overhead. Four L40S cards can complete a
+16-guess workload in four waves, about 3.9 days; eight cards can complete
+31 guesses in four waves, also about 3.9 days (3.8 days by aggregate division).
+Beyond one card per guess, latency remains at least 23.7 hours; GPU-hours
+divided by fleet size measures throughput, not achievable completion time.
+Parallel searches also spend work on guesses still running at success,
+so expected GPU-hours and fleet completion time differ. Separating BW1 from BW2 avoids paying for
+120 GB of host RAM throughout the roughly 17-hour BW1 phase.
+
+For the fastest measured single-GPU turnaround, RTX PRO 6000 Blackwell
+leads at 15.15--15.33 h per guess for BW1+BW2.
+Its 96 GB VRAM, highest SM count (188), and fast GDDR7 combine favorable
+SpMM and Fold4 timings; the measurements do not isolate their causal
+contributions. Using a representative 15.25 h gives about 244 GPU-hours
+for 16 guesses and 473 GPU-hours for 31.
+DGX Spark offers desktop background capacity: GB10 has 48 SMs and
+128 GiB unified memory, running both phases without observed OOM.
+At roughly 70.8 h per guess it is slowest among measured full runs.
+Marginal cloud cost is \$0; local hardware and electricity costs are excluded.
+
+Flagship HBM training accelerators offer poor cloud value for this workload.
+H100 and B200 provide FP8/BF16 Tensor Core throughput and nominal HBM
+bandwidth of 3.35--8 TB/s, but these specifications do not translate into
+proportional gains here: B200's Fold4 takes 0.0156 s against H100's
+0.0160 s. The timings establish the price-performance mismatch; we did not
+profile the underlying stall.
+The 24 GB L4 fits BW1's approximately 14.00 GB allocation, yet its
+58 SMs, 72 W envelope, and GDDR6 accompany a 0.5771 s step time,
+projecting about 56.8 h for BW1 alone. Its VRAM also excludes BW2's
+large-tile path, which requires more than 38 GiB free.
+Hosts below roughly 120 GB RAM lack safe capacity for the observed
+104--118 GB polynomial-matrix working set and allocation transients.
+Such machines need BW2 on a separate host with sufficient memory.
+
+\section{Campaign results, verification, and security calibration}\label{sec:results}
+This section reports the full eight-guess attack campaign, presents the
+independently verified $n=39$, $m=78$ solution vector, and translates
+our measured work into a concrete security calibration and limitations
+summary.
+
+\subsection{Full-scale campaign}
+The campaign evaluated the following eight guesses:
+\[
+ x_{38}\in\{0,13,14,15,16,17,18,30\}.
+\]
+Parallel scheduling assigned non-overlapping ranges (\code{0},
+\code{13..18}, and \code{30}) arbitrarily across nodes without prior
+knowledge of the solution coordinate.
+Wall-clock duration was approximately 96 hours, or 4.0 days, from
+24 November to 28 November 2026. The heterogeneous cluster evaluated eight of 31 guesses; this is
+a scheduled partial search.
+
+All eight guesses reached
+\[
+ \delta=236{,}352
+       =\left\lfloor\frac{45{,}379{,}620}{192}\right\rfloor.
+\]
+It did not distinguish the winner from the seven guesses yielding no valid root.
+
+The successful $x_{38}=18$ run used one NVIDIA L40S. The phase durations were approximately
+16.95 hours for BW1, 6.71 hours for BW2, and 124.11 seconds for BW3. The exact BW2 duration was
+24,169.18 seconds. Recovery used generator \#0 with $\delta=236{,}352$.
+
+\subsection{Solution certificate}
+In coordinate order $x_0,\ldots,x_{38}$, the solution is
+\[
+\begin{split}
+v=[&29,16,14,28,3,25,21,3,25,28,2,11,15,\\
+   &16,23,12,19,26,12,24,11,26,20,13,22,2,\\
+   &20,18,21,8,3,14,3,6,14,2,27,0,18].
+\end{split}
+\]
+Independent evaluation against the bundled official
+\code{challenge-3-39-0.bz2} yields
+\[
+ f_i(v)=0\pmod{31}\quad\text{for every original equation }i.
+\]
+
+
+The standard-library verifier checks metadata, monomial ordering, and
+coefficient ranges before residuals (Appendix~\ref{app:artifacts}).
+From the research directory, run:
+\begin{quote}\ttfamily
+python3 scripts/verify\_solution.py
+\end{quote}
+The script resolves its default input relative to its own file. Its exact
+success message is
+\begin{quote}\small\ttfamily
+PASS: challenge-3-39-0 — 78/78 equations == 0 mod 31
+\end{quote}
+
+\paragraph{Security calibration.}
+At the useful non-pivot MAC count, one guess costs approximately
+\[
+ 354{,}546\cdot7.34\times10^{12}\approx2.6\times10^{18}
+ \approx2^{61.2}\quad\F\text{ MACs}.
+\]
+Under a uniform position model, the winning specialization among 31 values
+requires 16 guesses on average, giving approximately $2^{65.2}$ MACs.
+This count covers BW1; BW2, preprocessing, and projection retries add to
+it. The model estimates an average search cost, distinct from the observed
+eight-guess campaign. Type III with $m=2n$ is strongly overdetermined.
+Applying the result to structured signature systems such as UOV or MAYO
+would require a scheme-specific algebraic and cost analysis.
+
+For $n=40,m=80,k=1$, the semi-regular model again predicts $D=7$, with
+$N=\binom{46}{7}=53{,}524{,}680$ (53.5 million), $1.18\times$ the present
+column count. This suggests a next experiment with the same pipeline,
+subject to host-memory capacity and successful algebraic compression and
+projection.
+
+\paragraph{Limitations.}
+The exact solution certificate is independent of the solver. The scope of
+the computational evidence is narrower: fold tests cover 200 small-degree
+cases, and the full-size root supplies a rank upper bound. General rank
+preservation, rank equality, and uniqueness remain unproved. Negative
+results depend on compression, projection, and FFT accuracy; rigorous
+exclusion of roots would require additional exact checks or error bounds.
+Timing evidence consists of one campaign and short synthetic benchmarks.
+The 96-hour partial search depends on scheduling and the location of the
+successful guess, limiting extrapolation to expected or worst-case runtime.
+The hybrid choice compares the configurations in Table~\ref{tab:hybrid};
+other algorithms may offer different trade-offs.
+The released checkpoint path uses non-atomic, metadata-unbound writes,
+and its 5000-iteration interval is misaligned with 64-sample batch flushes,
+so a mid-batch crash can lose up to 63 samples; reliable restart requires
+flushing and durably synchronizing the batch before atomically committing
+a checkpoint bound to the input, parameters, and committed sequence offset.
+
+\section{Conclusion}
+Six years after the dual-EPYC record, a verified root for $n=39$, $m=78$
+shows how far prime-field algebraic cryptanalysis has moved: from a
+multi-week CPU solve to a projected sub-\$1,000 expected cloud GPU search.
+Our eight-guess campaign took about 96 hours; the \$740 estimate instead
+models 16 guesses on L40S and excludes host charges.
+The submitted solution still awaits official leaderboard confirmation.
+
+No standardized post-quantum scheme is broken by this result.
+Type III's $m=2n$ systems are far more overdetermined than the structured
+systems used by signatures such as UOV and MAYO, and this instance is
+far below their security parameters. Transferring these costs requires
+scheme-specific analysis.
+
+Two lessons do carry over to security modeling. The first is economic:
+for this workload, commodity GPU SM density per dollar matters more
+than flagship HBM AI specifications. L40S buys the most measured cloud
+BW1 work per dollar; RTX PRO 6000 finishes measured full runs fastest.
+The second is architectural: once INT8 SpMM keeps the GPUs busy,
+host-memory capacity for BW2 becomes the next scaling barrier.
+At $n=40$, $m=80$, the predicted 53.5 million columns already strain
+that capacity. Testing the next instance means budgeting for the
+polynomials in host RAM as carefully as for arithmetic on the GPU.
+
+\begin{thebibliography}{14}\small
+\bibitem{yasuda2015} Takanori Yasuda, Xavier Dahan, Yun-Ju Huang, Tsuyoshi Takagi,
+and Kouichi Sakurai. \emph{MQ Challenge: Hardness Evaluation of Solving
+Multivariate Quadratic Problems}. Cryptology ePrint Archive, Paper 2015/275,
+2015. \url{https://eprint.iacr.org/2015/275}.
+\bibitem{challenge} Fukuoka MQ Challenge. \emph{Official News}. Type III
+$n=38,m=76$ record by Tung Chou, Ruben Niederhagen, and Bo-Yin Yang,
+3 August 2020; subsequent Type I/IV/VI announcements.
+\url{https://www.mqchallenge.org/news.html}.
+\bibitem{courtois2000} Nicolas Courtois, Alexander Klimov, Jacques Patarin,
+and Adi Shamir. \emph{Efficient Algorithms for Solving Overdefined Systems
+of Multivariate Polynomial Equations}. EUROCRYPT 2000, LNCS 1807,
+pp.~392--407, Springer, 2000. DOI: \href{https://doi.org/10.1007/3-540-45539-6_27}{10.1007/3-540-45539-6\_27}.
+\bibitem{faugere1999} Jean-Charles Faugère. \emph{A new efficient algorithm
+for computing Gröbner bases ($F_4$)}. Journal of Pure and Applied Algebra,
+139(1--3):61--88, 1999. DOI: \href{https://doi.org/10.1016/S0022-4049(99)00005-5}{10.1016/S0022-4049(99)00005-5}.
+\bibitem{faugere2002} Jean-Charles Faugère. \emph{A new efficient algorithm
+for computing Gröbner bases without reduction to zero ($F_5$)}.
+ISSAC 2002, pp.~75--83, ACM, 2002. DOI: \href{https://doi.org/10.1145/780506.780516}{10.1145/780506.780516}.
+\bibitem{bardet2005} Magali Bardet, Jean-Charles Faugère, Bruno Salvy, and
+Bo-Yin Yang. \emph{Asymptotic Behaviour of the Degree of Regularity of
+Semi-Regular Polynomial Systems}. MEGA 2005, 2005.
+\bibitem{bettale2009} Luk Bettale, Jean-Charles Faugère, and Ludovic Perret.
+\emph{Hybrid approach for solving multivariate systems over finite fields}.
+Journal of Mathematical Cryptology, 3(3):177--197, 2009.
+DOI: \href{https://doi.org/10.1515/JMC.2009.009}{10.1515/JMC.2009.009}.
+\bibitem{wiedemann1986} Douglas H. Wiedemann. \emph{Solving sparse linear
+equations over finite fields}. IEEE Transactions on Information Theory,
+IT-32(1):54--62, 1986. DOI: \href{https://doi.org/10.1109/TIT.1986.1057137}{10.1109/TIT.1986.1057137}.
+\bibitem{coppersmith1994} Don Coppersmith. \emph{Solving homogeneous linear
+equations over $\mathrm{GF}(2)$ via block Wiedemann algorithm}.
+Mathematics of Computation, 62(205):333--350, 1994.
+DOI: \href{https://doi.org/10.1090/S0025-5718-1994-1192970-7}{10.1090/S0025-5718-1994-1192970-7}.
+\bibitem{thome2002} Emmanuel Thomé. \emph{Subquadratic computation of vector
+generating polynomials and improvement of the block Wiedemann algorithm}.
+Journal of Symbolic Computation, 33(5):757--775, 2002.
+DOI: \href{https://doi.org/10.1006/jsco.2002.0533}{10.1006/jsco.2002.0533}.
+\bibitem{giorgi2003} Pascal Giorgi, Claude-Pierre Jeannerod, and Gilles
+Villard. \emph{On the complexity of polynomial matrix computations}.
+ISSAC 2003, pp.~135--142, ACM, 2003.
+DOI: \href{https://doi.org/10.1145/860854.860889}{10.1145/860854.860889}.
+\bibitem{cheng2012} Chen-Mou Cheng, Tung Chou, Ruben Niederhagen, and
+Bo-Yin Yang. \emph{Solving Quadratic Equations with XL on Parallel
+Architectures}. CHES 2012, LNCS 7428, pp.~356--373, Springer, 2012.
+DOI: \href{https://doi.org/10.1007/978-3-642-33027-8_21}{10.1007/978-3-642-33027-8\_21}.
+Extended version: Cryptology ePrint Archive, Paper 2016/412.
+\url{https://eprint.iacr.org/2016/412}.
+\bibitem{barrett1987} Paul Barrett. \emph{Implementing the Rivest Shamir and
+Adleman Public Key Encryption Algorithm on a Standard Digital Signal
+Processor}. CRYPTO '86, LNCS 263, pp.~311--323, Springer, 1987.
+DOI: \href{https://doi.org/10.1007/3-540-47721-7_24}{10.1007/3-540-47721-7\_24}.
+\bibitem{sakata2023} Kosuke Sakata and Tsuyoshi Takagi.
+\emph{An Efficient Variant of F4 Algorithm for Solving MQ Problem}.
+Cryptology ePrint Archive, Paper 2023/1650, 2023.
+\url{https://eprint.iacr.org/2023/1650}.
+\end{thebibliography}
+\normalsize
+\clearpage
+\appendix
+\section{Hash folding and exact integer arithmetic}\label{app:bounds}
+\subsection{Deterministic four-target schedule}
+With seed $s=\code{0x13579BDF}$, the source uses
+\[
+\begin{split}
+ h_1&=h(i\mathbin{\mathrm{xor}}s),\quad
+ h_2=h(h_1\mathbin{\mathrm{xor}}\code{0x9E3779B9}),\\
+ h_3&=h(h_2\mathbin{\mathrm{xor}}\code{0x85EBCA6B}),\\
+ \iota_0(i)&=i\bmod E,\qquad \iota_t(i)=h_t\bmod E\quad(t=1,2,3),\\
+ c_0(i)&=1+(h(i+3s)\bmod30),\quad
+ c_t(i)=1+((h_t\mathbin{\mathrm{>>}}16)\bmod30).
+\end{split}
+\]
+All hash arithmetic wraps at 32 bits. The hash $h$ successively xors with
+right shifts 16, 15, and 16, multiplying after the first two xors by
+\code{0x7feb352d} and \code{0x846ca68b}, respectively. The first gather
+covers every extra row because $N>E$. A warp owns each output row, avoiding write races in the
+warp-coalesced gather. Compression can annihilate part of the image of
+$D_\rho B_a$, so rank preservation requires evidence beyond row coverage.
+
+\subsection{Kernel layout and packing}
+The BW1 source, \code{mq_gf31_int8_v4.cu}, evaluates the matrix-free sparse
+matrix--block product using a one-pass kernel padded to $m_{\mathrm{pad}}=80$. The padding
+supports the Tensor Core tile layout; the challenge still has 78 equations.
+The arithmetic runs through the signed INT8 MMA instruction family
+\code{mma.sync.aligned.m16n8k32.s8}. Reduction modulo 31 turns the integer accumulations back into field
+elements using integer instructions.
+
+Each block has 10 warps, or 320 threads. A union overlays shared-memory
+storage, giving an allocation of 19,464 bytes (approximately 19.5 decimal KB).
+Stride-nine padding is intended to reduce shared-memory bank conflicts
+relative to stride eight. Five-bit
+packing places a block row of $b=192$ field elements in a 128-byte cache
+line.
+
+The SpMM stage emits retained row values; a separate Fold4 stage compresses
+the extra rows into the square result.
+
+\subsection{Arithmetic bounds and exact packing}
+The 702 non-pivot coefficients are centered in $[-15,15]$, and unpacked
+vector entries lie in $[0,30]$. Padding to $704=22\cdot32$ terms gives
+\[
+ |\mathrm{acc}|\leq702\cdot15\cdot30=315{,}900\ll2^{31}.
+\]
+Adding $31\cdot65{,}536=2{,}031{,}616$ makes the accumulator nonnegative
+without changing its residue, permitting Mersenne folding modulo $31=2^5-1$.
+The pivot contribution and nonzero row scaling are applied separately.
+For Fold4, $30+4(30\cdot30)=3630$ bounds each scalar accumulation;
+two Mersenne folds followed by conditional subtractions give canonical residues.
+Packing is exactly
+\[
+ W_{r,\ell}=\sum_{e=0}^{5}X_{r,6\ell+e}2^{5e},\qquad 0\leq\ell<32.
+\]
+Six elements occupy each 32-bit word with two unused bits: a block row has
+960 payload bits and 64 unused bits, totaling 32 words or 128 bytes.
+
+The CPU base-case update uses $x=a+930-\mathrm{fac}\,b\in[30,960]$ and
+the Barrett reciprocal~\cite{barrett1987}:
+\[
+ q=\left\lfloor\frac{2114x}{2^{16}}\right\rfloor,\qquad
+ 2114=\left\lfloor2^{16}/31\right\rfloor,\qquad r=x-31q.
+\]
+In this range $q$ underestimates $\lfloor x/31\rfloor$ by at most one,
+so one conditional subtraction of 31 produces the exact residue.
+
+
+\subsection{Hybrid work and benchmark normalization}
+Without specialization, $D=8$ and $N=\binom{47}{8}=314{,}457{,}495$.
+Relative to $k=1$, this scales $N$ by $6.93\times$, pushing the two packed
+BW1 buffers to approximately 97 GB before auxiliary allocations: beyond
+a 48 GB L40S and an 80 GB H100, though within a 192 GB B200. Both per-step
+work and sequence length $L$ grow by $6.93\times$, giving approximately
+$48\times$ the total BW1 work, while BW2 polynomial-matrix memory grows
+by approximately $7\times$, beyond the available single-node host RAM.
+One specialization reduces $N$ by
+$6.93\times$ at the cost of 31 guesses. Two specializations retain $D=7$
+and multiply the guess count by another 31 for only a 16\% reduction in
+$N$, making $k=1$ the practical choice among these configurations.
+
+The effective normalization $N\cdot780\cdot192\approx6.80\times10^{12}$
+MACs/step differs from useful non-pivot work $R\cdot702\cdot192\approx7.34\times10^{12}$
+MACs/step and the upper bound on padded MMA work
+$T\cdot80\cdot704\cdot192\approx1.04\times10^{13}$ MACs/step.
+Active-tile masking skips equation tiles beyond
+$\operatorname{keep}(u)$, so the executed padded count per step is
+\[
+ 704\cdot192\sum_u16\left\lceil\frac{\operatorname{keep}(u)}{16}\right\rceil.
+\]
+\subsection{Bandwidth versus SM-pipeline rooflines}
+Fold4 has nominal packed traffic of approximately 34.9 GB/step:
+$2\times5.81$ GB for the read/write of the first $N$ rows of $Y$ and
+$4\times5.81$ GB for gathers from $Y_{\mathrm{extra}}$. Dividing this
+traffic by measured Fold4 time gives implied rates of 1.58 TB/s on the
+GDDR7 RTX PRO 6000, 0.67 TB/s on the GDDR6 L40S, 0.24 TB/s on the GDDR6
+L4, and 0.22 TB/s on the LPDDR DGX Spark. These logical-traffic rates
+allow for repeated reads; caching can reduce the physical DRAM traffic.
+By contrast, the HBM devices H100 and B200 deliver nearly identical Fold4
+times (0.0160 s and 0.0156 s, with implied rates of 2.18 TB/s and 2.24 TB/s,
+respectively) despite B200's higher peak HBM3e bandwidth. This indicates
+that HBM bandwidth is not the bottleneck on these two cards; we did not
+collect hardware-counter profiles to isolate the exact stall.
+
+For the five devices other than L4,
+$\mathrm{SMs}\times t_{\mathrm{SpMM}}$ stays between 15.5 and
+18.0 SM$\cdot$s: 15.5 on L40S, 15.8 on H100, 16.2 on B200, 17.5 on
+RTX PRO 6000, and 18.0 on Spark. The NVIDIA L4 (58 SMs) falls outside
+this band at $58\times0.4342=25.2\text{ SM}\cdot\text{s}$; its board
+power envelope is 72 W.
+The five-device scaling is consistent with an
+SM-pipeline bottleneck in gather, unpack, and synchronization, rather than
+raw MMA peak. The schedule implies approximately $T\cdot704/N=14.9$
+logical uses per $X$ row, offering L2 reuse. Hardware profiling of cache hits and instruction stalls would test this
+interpretation. L40S's 142 SMs keep SpMM
+competitive even though Fold4 is slower. Combined with its lower rental
+rate, this yields the best measured BW1 cost among the three Modal devices.
+
+\section{BW2 memory, precision, and BW3 projections}\label{app:bw2}
+The source \code{bw2_gf31_gpu_tiled.cu} implements GPU-assisted
+Half-GCD / PM-Basis over $\F[z]$, followed by candidate extraction
+and original-equation verification. Full polynomial matrices stay in
+host RAM while product tiles move to the GPU.
+
+\subsection{Live-object host-memory accounting}
+At the top-level residual, the simultaneously live byte arrays are
+\[
+\begin{array}{ll}
+ S_{\mathrm{top}}:192\cdot384\cdot L,&P_1:576^2p,\\
+ P_{1,\mathrm{left}}:576\cdot192p,&G:576\cdot384(L/2),
+\end{array}
+\]
+where $p$ is the stored coefficient length of $P_1$. Their exact sum is
+\[
+ 65{,}349{,}918{,}720+442{,}368p\ \text{bytes},
+\]
+namely $65.35$ GB plus the $p$-dependent term, or approximately 117.6 GB
+at $p\approx118{,}000$, before allocator and trim transients. The observed zero-OOM runs in 121 GiB
+(approximately 129.9 GB) of Spark unified RAM are consistent with this
+accounting. Capacity planning also includes simultaneous GPU buffers and allocator
+transients.
+
+\subsection{VRAM tile buffers}
+At $n_{\mathrm{fft}}=524{,}288$ and \code{TILE=32}, the real buffer
+occupies $32^2 n_{\mathrm{fft}}\cdot8=4$ GiB. Each of four complex
+buffers occupies $32^2(n_{\mathrm{fft}}/2+1)\cdot16\approx4$ GiB:
+approximately 20 GiB together, before cuFFT workspaces and byte staging.
+Capacity planning must include those buffers alongside host-resident
+polynomials on unified-memory devices.
+
+\subsection{Exact arithmetic versus FFT rounding}
+Small-degree \code{cublasDgemm} products multiply centered integers.
+A conservative coefficient bound is
+$576\cdot64\cdot225=8{,}294{,}400\ll2^{53}$; every product and intermediate
+integer sum is exactly representable in IEEE-754 FP64. Large-degree cuFFT
+products instead have a bound
+\[
+ |c_\ell|\leq225\cdot576\cdot262{,}144
+ =33{,}973{,}862{,}400<2^{53}.
+\]
+Correct rounding of the cuFFT output requires $|\hat c_\ell-c_\ell|<1/2$ after inverse normalization. The campaign
+binary uses \code{llround} without an online fractional-part guard.
+A guard measuring distance to the nearest integer is recommended to detect
+numerical instability. Errors near a different integer can evade this
+guard, motivating the exact checks discussed in Limitations.
+
+\subsection{BW3: projected recovery and acceptance}
+Sort generator rows by $\delta$ and inspect the first $b+4=196$ rows.
+For each nonzero row of the retained 192-column basis, find its largest
+nonzero degree $d$ and reverse coefficients: $f_i=P_{g,:,d-i}^{\mathsf T}$.
+Rows with $d+1>L$ are skipped.
+
+Conceptually form
+\[
+ w=\sum_{i=0}^{d}A_a^iVf_i,\qquad A_aw=\sum_{i=0}^{d}A_a^{i+1}Vf_i.
+\]
+The implementation computes only their first 39 projected coordinates,
+using $\sum_i S_if_i$ and $\sum_i S_{i+1}f_i$ from the stored sequence.
+Thus the zero check applies to the projection of $A_aw$.
+If those 39 coordinates of $A_aw$ vanish and the constant coordinate of
+$w$ is nonzero, divide the 38 variable coordinates by that constant, append
+$a$, and test all 78 original quadratics. Acceptance requires all 78 residuals to vanish.
+
+\section{Small-system checks and released artifacts}\label{app:artifacts}
+\subsection{Small-system checks}
+Two toy instances exercised the complete pipeline. On
+\code{ToyExample-type3-n10-seed0}, BW1 took 3.48 ms, BW2 took 0.620 s,
+and BW3 took 0.12 ms. All 20 equations evaluated to zero.
+Specializing \code{ToyExample-type3-n20-seed0} with $k=1$ and $x_{19}=22$
+gave BW1, BW2, and BW3 times of 88.77 ms, 33.949 s, and 0.78 ms,
+respectively; all 40 equations vanished, with $\delta=221$.
+The wrong guess $x_{19}=21$ was cleanly rejected.
+
+\subsection{Full-run measurement context}
+RTX PRO 6000 BW1+BW2 totals are 15.15--15.33 hours per guess.
+Its full BW1 runs took 11.24--11.28 h versus 11.37 h step-extrapolated,
+whereas L40S full runs took 16.65--17.18 h versus 15.9 h step-extrapolated.
+These single-campaign measurements do not isolate the cause of the small
+opposite-sign deviations. DGX Spark completed its runs with zero
+out-of-memory events in approximately 121 GiB available to user space.
+The B200 (12.3 h) and H100 (13.4 h) BW1 times are step extrapolations.
+
+The historical Type III $n=38,m=76$ record took 23.34 days
+($560.2$ h, rounded) on $2\times$ AMD EPYC 7742. At the larger
+$n=39,m=78$ instance, one RTX PRO 6000 Blackwell took 11.24--11.28 h
+for BW1 and 15.15--15.33 h for BW1+BW2 \emph{per $k=1$ guess}.
+Interpreting this comparison requires accounting for both the larger
+instance and the specialization search: the historical figure covers a
+full solve, whereas the GPU figures cover individual guesses.
+
+\subsection{A standard-library verifier}
+We provide \code{scripts/verify_solution.py}. It decompresses
+the challenge using Python's standard \code{bz2} module and
+checks the field, variable count, equation count, seed, and declared
+monomial ordering. It rejects malformed equation boundaries, wrong
+coefficient counts, and coefficients outside the canonical field range.
+Parsing checks are part of the certificate check: a zero residual is
+meaningful only for the intended equations.
+
+For each equation, the coefficient order is the sequence of quadratic
+monomials $x_i x_j$ with $j$ increasing and $0\leq i\leq j$, followed by
+$x_0,\ldots,x_{38}$ and the constant. The verifier explicitly builds the
+corresponding values at $v$ and computes each coefficient dot product
+modulo 31. It requires all 78 residuals to be zero. A failed equation or malformed input causes a nonzero process exit.
+
+\subsection{Reproducing the GPU pipeline}
+The repository README provides complete build and execution commands for
+the CUDA sources and Modal and Spark launchers. BW1 uses degree seven,
+left block size 384, and guess 18 to produce the sequence consumed by
+BW2, which also performs BW3; both executables read the decompressed
+challenge. The builds use a native GPU target, OpenMP, cuBLAS, and cuFFT;
+Modal containers use CUDA 12.8.0. Launchers resolve inputs relative to
+their own locations and use a common build and work-directory layout.
+The benchmark launcher covers L40S, H100, and B200. For a new Modal
+campaign, select a fresh persistent volume because completed guesses are
+retained there. Preserve sequence files through recovery and check the
+recovered vector with the independent verifier.
+
+The full artifact package is publicly available in the
+\code{mq-type3-gpu/} directory of
+\url{https://github.com/raullenchai/open-research}.
+We release the BW1 and BW2/BW3 CUDA sources in \code{src/}, the Modal and
+Spark launchers and independent verifier in \code{scripts/}, and the compressed
+official input in \code{data/}. The \code{artifacts/} directory contains the
+solution, submission record, campaign ledger, technical verification summary,
+and SHA-256 manifest. The manuscript and compiled PDF are in \code{paper/}.
+The README provides build and execution commands; the manifest supports
+byte-level integrity checks.
+
+The no-argument BW1 executable benchmarks SpMM and Fold4 on a synthetic
+system at full dimensions; full-run durations also include overhead
+outside the timed kernel steps. Explicit BW1 allocations beyond its two
+primary buffers comprise row offsets, equation counts, row scalars,
+coefficient tiles, projection indices, dense-column maps, and the
+sequence batch buffer.
+
+\end{document}
