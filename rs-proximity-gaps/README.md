@@ -61,34 +61,6 @@ for coverage, missing concrete instances, and protocol-level gaps.
 Python scripts provide finite checks and exploratory evidence within their
 stated parameter ranges; successful runs do not prove the open layers.
 
-### Audit & Errata Note (Nov 2026)
-
-An independent dual-model technical audit (Nov 2026) identified several substantive
-errata in the archived May/Nov 2026 manuscripts that should be kept in mind when
-reading these PDFs:
-
-- **Paper 1 (`2026/858`)**: By monotonicity of Hamming distance, any $\delta$-far
-  word ($\delta > \delta_J$) is also $\delta_J$-far, so BCIKS/BCHKS already gives
-  $O(nR)/|F| + (1 - \delta_J)^q$ (`64.00` bits at $\rho = 1/2, t = 128$), which
-  strictly dominates the threshold-halved query term $(1 - \delta/2)^q$ (`(29.24, 53.12)`
-  bits). In addition, `thm:birthday-expected` requires a stronger negative-dependence
-  argument than pairwise covariance alone, and `thm:mtrue-2c` contains a max/min
-  inversion and an arithmetic typo (`210` vs. `6006`).
-- **Paper 2 (`2026/861`)**: The written support-based statement of the universal
-  $K \le 10$ theorem admits an explicit counterexample ($f(X) = X^{16} + X^{20} + X^{21}$
-  over $\mathbb{F}_{97}$ at $(n_0, k_0) = (32, 8)$, folding to the excluded $(4,5)$
-  boundary pencil with $K(f) = 97 > 10$), and the rate-$1/2$ theorems conflate
-  Hamming distance with agreement count. The unconditionally established results
-  are the Action–Orbit symmetry (`Thm 2.1`), the $(k, 2k)$ family classification,
-  and the finite-panel exact-arithmetic checks (`layer1_algebraic_cert.py`).
-- **Bibliography errata**: In the archived PDFs, `[DiamondGruen]` should point to
-  ePrint `2025/2010` (not `2025/2078`), `[BBHR]` to `ECCC TR17-134` (not
-  `ePrint 2017/134`), `[FRIBinius]` to `ePrint 2024/504`, `[CritesStewart2025]` to
-  E. Crites and A. Stewart, and `[BGKTTW]` to `LNCS 14439` (P. R. Tiwari).
-
-Active research has moved on to machine-checked characteristic-2 list-decoding
-bounds on `better.codes` (`binary-irs`).
-
 ## 2026 Context
 
 Subsequent developments include the [better.codes Proximity Prize](https://better.codes/)

@@ -65,11 +65,11 @@
 \maketitle\archiveaffiliation
 
 \begin{abstract}
-We prove the first unconditional soundness theorem above the Johnson bound for FRI~\cite{BCIKS}, STIR~\cite{STIR}, and WHIR~\cite{WHIR} --- the proximity-testing protocols underlying every deployed STARK, zkVM, and FRI-based system on Ethereum's roadmap. For $\RS[F, L, k]$ with $k = 2^m$ and $L$ admitting a fixed-point-free involution (standard for deployed FRI, in either characteristic), for every $\delta \in (\delta_J,\, 1{-}\rho)$:
+We give an elementary threshold-halving soundness argument above the Johnson bound for FRI~\cite{BCIKS}, STIR~\cite{STIR}, and WHIR~\cite{WHIR} --- the proximity-testing protocols underlying every deployed STARK, zkVM, and FRI-based system on Ethereum's roadmap. For $\RS[F, L, k]$ with $k = 2^m$ and $L$ admitting a fixed-point-free involution (standard for deployed FRI, in either characteristic), for every $\delta \in (\delta_J,\, 1{-}\rho)$:
 $$\varepsilon_{\mathrm{FRI}} \;\leq\; \frac{nR}{|F|} \;+\; \Bigl(1 - \tfrac{\delta}{2}\Bigr)^{\!q}.$$
-Three results: \textbf{(A)} the bound above, via threshold halving from RVW13~\cite{RVW}; the protocol, prover messages, and verifier checks are unchanged --- only the query parameter is recalibrated. The argument enters the unique-decoding regime after one round, where BCIKS~\cite{BCIKS} locks the distance, making it immune to any open-zone counterexample. \textbf{(B)} The ${\sim}2{\times}$ query overhead is optimal within the correlated-agreement (CA) framework: $\varepsilon_{\mathrm{ca}}(C, \delta, \delta) = \binom{n}{w}/|F|$ (Theorem~\ref{thm:eq-threshold-upper}, tight by Proposition~\ref{prop:eq-threshold-tight}), exponential in code length, vacuous at FRI scale. \textbf{(C)} First $p$-dependent list-size bounds: $\EE[M] = \binom{n}{w}/p^c$ at all codimension excesses $c \geq 1$ (Corollary~\ref{cor:moments-c}); sub-Poisson tail at $c{=}2$ (Theorem~\ref{thm:birthday-expected}); phase-diagram conjecture at $c \geq 3$ (Conjecture~\ref{conj:openset-rank}, the deployment regime).
+Three results: \textbf{(A)} the bound above, via threshold halving from RVW13~\cite{RVW}; the protocol, prover messages, and verifier checks are unchanged --- only the query parameter is recalibrated. The argument enters the unique-decoding regime after one round, where BCIKS~\cite{BCIKS} locks the distance, making it immune to any open-zone counterexample. \textbf{(B)} The ${\sim}2{\times}$ query overhead is optimal within the correlated-agreement (CA) framework: $\varepsilon_{\mathrm{ca}}(C, \delta, \delta) = \binom{n}{w}/|F|$ (Theorem~\ref{thm:eq-threshold-upper}, tight by Proposition~\ref{prop:eq-threshold-tight}), exponential in code length, vacuous at FRI scale. \textbf{(C)} First $p$-dependent list-size bounds: $\EE[M] = \binom{n}{w}/p^c$ at all codimension excesses $c \geq 1$ (Corollary~\ref{cor:moments-c}); conditional sub-Poisson tail at $c{=}2$ (Theorem~\ref{thm:birthday-expected}); phase-diagram conjecture at $c \geq 3$ (Conjecture~\ref{conj:openset-rank}, the deployment regime).
 
-\textbf{Impact for Ethereum.} Every deployed and proposed FRI-based system --- SP1, RISC Zero, Plonky3, the ${\sim}30$ zkVMs on EthProofs, Stwo (Mersenne31 / circle FRI), the planned post-quantum signature aggregation layer --- now has a positive proven soundness floor in the open zone above Johnson, replacing a conjecture whose up-to-capacity form was disproved in late 2025~\cite{CritesStewart, Kambire}. The cost is a factor ${\sim}2$ in queries; the bound holds in characteristic~$2$ (Appendix~\ref{app:char2}), on the unit circle (Appendix~\ref{app:circle}), and compiles to non-interactive knowledge soundness via Fiat--Shamir and DEEP (Appendix~\ref{app:fiat-shamir}).\footnote{Lean~4 coverage: zero \texttt{sorry}, zero project axioms; $2/{\sim}22$ paper-labelled theorems covered via generalization, with building-block helpers for ${\sim}12/{\sim}22$ labels. This is not a complete formalization of the paper. The full per-theorem board is \texttt{paper1/lean/STATUS.md} in the companion repositories~\cite{CompanionRepo}.}
+\textbf{Scope.} By monotonicity of Hamming distance, every $\delta$-far word with $\delta>\delta_J$ is also $\delta_J$-far. Thus BCIKS/BCHKS~\cite{BCIKS,BCHKS} already provides the Johnson-radius query bound $(1-\delta_J)^q$ across the open zone, with the corresponding commit-phase error. At $\rho=1/2$ and $q=t=128$, this query term gives $64.00$ bits. Threshold halving trades this stronger query rate for the looser $(1-\delta/2)^q$ and an elementary single-round reduction to unique decoding. The extensions to characteristic~$2$, circle FRI, and Fiat--Shamir are treated in the appendices. \footnote{Lean~4 coverage: zero \texttt{sorry}, zero project axioms; $2/{\sim}22$ paper-labelled theorems covered via generalization, with building-block helpers for ${\sim}12/{\sim}22$ labels. This is not a complete formalization of the paper. The full per-theorem board is \texttt{paper1/lean/STATUS.md} in the companion repositories~\cite{CompanionRepo}.}
 \end{abstract}
 \smallskip
 \noindent\textbf{v2 revision note.} This revision calibrates the Lean coverage,
@@ -93,14 +93,14 @@ combiner and are not the scalar threshold-halving theorem here.
 \subsection{The problem}
 
 \paragraph{Why this matters for Ethereum.}
-Ethereum's medium-term scaling and post-quantum roadmap rests on succinct proofs: zkEVMs, zkVMs, and a planned post-quantum signature-aggregation layer.  EthProofs\footnote{\url{https://ethproofs.org}} alone tracks ${\sim}30$ such systems in active deployment or pre-deployment.  Almost all of them are STARK-based, and almost all STARKs are built on a single low-level cryptographic component: the FRI proximity test (or its successors STIR and WHIR).  FRI's soundness is what stops a malicious prover from convincing the chain --- and through it, every smart contract and bridge --- of a statement that is in fact false.  To meet performance budgets (proof size, prover memory, verifier gas), every deployed system runs FRI in the so-called \emph{open zone above the Johnson bound}: the parameter regime where, until now, the soundness analysis depended on an \emph{unproved} conjecture (the Ben-Sasson--Carmon--Ishai--Kopparty--Saraf ``correlated agreement above Johnson'' conjecture~\cite{ABF}).  In late 2025 the strongest form of that conjecture --- correlated agreement up to capacity --- was disproved~\cite{CritesStewart, Kambire}.  This left every above-Johnson soundness argument used in production technically \emph{unproven}: a positive security number quoted in audit reports, but with no theorem behind it in the deployed regime.
+FRI and its successors STIR and WHIR are proximity-testing components of STARK systems. The open zone above the Johnson bound concerns stronger distance-dependent soundness rates, not the absence of any proved soundness guarantee. By monotonicity of Hamming distance, every $\delta$-far word with $\delta>\delta_J$ is also $\delta_J$-far. Thus BCIKS/BCHKS~\cite{BCIKS,BCHKS} already provides the Johnson-radius query bound $(1-\delta_J)^q$ across the open zone, with the corresponding commit-phase error. At $\rho=1/2$ and $q=t=128$, this query term gives $64.00$ bits. Threshold halving trades this stronger query rate for the looser $(1-\delta/2)^q$ and an elementary single-round reduction to unique decoding.
 
-This paper closes that gap.  We give an unconditional soundness theorem in the full open zone, with no change to any deployed protocol --- only the verifier's query parameter is recalibrated.  Concretely, the system designer pays approximately one extra query round (\S\ref{sec:cost}) and, in return, gets a proven soundness bound that is \emph{immune} to any future open-zone counterexample, including any sharper version of the Crites--Stewart construction.  Operators of SP1, RISC Zero, Plonky3, Stwo, and the rest of the EthProofs slate can replace the conjectural baseline they currently assume with a theorem; this paper supplies the theorem and quantifies the recalibration cost (Table~\ref{tab:commit-comparison}, \S\ref{sec:cost}, \S\ref{sec:impact}).
+This paper gives a separate elementary route: one threshold-halving step followed by distance preservation in the unique-decoding regime. It changes only the query parameter, not the protocol, and sacrifices query rate relative to the Johnson-radius baseline.
 
 \paragraph{Formal statement of the prize and the prior gap.}
-The Ethereum Foundation Proximity Prize\footnote{\url{https://proximityprize.org}}~\cite{EFPrize} targets the Reed--Solomon proximity gap conjectures of~\cite{ABF} that control the soundness of FRI~\cite{BCIKS}, STIR~\cite{STIR}, and WHIR~\cite{WHIR}. BCHKS~\cite{BCHKS} proved zero-loss proximity gaps for $\delta \leq \delta_J$ with $O(n)/|F|$ per-round error (equivalently $O(Rn)/|F|$ over $R$~rounds, as in Table~\ref{tab:commit-comparison}). Goyal--Guruswami~\cite{GoyalGuruswami} achieved optimal proximity gaps up to capacity for subspace-design codes and for \emph{random} plain RS codes; Jeronimo--Liu--Rajpal~\cite{JLR} do the same for \emph{folded} RS codes. For \emph{deployed} plain RS codes above Johnson --- which use a \emph{fixed} multiplicative-coset evaluation domain~$L$ and are therefore neither random nor folded --- no positive result existed.
+The Ethereum Foundation Proximity Prize\footnote{\url{https://proximityprize.org}}~\cite{EFPrize} targets the Reed--Solomon proximity gap conjectures of~\cite{ABF} that control the soundness of FRI~\cite{BCIKS}, STIR~\cite{STIR}, and WHIR~\cite{WHIR}. BCHKS~\cite{BCHKS} proved zero-loss proximity gaps for $\delta \leq \delta_J$ with $O(n)/|F|$ per-round error (equivalently $O(Rn)/|F|$ over $R$~rounds, as in Table~\ref{tab:commit-comparison}). Goyal--Guruswami~\cite{GoyalGuruswami} achieved optimal proximity gaps up to capacity for subspace-design codes and for \emph{random} plain RS codes; Jeronimo--Liu--Rajpal~\cite{JLR} do the same for \emph{folded} RS codes. For \emph{deployed} plain RS codes above Johnson --- which use a \emph{fixed} multiplicative-coset evaluation domain~$L$ and are therefore neither random nor folded --- the Johnson-radius soundness bound still applies by monotonicity; stronger distance-dependent rates require separate analysis.
 
-The deployment baseline is the conjecture $\varepsilon_{\mathrm{ca}}(C, \delta, \delta) = O(1)/|F|$ for all $\delta < 1-\rho$~\cite{ABF}, disproved at capacity by Crites--Stewart~\cite{CritesStewart} (ePrint 2025/2046, November 2025) and independently by Kambir\'e~\cite{Kambire} (arXiv 2604.09724, 2026). For the intermediate zone ($\delta_J < \delta < 1-\rho$): the bound $\varepsilon_{\mathrm{ca}}(C,\delta,\delta) \leq \binom{n}{w}/|F|$ (Theorem~\ref{thm:eq-threshold-upper}, tight by Proposition~\ref{prop:eq-threshold-tight}) is formally $O(1)/|F|$ but with constant exponential in the code length, making it vacuous at FRI scale.  Without the contribution of this paper, every above-Johnson FRI deployment on Ethereum has zero proven soundness in the open zone.
+The deployment baseline is the conjecture $\varepsilon_{\mathrm{ca}}(C, \delta, \delta) = O(1)/|F|$ for all $\delta < 1-\rho$~\cite{ABF}, disproved at capacity by Crites--Stewart~\cite{CritesStewart} (ePrint 2025/2046, November 2025) and independently by Kambir\'e~\cite{Kambire} (arXiv 2604.09724, 2026). For the intermediate zone ($\delta_J < \delta < 1-\rho$): the bound $\varepsilon_{\mathrm{ca}}(C,\delta,\delta) \leq \binom{n}{w}/|F|$ (Theorem~\ref{thm:eq-threshold-upper}, tight by Proposition~\ref{prop:eq-threshold-tight}) is formally $O(1)/|F|$ but with constant exponential in the code length, making it vacuous at FRI scale.  The Johnson-radius bound remains proved throughout this zone.
 
 \subsection{What we deliver}
 
@@ -108,7 +108,7 @@ For FRI (Theorem~\ref{thm:fri-full}; Theorem~\ref{thm:fri-char2} for $\mathrm{ch
 $$\boxed{\;\varepsilon_{\mathrm{FRI}} \;\leq\; \frac{nR}{|F|} \;+\; \Bigl(1 - \frac{\delta}{2}\Bigr)^{\!q}\;}$$
 A \emph{theorem}, not a conjecture. No change to the FRI protocol structure, prover messages, or verifier checks --- only the soundness analysis and the query parameter~$q$ it calibrates. Increasing~$q$ is still a real implementation-parameter change: it increases Merkle openings, consistency checks, proof bytes, and wrapper-verifier work. The same bound holds in characteristic~$2$ via additive folding (Appendix~\ref{app:char2}), and is extended via a batch-CA theorem to STIR (Theorem~\ref{thm:stir-full}) and to WHIR via constrained RS subcodes (Corollary~\ref{cor:whir}); deployment-grade non-interactive knowledge soundness is established via round-by-round soundness and Fiat--Shamir compilation (Appendix~\ref{app:fiat-shamir}).
 
-The key idea is \emph{threshold halving}: use the CA bound at conclusion threshold $\delta/2$ instead of~$\delta$ (Theorem~\ref{thm:ca-halved}). The algebraic content is a single inequality $\delta/2 < (1{-}\rho)/2$ and a 10-line proof. But this simple step has a profound consequence: it places the protocol inside the unique-decoding regime after round~$1$, where BCIKS~\cite{BCIKS} supplies zero-loss distance preservation --- making the soundness argument \emph{immune to any counterexample construction in the open zone}. Prior results~\cite{BCIKS, BCHKS} proved soundness only at or below the Johnson bound, where zero-loss CA ($\delta_{\mathrm{hd}} = \delta$) holds. Extending to the open zone above Johnson was blocked by the equal-threshold CA conjecture~\cite{ABF}, which requires $M = 0$ on all RS-compatible flats --- now known to be false in its strongest form (Proposition~\ref{prop:m2-obstruction}). Threshold halving sidesteps the conjecture entirely: by accepting a ${\sim}2\times$ query overhead (optimal within the CA framework, Remark~\ref{rem:barrier}), it yields unconditional soundness in the full open zone.
+The key idea is \emph{threshold halving}: use the CA bound at conclusion threshold $\delta/2$ instead of~$\delta$ (Theorem~\ref{thm:ca-halved}). The algebraic content is a single inequality $\delta/2 < (1{-}\rho)/2$ and a 10-line proof. But this simple step has a profound consequence: it places the protocol inside the unique-decoding regime after round~$1$, where BCIKS~\cite{BCIKS} supplies zero-loss distance preservation --- making the soundness argument \emph{immune to any counterexample construction in the open zone}. Prior results~\cite{BCIKS, BCHKS} prove zero-loss CA at or below the Johnson bound and yield soundness throughout the open zone by monotonicity. Obtaining the stronger query rate $(1-\delta)^q$ above Johnson relied on the equal-threshold CA conjecture~\cite{ABF}, which requires $M = 0$ on all RS-compatible flats --- now known to be false in its strongest form (Proposition~\ref{prop:m2-obstruction}). Threshold halving sidesteps the conjecture entirely: by accepting a ${\sim}2\times$ query overhead (optimal within the CA framework, Remark~\ref{rem:barrier}), it yields unconditional soundness in the full open zone.
 
 \subsection{Benchmarking against better.codes (koalaIRS12 and binary-irs)}
 \label{ssec:better-codes}
@@ -179,11 +179,11 @@ The equal-threshold bound $\binom{n}{w}/|F|$ is vacuous at FRI scale (\S\ref{sec
 \subsection{Technical contributions}
 
 \begin{enumerate}[label=(\roman*)]
-\item \textbf{FRI soundness above Johnson} (Theorem~\ref{thm:fri-full}; Theorem~\ref{thm:fri-char2} for char~$2$): the bound $nR/|F| + (1{-}\delta/2)^q$. The commit-phase term $O(nR/|F|)$ matches BCHKS up to constants; the contribution is that this is \emph{proved} rather than conjectured in the open zone $(\delta_J, 1{-}\rho)$.
+\item \textbf{FRI soundness above Johnson} (Theorem~\ref{thm:fri-full}; Theorem~\ref{thm:fri-char2} for char~$2$): the bound $nR/|F| + (1{-}\delta/2)^q$. The commit-phase term $O(nR/|F|)$ matches BCHKS up to constants; the contribution is an elementary single-round reduction to unique decoding in the open zone $(\delta_J, 1{-}\rho)$, with a looser query rate than the proved Johnson baseline.
 
 \item \textbf{$O(1)$ per-round proximity gap} (Theorem~\ref{thm:proximity-gap}): At most $1$ value of~$\alpha$ makes the FRI fold $(\delta/2)$-close to $\RS_{k/2}$. Holds for all even~$k$, any field.
 
-\item \textbf{List-size landscape and OP2} (\S\ref{sec:list-size}): exact second moment $\EE[M] = \binom{n}{w}/p$, $\Var[M] = \EE[M](1-1/p)$ (Theorem~\ref{thm:second-moment}), via the error-locator normal vector identity (Lemma~\ref{lem:locator-normal}) --- the first $p$-dependent moment bound on the list size. This extends to $c \geq 2$ (Theorem~\ref{thm:pairwise-c}): the $2c$ error-locator normals from two distinct subsets are linearly independent whenever $|E_1 \cap E_2| \leq w - c$, giving Poisson dispersion $\Var \approx \EE$ at all codimension excesses (Corollary~\ref{cor:moments-c}). At the FRI-relevant codimension $c = 2$, a M\"obius identity on $(w{-}1)$-cores (Lemma~\ref{lem:mobius}) yields the universal worst-case bound $M_{\mathrm{true}} \leq \min(p,\, 2\binom{n}{w-1})$ (Theorem~\ref{thm:mtrue-2c}) and a sub-Poisson Bernstein tail on bin sizes in expectation (Theorem~\ref{thm:birthday-expected}, via the M\"obius-induced negative correlation); the empirical worst case grows as $\sim 0.66 \cdot 1.36^{n}$ through $n = 24$ (Remark~\ref{rem:exp-growth}). The codimension picture is summarized as a phase diagram (\S\ref{sec:phase-diagram}): $c = 1$ saturating, $c = 2$ exponential, and $c \geq 3$ conjecturally linear $M_{\mathrm{true}} \leq \lfloor(2D{-}1)/c\rfloor$ (Conjecture~\ref{conj:openset-rank}, empirically verified through $n = 40$); this places deployment FRI ($c = \Theta(n)$) in a qualitatively different regime from $c = 2$. OP2 obstruction: $M_{\max} \geq 2$ at FRI parameters for all~$p$ (Proposition~\ref{prop:m2-obstruction}).
+\item \textbf{List-size landscape and OP2} (\S\ref{sec:list-size}): exact second moment $\EE[M] = \binom{n}{w}/p$, $\Var[M] = \EE[M](1-1/p)$ (Theorem~\ref{thm:second-moment}), via the error-locator normal vector identity (Lemma~\ref{lem:locator-normal}) --- the first $p$-dependent moment bound on the list size. This extends to $c \geq 2$ (Theorem~\ref{thm:pairwise-c}): the $2c$ error-locator normals from two distinct subsets are linearly independent whenever $|E_1 \cap E_2| \leq w - c$, giving Poisson dispersion $\Var \approx \EE$ at all codimension excesses (Corollary~\ref{cor:moments-c}). At the FRI-relevant codimension $c = 2$, a M\"obius identity on $(w{-}1)$-cores (Lemma~\ref{lem:mobius}) yields the universal worst-case bound $M_{\mathrm{true}} \leq \max(p,\, 2\binom{n}{w-1})$ (Theorem~\ref{thm:mtrue-2c}) and, under an additional negative-association hypothesis, a sub-Poisson Bernstein tail on bin sizes (Theorem~\ref{thm:birthday-expected}, not implied by pairwise covariance alone); the empirical worst case grows as $\sim 0.66 \cdot 1.36^{n}$ through $n = 24$ (Remark~\ref{rem:exp-growth}). The codimension picture is summarized as a phase diagram (\S\ref{sec:phase-diagram}): $c = 1$ saturating, $c = 2$ exponential, and $c \geq 3$ conjecturally linear $M_{\mathrm{true}} \leq \lfloor(2D{-}1)/c\rfloor$ (Conjecture~\ref{conj:openset-rank}, empirically verified through $n = 40$); this places deployment FRI ($c = \Theta(n)$) in a qualitatively different regime from $c = 2$. OP2 obstruction: $M_{\max} \geq 2$ at FRI parameters for all~$p$ (Proposition~\ref{prop:m2-obstruction}).
 
 \item \textbf{Tightness of the threshold ratio} (Remark~\ref{rem:barrier}): The 1:2 ratio ($\delta_{\mathrm{hd}} = \delta/2$) is tight: two bad~$\gamma$'s give joint distance $\leq 2\delta_{\mathrm{hd}}$, and $2\delta_{\mathrm{hd}} \leq \delta$ iff $\delta_{\mathrm{hd}} \leq \delta/2$. The equal-threshold CA bound $\varepsilon_{\mathrm{ca}}(C, \delta, \delta) = \binom{n}{w}/|F|$ is $O(1)/|F|$ but with constant exponential in~$n$, making the $2\times$ query overhead intrinsic at deployment scale.
 
@@ -236,7 +236,7 @@ Goldilocks ($2^{64}$)     & 40 & \emph{94 (unproved)} & 41  & \textbf{40} \\
 \subsection{Concrete deployment cost}
 \label{sec:cost}
 
-\textbf{Against what is actually proved today}, our bound provides positive proven security at every $\delta$ in the open zone where BCHKS provides none: above the Johnson bound, BCHKS gives zero proven soundness, whereas we give $\varepsilon_{\mathrm{FRI}} \leq nR/|F| + (1-\delta/2)^q$. There is no proved-vs-proved regression; there is only added coverage.
+By monotonicity of Hamming distance, every $\delta$-far word with $\delta>\delta_J$ is also $\delta_J$-far. Thus BCIKS/BCHKS~\cite{BCIKS,BCHKS} already provides the Johnson-radius query bound $(1-\delta_J)^q$ across the open zone, with the corresponding commit-phase error. At $\rho=1/2$ and $q=t=128$, this query term gives $64.00$ bits. Threshold halving trades this stronger query rate for the looser $(1-\delta/2)^q$ and an elementary single-round reduction to unique decoding.
 
 Against the \emph{conjectured} zero-loss CA baseline (which has $\varepsilon_{\mathrm{ca}} = \binom{n}{w}/|F|$ above Johnson, vacuous at deployment scale --- see Remark~\ref{rem:barrier} and \S\ref{sec:open}, item~1 --- and independently disproved at capacity~\cite{CritesStewart, Kambire}), the half-threshold exacts a precise toll on query complexity. To achieve $\lambda$-bit security from the query term alone:
 $$q_{\text{zero-loss}} = \frac{\lambda}{\log_2(1/(1-\delta))}, \qquad q_{\text{ours}} = \frac{\lambda}{\log_2(1/(1-\delta/2))}.$$
@@ -256,7 +256,7 @@ $0.45$ & Near capacity & $2.4\times$ & Disproved at capacity~\cite{CritesStewart
 \end{tabular}
 \end{center}
 
-The overhead is paid only in queries, and only against a baseline that is itself unproven. The commit-phase term $O(nR)/|F|$ matches BCHKS up to constants; we do not claim a Pareto improvement over BCHKS in the Johnson regime. The contribution is coverage of the open zone, where BCHKS provides no bound. Section~\ref{sec:impact} quantifies both terms in deployment-grade parameters.
+The query overhead is measured against the conjectured zero-loss rate $(1-\delta)^q$. Relative to the proved Johnson-radius baseline, threshold halving also gives a looser query rate. Its contribution is the elementary reduction to unique decoding; the commit-phase term remains $O(nR)/|F|$.
 
 \subsection{The correlated agreement framework and its limits}
 \label{sec:ca-framework}
@@ -275,7 +275,7 @@ We call this the \textbf{CA framework}. The query-phase soundness of FRI is cont
 \subsection{Scope and limitations}
 \label{sec:scope}
 
-To prevent misreading: this paper (i)~proves an unconditional FRI soundness theorem above Johnson with a ${\sim}2\times$ query overhead that is optimal within the CA framework (\S\ref{sec:ca-framework}); (ii)~is \emph{not} a protocol change --- FRI/STIR/WHIR as deployed today are unchanged; (iii)~is \emph{not} free --- the ${\sim}2\times$ overhead vs.\ the zero-loss baseline is the price of an unconditional proof.
+To prevent misreading: this paper (i)~proves an unconditional FRI soundness theorem above Johnson with a ${\sim}2\times$ query overhead that is optimal within the CA framework (\S\ref{sec:ca-framework}); (ii)~is \emph{not} a protocol change --- FRI/STIR/WHIR as deployed today are unchanged; (iii)~is \emph{not} free --- the ${\sim}2\times$ overhead vs.\ the zero-loss baseline is the cost of this particular reduction relative to the zero-loss baseline.
 
 \textbf{Structural assumptions.} The $k = 2^m$ condition is necessary: for odd $k \geq 3$ the monomial $x^k$ gives a counterexample with $\Delta(x^k, \RS_k) = 1-\rho$ yet the FRI fold is always a codeword (Remark~\ref{rem:k-parity}). Standard FRI uses $k = 2^m$ already. The second-moment bound (Theorem~\ref{thm:second-moment}) holds for all~$k$ but at codimension $c = 1$; it is not on the critical path to the main FRI theorem. There is \emph{no} characteristic restriction: the main body handles $\mathrm{char}(F) \neq 2$ via multiplicative folding; Appendix~\ref{app:char2} extends to $\mathrm{char}(F) = 2$ via additive folding, with the identical $nR/|F| + (1-\delta/2)^q$ bound. \textbf{There is also no rate restriction:} the main theorem holds for every rate $\rho = k/n$ with $k = 2^m$ (the deployment tables in \S\ref{sec:cost} use $\rho = 1/2$ as the BabyBear/Goldilocks reference; rates such as $\rho = 1/4$ or $\rho = 1/8$, common in zkVM deployments for soundness amplification, satisfy the same bound with $R = m$ rounds and any $\delta \in (\delta_J(\rho),\, 1{-}\rho)$).
 
@@ -296,7 +296,7 @@ Prize target & Paper result & Status & Reference & Remaining gap \\
 OP1: zero-loss / equal-threshold CA above Johnson & Equal-threshold CA satisfies $\varepsilon_{\mathrm{ca}}(C,\delta,\delta) \leq \binom{n}{w}/|F|$, tight for large fields; the constant is exponential in~$n$ and vacuous at FRI scale & Resolved within the CA framework & Thm.~\ref{thm:eq-threshold-upper}; Prop.~\ref{prop:eq-threshold-tight}; Rem.~\ref{rem:barrier} & A non-CA proof may still beat the $2\times$ overhead \\
 FRI soundness above Johnson for deployed plain RS & Unconditional bound $nR/|F| + (1-\delta/2)^q$ for multiplicative, additive, and circle FRI; no protocol change & Solved as theorem & Thms.~\ref{thm:fri-full}, \ref{thm:fri-char2}, \ref{thm:fri-circle} & Query overhead remains relative to the conjectured zero-loss baseline \\
 STIR / WHIR above Johnson & Same half-threshold safety net via batch CA, constrained-code composition, and proved unique-decoding MCA after the first fold & Solved as theorem for stated models & Thms.~\ref{thm:stir-full}, \ref{thm:whir-full} & Full SNARK composition remains protocol-specific \\
-OP2: sub-$O(n)$ / list-size route to proximity gaps & First $p$-dependent moment bounds; sub-Poisson tail at $c = 2$ in expectation; codimension phase diagram with linear-$n$ conjecture at $c \geq 3$ (deployment regime); explicit obstruction to worst-case $M=0$ & Partially addressed; strongest $M=0$ form refuted; phase diagram conjectural at $c \geq 3$ & Thm.~\ref{thm:second-moment}; Cor.~\ref{cor:moments-c}; Thm.~\ref{thm:birthday-expected}; Conj.~\ref{conj:openset-rank}; Prop.~\ref{prop:m2-obstruction} & Worst-case $c=2$ extension; rigorous proof of Conj.~\ref{conj:openset-rank} at $c \geq 3$ \\
+OP2: sub-$O(n)$ / list-size route to proximity gaps & First $p$-dependent moment bounds; conditional sub-Poisson tail at $c = 2$; codimension phase diagram with linear-$n$ conjecture at $c \geq 3$ (deployment regime); explicit obstruction to worst-case $M=0$ & Partially addressed; strongest $M=0$ form refuted; phase diagram conjectural at $c \geq 3$ & Thm.~\ref{thm:second-moment}; Cor.~\ref{cor:moments-c}; Thm.~\ref{thm:birthday-expected}; Conj.~\ref{conj:openset-rank}; Prop.~\ref{prop:m2-obstruction} & Worst-case $c=2$ extension; rigorous proof of Conj.~\ref{conj:openset-rank} at $c \geq 3$ \\
 OP3: improved CA constants & Half-threshold CA constant is $1/|F|$ and commit phase matches $O(nR)/|F|$ up to constants & Partially addressed & Thm.~\ref{thm:ca-halved}; Thm.~\ref{thm:fri-full} & Does not prove zero-loss CA \\
 Original up-to-capacity MCA / zero-loss proximity gap & Not proved; capacity-level variants are now known false in related settings & Not solved here & Crites--Stewart~\cite{CritesStewart}; Kambir\'e~\cite{Kambire}; \S\ref{sec:open} & Requires different techniques or revised conjectures \\
 \bottomrule
@@ -341,7 +341,7 @@ Theorem~\ref{thm:ca-halved} is characteristic-independent, so three extensions b
 Section~\ref{sec:list-size} studies the per-word list size $M$ (how many codewords lie within distance~$w$ of a received word), aiming at Open Problem~2 (\S\ref{sec:open}). Four results:
 \begin{enumerate}[nosep]
 \item \emph{First $p$-dependent moment bound.} $\EE[M] = \binom{n}{w}/p^c$ for all codimension excess $c \geq 1$ (Corollary~\ref{cor:moments-c}), via the error-locator normal vector identity (Lemma~\ref{lem:locator-normal-c}) and pairwise independence for non-overlapping supports (Theorem~\ref{thm:pairwise-c}). At FRI-relevant codimension ($c = \Theta(n)$), $\EE[M]$ is exponentially small.
-\item \emph{Worst-case landscape by codimension.} At $c = 2$, a M\"obius identity (Lemma~\ref{lem:mobius}) yields a universal $M_{\mathrm{true}} \leq \min(p,\, 2\binom{n}{w-1})$ (Theorem~\ref{thm:mtrue-2c}) and a Bernstein-style sub-Poisson tail on bin sizes in expectation (Theorem~\ref{thm:birthday-expected}); the empirical worst-case grows as $\sim 0.66 \cdot 1.36^n$ through $n = 24$ (Remark~\ref{rem:exp-growth}). At $c \geq 3$, an Open-Set Rank Lemma (Conjecture~\ref{conj:openset-rank}) predicts a linear bound $M_{\mathrm{true}} \leq \lfloor(2D{-}1)/c\rfloor$, empirically verified through $n = 40$ (\S\ref{sec:phase-diagram}). The deployment regime $c = \Theta(n)$ falls in this third phase, where the conjecture predicts $M_{\mathrm{true}} = O(1)$ at the Johnson radius.
+\item \emph{Worst-case landscape by codimension.} At $c = 2$, a M\"obius identity (Lemma~\ref{lem:mobius}) yields a universal $M_{\mathrm{true}} \leq \max(p,\, 2\binom{n}{w-1})$ (Theorem~\ref{thm:mtrue-2c}) and a conditional Bernstein-style sub-Poisson tail on bin sizes (Theorem~\ref{thm:birthday-expected}); the empirical worst-case grows as $\sim 0.66 \cdot 1.36^n$ through $n = 24$ (Remark~\ref{rem:exp-growth}). At $c \geq 3$, an Open-Set Rank Lemma (Conjecture~\ref{conj:openset-rank}) predicts a linear bound $M_{\mathrm{true}} \leq \lfloor(2D{-}1)/c\rfloor$, empirically verified through $n = 40$ (\S\ref{sec:phase-diagram}). The deployment regime $c = \Theta(n)$ falls in this third phase, where the conjecture predicts $M_{\mathrm{true}} = O(1)$ at the Johnson radius.
 \item \emph{OP2 obstruction.} $M_{\max} \geq 2$ at FRI parameters ($n \geq 32$, rate $1/2$) for all~$p$ (Proposition~\ref{prop:m2-obstruction}). The strongest $M = 0$ conjecture is false.
 \item \emph{Practical $M = 0$.} At deployment parameters ($p \approx 2^{31}$, $c = \Theta(n)$): $\EE[M] = \binom{n}{w}/p^c \ll 1$ (Corollary~\ref{cor:moments-c}); $M = 0$ in practice even though worst-case $M = 0$ fails.
 \end{enumerate}
@@ -358,7 +358,7 @@ Let $F$ be a finite field and $L \subset F$ with $|L| = n$. The FRI folding requ
 
 \begin{remark}[Base vs.\ extension fields]
 \label{rem:extension}
-The evaluation domain $L$ typically sits inside a prime subfield or a small extension (e.g., $L \subset \FF_p$ with $|L| = n \mid (p-1)$). The soundness bounds in this paper depend on~$|F|$, not on the subfield containing~$L$. In deployed systems, FRI randomness $\alpha_i$ is sampled from an extension field $\FF_{p^d}$ to achieve sufficient Schwartz--Zippel probability: $|F| = p^d$. For example, BabyBear ($p = 2^{31}-1$) with degree-4 extension gives $|F| = p^4 \approx 2^{124}$, yielding $\log_2(|F|/(nR)) \approx 100$ bits of commit-phase security (at $n = 2^{20}$, $R = 20$). The~$|F|$ in Theorems~\ref{thm:ca-halved},~\ref{thm:fri-full}, and~\ref{thm:stir-full} refers to the field from which random challenges are drawn, which is the extension field in practice.
+The evaluation domain $L$ typically sits inside a prime subfield or a small extension (e.g., $L \subset \FF_p$ with $|L| = n \mid (p-1)$). The soundness bounds in this paper depend on~$|F|$, not on the subfield containing~$L$. In deployed systems, FRI randomness $\alpha_i$ is sampled from an extension field $\FF_{p^d}$ to achieve sufficient Schwartz--Zippel probability: $|F| = p^d$. For example, BabyBear ($p = 2^{31}-2^{27}+1$) with degree-4 extension gives $|F| = p^4 \approx 2^{124}$, yielding $\log_2(|F|/(nR)) \approx 100$ bits of commit-phase security (at $n = 2^{20}$, $R = 20$). The~$|F|$ in Theorems~\ref{thm:ca-halved},~\ref{thm:fri-full}, and~\ref{thm:stir-full} refers to the field from which random challenges are drawn, which is the extension field in practice.
 \end{remark}
 
 \begin{definition}[Correlated Agreement {\cite{ABF}}]
@@ -669,11 +669,11 @@ $$\Pr[\text{single-deviation Strategy~B succeeds}] \leq \frac{nR}{|F|} + (1 - \d
 \emph{Multi-deviation does not improve the bound.} Suppose the prover deviates at a set of rounds $I = \{i_1, \ldots, i_t\}$, $t \geq 2$, committing arbitrary oracles $g^{(i_j)}$ (not necessarily codewords). Two cases:
 
 \begin{enumerate}[nosep,label=(\alph*)]
-\item \emph{All $\alpha_{i_j}$ are unlucky} (fold is $> \delta/2$-far at every deviation round). Each deviation creates a $(\delta/2)$-far discrepancy on~$L^{(i_j)}$. The preimage $\pi_{i_j}^{-1}(D_{i_j}) \subseteq L$ covers $\geq (\delta/2)|L|$ base-level positions, and the union $\bigcup_{j} \pi_{i_j}^{-1}(D_{i_j})$ is at least as large. The $q$ base queries must miss this entire union, so $\Pr[\text{all checks pass}] \leq (1 - \delta/2)^q$, the same as single deviation.
-\item \emph{Some $\alpha_{i_j}$ is lucky} (fold is $\leq \delta/2$-close). This requires $\alpha_{i_j}$ to be one of the $\leq n$ bad values at round~$i_j$. If the prover deviates to a non-codeword $g^{(i_j)} = c + e$ with $c \in \RS_{k/2^{i_j}}$ and $e \neq 0$, subsequent honest folds carry the error: $f^{(R)} = c^{(R)} + e^{(R)}$, where $c^{(R)} \in \RS_{k/2^R}$. The error $e^{(R)}$ has at least one nonzero syndrome (by the Strategy~A unfolding argument applied to~$e$), so $\Pr[f^{(R)} \in \RS_{k/2^R}] \leq R/|F|$ by Schwartz--Zippel.
+\item \emph{All $\alpha_{i_j}$ are good (nonexceptional)} (fold is $> \delta/2$-far at every deviation round). Each deviation creates a $(\delta/2)$-far discrepancy on~$L^{(i_j)}$. The preimage $\pi_{i_j}^{-1}(D_{i_j}) \subseteq L$ covers $\geq (\delta/2)|L|$ base-level positions, and the union $\bigcup_{j} \pi_{i_j}^{-1}(D_{i_j})$ is at least as large. The $q$ base queries must miss this entire union, so $\Pr[\text{all checks pass}] \leq (1 - \delta/2)^q$, the same as single deviation.
+\item \emph{Some $\alpha_{i_j}$ is bad (exceptional)} (fold is $\leq \delta/2$-close). This requires $\alpha_{i_j}$ to be one of the $\leq n$ bad values at round~$i_j$. If the prover deviates to a non-codeword $g^{(i_j)} = c + e$ with $c \in \RS_{k/2^{i_j}}$ and $e \neq 0$, subsequent honest folds carry the error: $f^{(R)} = c^{(R)} + e^{(R)}$, where $c^{(R)} \in \RS_{k/2^R}$. The error $e^{(R)}$ has at least one nonzero syndrome (by the Strategy~A unfolding argument applied to~$e$), so $\Pr[f^{(R)} \in \RS_{k/2^R}] \leq R/|F|$ by Schwartz--Zippel.
 \end{enumerate}
 
-By union over the $\leq nR$ lucky events and the consistency-check evasion:
+By union over the $\leq nR$ exceptional events and the consistency-check evasion:
 $$\Pr[\text{multi-deviation succeeds}] \leq \frac{nR}{|F|} + (1 - \delta/2)^q.$$
 
 \textbf{Combining.} Every adaptive prover either folds honestly (Strategy~A) or deviates at some round (Strategy~B, single or multi). The acceptance probability is:
@@ -994,7 +994,7 @@ Factor $\Lambda_E(z) = \Lambda_C(z) \cdot (z - \alpha_x)$. The coefficient of $z
 \label{thm:mtrue-2c}
 At codimension excess $c = 2$ over any $\FF_p$ with $p > n$,
 \[
-   M_{\mathrm{true}}(s_1, s_2) \;\leq\; M_{\mathrm{compat}}(s_1, s_2) \;\leq\; \min\!\Bigl(p,\; 2\binom{n}{w - 1}\Bigr)
+   M_{\mathrm{true}}(s_1, s_2) \;\leq\; M_{\mathrm{compat}}(s_1, s_2) \;\leq\; \max\!\Bigl(p,\; 2\binom{n}{w - 1}\Bigr)
 \]
 for every line $(s_1, s_2)$.
 \end{theorem}
@@ -1002,70 +1002,60 @@ for every line $(s_1, s_2)$.
 \begin{proof}
 A pair $(E, \gamma)$ contributes to $M_{\mathrm{compat}}$ iff $\langle \Lambda_E, s(\gamma)\rangle = 0$ \emph{and} $\langle \Lambda_E \cdot x, s(\gamma)\rangle = 0$ (the two normals at $c = 2$). Decompose $E = C \cup \{x\}$ with $|C| = w - 1$ and $x \in L \setminus C$. Both inner products are bilinear in $(\alpha_x, \gamma)$: linear in $\alpha_x$ by the shift identity used in Lemma~\ref{lem:mobius}, linear in $\gamma$ by the line parameterization. Eliminating~$\gamma$ between the two bilinear equations yields a polynomial in $\alpha_x$ of degree $\leq 2$.
 
-Two cases. If this polynomial is not identically zero, it has at most two roots, so at most two values of $\alpha_x$ (and hence at most two pairs $(\alpha_x, \gamma_E)$) arise from this core. Summing over $\binom{n}{w-1}$ cores: $M_{\mathrm{compat}} \leq 2\binom{n}{w-1}$. If the polynomial vanishes identically, the line $\ell(\gamma) = s_1 + \gamma s_2$ lies inside the union $\bigcup_{x \in L \setminus C} W_{C \cup \{x\}}$, but $M_{\mathrm{compat}} \leq p = |\FF_p|$ holds trivially. Either way the stated bound holds. Since $M_{\mathrm{true}} \leq M_{\mathrm{compat}}$, the bound passes to $M_{\mathrm{true}}$.
+Two cases. If this polynomial is not identically zero and each root determines at most one challenge, it has at most two roots, so at most two values of $\alpha_x$ (and hence at most two pairs $(\alpha_x, \gamma_E)$) arise from this core. Summing over $\binom{n}{w-1}$ cores: $M_{\mathrm{compat}} \leq 2\binom{n}{w-1}$. If any core eliminant vanishes identically, or a root leaves the challenge undetermined, use the trivial bound $M_{\mathrm{compat}} \leq p = |\FF_p|$ on the number of distinct challenges. Either way the stated bound holds. Since $M_{\mathrm{true}} \leq M_{\mathrm{compat}}$, the bound passes to $M_{\mathrm{true}}$.
 \end{proof}
 
-The bound complements the incidence bound: $M_{\mathrm{true}} \leq \min(p,\; 2\binom{n}{w-1},\; \binom{n}{d}/\binom{w}{d})$ with $d = w - c$. The $2\binom{n}{w-1}$ factor is loose at small~$n$ (e.g.\ $n = 15$, $w = 6$, $c = 2$: bound $210$ vs.\ empirical $\max M_{\mathrm{true}} = 5$~\cite{CompanionRepo}) but it is the only $p$-independent upper bound currently known at the FRI-relevant codimension $c = 2$ that is universal in~$(s_1, s_2)$.
+The case split gives a maximum, not a minimum. The sharper bound
+$M_{\mathrm{compat}}\leq\min(p,2\binom{n}{w-1})$ requires that every
+core eliminant be nonzero and that each root determine at most one challenge.
+Without those hypotheses only the trivial $p$ bound is assured in a
+degenerate case. For $n=15$, $w=6$, the combinatorial factor is
+$2\binom{15}{5}=6006$, compared with the empirical maximum $5$~\cite{CompanionRepo}.
 
-\subsubsection*{Sub-Poisson concentration on bin sizes}
+\subsubsection*{Variance control and conditional concentration on bin sizes}
 
-Theorem~\ref{thm:mtrue-2c} bounds the M\"obius-image bin size
-$M_\gamma(s_1, s_2) := |\{E \in \tbinom{L}{w} : \gamma_E(s_1, s_2) = \gamma\}|$
-by $2\binom{n}{w-1}/w$ universally, but this ignores the negative
-correlation induced by Lemma~\ref{lem:mobius}. A sharper
-\emph{in-expectation} bound recovers the birthday rate.
-
-\begin{theorem}[Sub-Poisson tail on $M_\gamma$ at $c = 2$]
+\begin{theorem}[Variance control and conditional Bernstein tail at $c=2$]
 \label{thm:birthday-expected}
-Fix $\rho = k/n$, $w = n - k - 2$, $D = n - k$. For any prime
-$p > \max(n^2,\, 2(n-w+1))$, with probability $\geq 1 - 1/p$ over
-uniform $(s_1, s_2) \in \FF_p^D \times \FF_p^D$:
+For a fixed $\gamma$, write $M_\gamma=\sum_E X_E$, where
+$X_E=\mathbf{1}[\gamma_E(s_1,s_2)=\gamma]$, and let
+$\mu_\gamma=\mathbb E[M_\gamma]$. If these indicators have pairwise
+non-positive covariance, then
 \[
-   \max_{\gamma \in \FF_p}\, M_\gamma(s_1, s_2) \;\leq\; \frac{\binom{n}{w}}{p} \;+\; 4\sqrt{2 \log(p) \cdot \frac{\binom{n}{w}}{p}}.
+ \operatorname{Var}(M_\gamma)\leq\mu_\gamma,\qquad
+ \Pr[M_\gamma-\mu_\gamma\geq t]\leq\frac{\mu_\gamma}{t^2}
+ \quad(t>0).
 \]
-Combined with $M_\gamma \leq p$ trivially, in the same probability event:
+If, in addition, the indicators for each fixed $\gamma$ are negatively
+associated, then
 \[
-   \max_{\gamma \in \FF_p}\, M_\gamma(s_1, s_2) \;\leq\; C_0 \cdot \sqrt{\binom{n}{w} \cdot \log p}, \qquad C_0 \leq 16.
+ \Pr[M_\gamma\geq\mu_\gamma+t]
+ \leq\exp\left(-\frac{t^2}{2(\mu_\gamma+t/3)}\right).
+\]
+Writing $\mu_* = \max_\gamma\mu_\gamma$, this stronger hypothesis gives,
+with probability at least $1-1/p$,
+\[
+ \max_{\gamma\in\FF_p}M_\gamma
+ \leq\mu_*+2\sqrt{\mu_*\log p}+\frac43\log p.
 \]
 \end{theorem}
 
-\begin{proof}[Proof sketch]
-Set $X_E := \mathbf{1}[\gamma_E(s_1, s_2) = \gamma]$, with marginal
-$\Pr_s[X_E = 1] = 1/p$ (Lemma~\ref{lem:mobius} gives a M\"obius bijection
-on the leaf $\alpha_x$, so for fixed core $C$ and uniform $(s_1, s_2)$,
-the value $\gamma_E$ is uniform on $\FF_p$). Pairs $(E_1, E_2)$ classify
-by overlap $r$: at $r \leq w-2$, the four normals are linearly
-independent (Theorem~\ref{thm:pairwise-c}), so $\mathrm{Cov}_s(X_{E_1}, X_{E_2}) = 0$;
-at $r = w-1$, the M\"obius bijectivity excludes equal images from distinct
-leaves except on a degenerate-M\"obius locus of measure $\leq 1/p$, giving
-$\mathrm{Cov}_s(X_{E_1}, X_{E_2}) \leq 0$. Hence $\{X_E\}$ are pairwise non-positively
-correlated indicators with $\Var[M_\gamma] \leq \EE[M_\gamma] = \binom{n}{w}/p =: \mu$.
-
-The standard sub-Poisson tail bound for indicators with non-positive
-pairwise covariance (Janson~\cite{Janson02}, Dubhashi--Ranjan~\cite{DubhashiRanjan98}; the
-Bernstein argument requires only the non-positive correlation hypothesis)
-gives
-\[
-   \Pr_s\bigl[M_\gamma \geq \mu + t\bigr] \;\leq\; \exp\!\left(-\frac{t^2}{2(\mu + t/3)}\right).
-\]
-Setting $t = 4\sqrt{2 \log(p) \cdot \mu}$ and applying a union bound over
-$\gamma \in \FF_p$:
-\[
-   \Pr_s\bigl[\max_\gamma M_\gamma \geq \mu + t\bigr] \;\leq\; p \cdot \exp\!\left(-\frac{16 \cdot 2 \log p \cdot \mu}{2(\mu + (4/3)\sqrt{2 \log p \cdot \mu})}\right) \;\leq\; \frac{1}{p}
-\]
-for $\mu \geq \log p$, which holds for $p > p_{\min}(n)$ as stated. The
-combined bound with $M_\gamma \leq p$ follows from the AM--GM step
-$\min(\mu, \sqrt{\binom{n}{w} \log p}) \leq \sqrt{\binom{n}{w} \log p}$.
-Full proof in companion note~\cite{Note0092}.
+\begin{proof}
+Expand the variance and use the covariance hypothesis and
+$\operatorname{Var}(X_E)\leq\mathbb E[X_E]$; Chebyshev gives the first tail.
+Negative association, a stronger condition than pairwise covariance,
+permits the product moment-generating-function bound for Bernoulli sums
+and hence the stated Bernstein inequality~\cite{Janson02,DubhashiRanjan98}.
+Set $x=2\log p$ and $t=\sqrt{2\mu_*x}+2x/3$, then union bound over
+$p$ values of $\gamma$.
 \end{proof}
 
-The high-probability bound matches the empirical $0.66 \cdot 1.36^n$
-envelope (Remark~\ref{rem:exp-growth}) up to $\sqrt{\log p}$ factors. A
-\emph{worst-case} extension over all $(s_1, s_2)$ is open
-(\S\ref{sec:open}, item~\ref{op:birthday}); the natural higher-moment
-Markov approach is structurally blocked by configurations where three
-supports share a common $(w{-}c)$-element core (companion note~\cite{Note0092},
-script in~\cite{CompanionRepo}).
+Negative association is an additional hypothesis, not a consequence of
+the pairwise calculations or the M\"obius identity alone. Degenerate
+M\"obius loci must also be accounted for before asserting uniform marginals
+or non-positive covariance. Thus the exponential tail is conditional;
+the pairwise hypothesis alone yields variance and Chebyshev control.
+No universal bound $M_\gamma\leq p$ follows from the definition, since
+$M_\gamma$ counts supports rather than distinct challenges.
 
 \begin{remark}[Empirical exponential growth at the worst case]
 \label{rem:exp-growth}
@@ -1074,7 +1064,7 @@ At $c = 2$ and $w = n/2 - 2$ (the FRI-relevant regime), exhaustive search over $
    \max_{s_1, s_2,\,p} M_{\mathrm{true}}(s_1, s_2;\, p) \;\approx\; 0.66 \cdot 1.36^{n}
    \qquad (R^2 > 0.99,\; n \in \{8, 10, \ldots, 24\}).
 \]
-The peak prime tracks $p_{\mathrm{peak}} \approx \sqrt{\binom{n}{w}}$, the regime where bin sizes (the number of supports projecting to each $\FF_p$ value of the linear part of~$\gamma$) become $\Theta(\sqrt{\binom{n}{w}})$ on average and concentrate within a constant factor of this average. This rules out any polynomial-in-$n$ worst-case bound on $M_{\mathrm{true}}$ at $c = 2$, settling the asymptotic order. The exponential growth is, however, slower than $\sqrt{\binom{n}{w}} \sim 1.41^{n}$, consistent with a constant-factor concentration of the bin distribution. The corresponding ratio $M_{\mathrm{true}}/p$, the FRI-relevant quantity, decays exponentially: $0.676^n \to 0$.
+The peak prime tracks $p_{\mathrm{peak}} \approx \sqrt{\binom{n}{w}}$, the regime where bin sizes (the number of supports projecting to each $\FF_p$ value of the linear part of~$\gamma$) become $\Theta(\sqrt{\binom{n}{w}})$ on average and concentrate within a constant factor of this average. This finite-range evidence suggests exponential growth but does not establish an asymptotic lower bound. The exponential growth is, however, slower than $\sqrt{\binom{n}{w}} \sim 1.41^{n}$, consistent with a constant-factor concentration of the bin distribution. The corresponding ratio $M_{\mathrm{true}}/p$, the FRI-relevant quantity, decays exponentially: $0.676^n \to 0$.
 \end{remark}
 
 \subsection{Phase diagram across codimension excess $c$}
@@ -1156,17 +1146,12 @@ At $c < w$: $M_{\mathrm{true}} \leq \binom{n}{d}/\binom{w}{d}$ with $d = w - c$ 
 
 \emph{$p$-dependence and asymptotic stabilization.} Proposition~\ref{prop:qrank} proves that $\max M_{\mathrm{true}}$ stabilizes at the value $M_\infty$ (Definition~\ref{def:M-infty}) for all sufficiently large~$p$, and Remark~\ref{rem:M-infty-values} tabulates computed values. Corollary~\ref{cor:expected-Mtrue} gives the exact formula $\EE[M_{\mathrm{true}}] = \binom{n}{w}(1-1/p)^w/p^c$.
 
-What remains open: (i)~a closed-form for $M_\infty(n, w, c)$ (the data at $w = 3$, $c = 2$ suggest $M_\infty = 3$ for all $n \geq 11$; see Remark~\ref{rem:M-infty-values}); (ii)~whether any worst-case list-size bound can improve the proximity gap beyond the half-threshold $\delta/2$; (iii)~the \emph{birthday-bound conjecture}~\label{op:birthday}: extending Theorem~\ref{thm:birthday-expected} from in-expectation to a uniform worst-case bound. The in-expectation form
-\[
-   \max_\gamma M_\gamma(s_1, s_2) \;\leq\; \frac{\binom{n}{w}}{p} + 4\sqrt{2\log(p) \cdot \frac{\binom{n}{w}}{p}}
-   \qquad \text{w.p.\ } \geq 1 - 1/p
-\]
-is proved in Theorem~\ref{thm:birthday-expected} via a Bernstein-style sub-Poisson tail on the variance bound from Lemma~\ref{lem:mobius}. The conjectural worst-case version is
-\[
-   \max_{s_1, s_2}\, \max_{\gamma \in \FF_p}\, M_\gamma(s_1, s_2) \;\leq\; C_1 \cdot \frac{\binom{n}{w}}{p}
-   \qquad \text{(uniform in $(s_1, s_2)$).}
-\]
-If true, this combines with $M_\gamma \leq p$ to yield $\max M_{\mathrm{true}} = O(\sqrt{\binom{n}{w}}) = O(2^{n/2})$, matching the $1.41^n$ envelope of Remark~\ref{rem:exp-growth} and bridging the gap between the universal bound $2\binom{n}{w-1}$ (Theorem~\ref{thm:mtrue-2c}) and the empirical $0.66 \cdot 1.36^n$.
+What remains open: (i)~a closed-form for $M_\infty(n, w, c)$ (the data at $w = 3$, $c = 2$ suggest $M_\infty = 3$ for all $n \geq 11$; see Remark~\ref{rem:M-infty-values}); (ii)~whether any worst-case list-size bound can improve the proximity gap beyond the half-threshold $\delta/2$; (iii)~the \emph{birthday-bound conjecture}~\label{op:birthday}: establishing the additional dependence hypotheses of
+Theorem~\ref{thm:birthday-expected} and a uniform worst-case bin-size bound.
+The variance estimate alone does not yield exponential concentration,
+and $M_\gamma$, a count of supports, need not be bounded by $p$.
+Any claimed transfer from bin sizes to $M_{\mathrm{true}}$ needs a
+separate argument handling degenerate cores.
 
 \smallskip
 \noindent\emph{Status of the worst-case extension.} The natural higher-moment + Markov + union-bound approach for promoting Theorem~\ref{thm:birthday-expected} to all $(s_1, s_2)$ is structurally blocked. The $k$-wise extension of the pairwise-independence theorem (Theorem~\ref{thm:pairwise-c}) is empirically false at $c = 2$ for $k \geq 3$: three supports $E_1, E_2, E_3$ sharing a common $(w{-}c)$-element core $C^*$ have all pairwise overlaps $|E_i \cap E_j| = w - c$ (saturating the pairwise-independence hypothesis) but their six normals all lie in the principal ideal $(\Lambda_{C^*}) \subset \FF_p[x]/(x^D)$ of codimension $w-c$, hence dimension $2c$, so the rank is at most $2c < 3c$. Joint compatibility probability is then $1/p^{2c}$ rather than the independent prediction $1/p^{3c}$, making the third moment super-Gaussian and ruling out sub-Gaussian Markov tails. Empirical verification: companion script~\cite{CompanionRepo} finds thousands of rank-deficient triples for $n \in \{12, 14, 16\}$. This is a higher-order analog of Lemma~\ref{lem:mobius} (the two-leaf case at $c = 2$): the multi-leaf coupling at $c \geq 2$ requires sequence-school cross-correlation tools beyond what the error-locator normal machinery alone provides.
@@ -1283,7 +1268,7 @@ Binary tower $2^{128}$ & 128 & 128 & 41.2 & $-22.8$ & commit & commit & commit \
 \end{center}
 
 \item \textbf{Verifier cost update}: increasing $q$ is a parameter change with real cost. It leaves the IOP structure intact but increases Merkle path verifications, FRI consistency checks, proof bytes, calldata, and any recursive/wrapper verifier circuit work roughly linearly in~$q$.
-\item \textbf{Reproducibility}: the deployment table above is generated by \texttt{notes/scripts/deployment\_params.py}; the paper artifact, Lean status, proximity-gap figure, and saved computational outputs are documented in \texttt{REPRODUCING.md}. Companion notes still marked ``in preparation'' are not required for Table~\ref{tab:ni-deployment}; central claims that depend on them should either be promoted into the paper or linked to fixed public artifacts before prize submission.
+\item \textbf{Reproducibility}: the deployment table above is generated by \texttt{notes/scripts/deployment\_params.py}; the paper artifact, Lean status, proximity-gap figure, and saved computational outputs are documented in \texttt{REPRODUCING.md}. Companion notes still marked ``in preparation'' are not required for Table~\ref{tab:ni-deployment}; central claims that depend on them should either be promoted into the paper or linked to fixed public artifacts.
 \item \textbf{Formal verification}: Lean~4 with Mathlib covers $2/{\sim}22$ paper-labelled results via generalization and supplies building-block helpers for ${\sim}12/{\sim}22$ labels~\cite{CompanionRepo}; it does not yet formalize the entire FRI coupling and probability-level soundness chain. The current project has no project axioms; remaining work includes concrete RS instantiations and the full probability-level soundness statement. See the per-theorem coverage board.
 \end{enumerate}
 
@@ -1301,7 +1286,7 @@ The half-threshold CA bound is the classical $1{:}2$ proximity-gap inequality of
 Every published FRI soundness proof factors through a CA lemma (\S\ref{sec:ca-framework}). Reducing the $2\times$ overhead requires proving FRI soundness \emph{without} this intermediate step --- for example, via a direct algebraic analysis of the fold map on multiplicative subgroups, or via character-sum techniques exploiting that $L = \langle\omega\rangle$ is a cyclic group. Cross-correlation distributions from the Helleseth--Golomb--Gong tradition~\cite{Helleseth76, GolombGong} and Weil-type bounds on incomplete character sums~\cite{MorenoMoreno} are natural candidates. Companion work in preparation pursues this direction: an elementary action--orbit theorem on cyclic FRI domains gives a tight rigorous bound for two-round FRI at toy parameters $(n_0, k_0) = (32, 8)$, with a refined ``one-orbit'' conjecture targeting universal extension. Whether FRI admits a non-CA soundness proof with overhead ${<}\,2\times$ at deployment scale is a key remaining question for FRI soundness theory.
 
 \paragraph{Practical bottom line.}
-Prior to this work, above the Johnson bound: zero bits of proven FRI soundness. After: $\varepsilon_{\mathrm{FRI}} \leq nR/|F| + (1{-}\delta/2)^q$, giving ${\sim}41$ interactive query bits at $q = 128$ or ${\sim}128$ interactive query bits at $q \approx 398$ for $\delta=0.4$. Total security is still capped by the commit term (for example ${\sim}100$ interactive bits on BabyBear$_4$ at $n=2^{20}, R=20$). The $2\times$ query overhead vs.\ the conjectured zero-loss baseline is optimal within the CA framework; against what is actually proved, our bound is the tightest available.
+By monotonicity of Hamming distance, every $\delta$-far word with $\delta>\delta_J$ is also $\delta_J$-far. Thus BCIKS/BCHKS~\cite{BCIKS,BCHKS} already provides the Johnson-radius query bound $(1-\delta_J)^q$ across the open zone, with the corresponding commit-phase error. At $\rho=1/2$ and $q=t=128$, this query term gives $64.00$ bits. Threshold halving trades this stronger query rate for the looser $(1-\delta/2)^q$ and an elementary single-round reduction to unique decoding. At $\delta=0.4$, threshold halving gives approximately $41$ interactive query bits at $q=128$, or $128$ at $q\approx398$. Total security also depends on the commit-phase term.
 
 \paragraph{Roadmap.}
 Three follow-ups: (a)~complete the Lean~4 formalization~\cite{CompanionRepo} (the core CA bound and coupling chain are proved; concrete RS instantiations and the probability-level soundness statement remain); (b)~tight bounds on worst-case $M_{\mathrm{true}}$ and whether they can improve the proximity gap beyond~$\delta/2$ (\S\ref{sec:open}, item~2); (c)~the non-CA route: companion work in preparation establishes an elementary action--orbit theorem on cyclic FRI domains and proves a tight rigorous toy bound, with a one-orbit conjecture targeting universal extension --- preliminary evidence that the $<2\times$ regime is reachable outside the CA framework, though deployment-scale rigor remains open.
@@ -1383,7 +1368,7 @@ Per round: $\Pr[f^{(i)} \in \RS_{k_i} \mid f^{(i-1)} \notin \RS_{k_{i-1}}] \leq 
 
 By the union bound over $R$ rounds: $\Pr[f^{(R)} \in \RS_{k_R}] \leq (k+2)R/|F|$.
 
-\emph{Note on the $k$-factor.} The $k_{i-1}/|F|$ term is intrinsic to STIR's out-of-domain evaluation: the quotient involves evaluating a degree-$({<}k_{i-1})$ polynomial at the random point~$z_i$, producing $\leq k_{i-1}$ degenerate values. On extension fields (e.g., $\mathrm{BabyBear}_4$ with $|F| = p^4 \approx 2^{124}$), this term is negligible ($k/|F| \approx 2^{-105}$). On the base field ($|F| = p \approx 2^{31}$), it yields $\sim 7$~bits --- comparable to the BCHKS commit-phase bound. The improvement of this paper over BCHKS for STIR is therefore in the \emph{query phase}: $(1-\delta/2)^q$ replaces the conjectured $(1-\delta)^q$.
+\emph{Note on the $k$-factor.} The $k_{i-1}/|F|$ term is intrinsic to STIR's out-of-domain evaluation: the quotient involves evaluating a degree-$({<}k_{i-1})$ polynomial at the random point~$z_i$, producing $\leq k_{i-1}$ degenerate values. On extension fields (e.g., $\mathrm{BabyBear}_4$ with $|F| = p^4 \approx 2^{124}$), this term is negligible ($k/|F| \approx 2^{-105}$). On the base field ($|F| = p \approx 2^{31}$), it yields $\sim 7$~bits --- comparable to the BCHKS commit-phase bound. The threshold-halving tradeoff for STIR is in the \emph{query phase}: $(1-\delta/2)^q$ replaces the conjectured $(1-\delta)^q$.
 
 \textbf{Strategy B: the prover deviates from honest computation at some round~$i$.} The optimal adversarial strategy: send a codeword $q_i \in \RS_{k_{i+1}}$ as the quotient, then compute honestly from round~$i{+}1$ onward (all subsequent functions land in the code). Two checks threaten at round~$i$:
 
@@ -1409,7 +1394,7 @@ The original STIR analysis~\cite{STIR} assumes zero-loss CA ($\varepsilon_{\math
 \item \emph{Commit phase}: $(k{+}2)R/|F|$ instead of $O(R)/|F|$. The $k$-factor comes from the OOD polynomial evaluation at the random point~$z_i$ (degree~$\leq k_{i-1}$, giving $k_{i-1}$ degenerate values). This is intrinsic to STIR's quotient structure and absent in plain FRI. On extension fields ($|F| = p^4$), this term is negligible; on the base field ($|F| = p$), it dominates.
 \item \emph{Query phase}: $(1-\delta/2)^q$ instead of $(1-\delta)^q$, the same ${\sim}2\times$ overhead as for FRI.
 \end{itemize}
-For BabyBear$_4$ ($|F| \approx 2^{124}$, $k = 2^{19}$, $R = 20$): the commit term gives $\approx 2^{-100}$ bits (negligible), and the query term is the bottleneck as for FRI. On the base field BabyBear ($|F| \approx 2^{31}$): the commit term gives only $\sim 7$~bits, comparable to BCHKS. The improvement over BCHKS for base-field STIR is entirely in the query phase.
+For BabyBear$_4$ ($|F| \approx 2^{124}$, $k = 2^{19}$, $R = 20$): the commit term is $\approx 2^{-100}$ (about $100$ bits), and the query term is the bottleneck as for FRI. On the base field BabyBear ($|F| \approx 2^{31}$): the commit term gives only $\sim 7$~bits, comparable to BCHKS. This gives an alternative query-phase analysis, not an improvement over the Johnson-radius baseline.
 \end{remark}
 
 
@@ -1842,7 +1827,7 @@ $$\varepsilon_{\mathrm{PCS}}^{\mathrm{NI}} \;\leq\; Q \cdot \left(\frac{k + nR}{
 
 \begin{remark}[Scope of the knowledge-soundness claim]
 \label{rem:ks-scope}
-Theorem~\ref{thm:deep-fri} and Corollary~\ref{cor:pcs-ni} give knowledge soundness for the DEEP-FRI \emph{polynomial commitment scheme}: the extractor recovers a degree-${<}k$ polynomial consistent with the committed oracle.  The full SNARK (e.g., Plonk with FRI-PCS) additionally requires showing that the extracted polynomial satisfies the circuit constraints; this is the \emph{arithmetization} step, which is protocol-specific and orthogonal to the proximity-testing soundness.  Our contribution is the proximity-testing layer; the arithmetization-to-PCS composition follows standard arguments from~\cite{BGKTTW}.
+Theorem~\ref{thm:deep-fri} and Corollary~\ref{cor:pcs-ni} give knowledge soundness for the DEEP-FRI \emph{polynomial commitment scheme}: the extractor recovers a degree-${<}k$ polynomial consistent with the committed oracle.  The full SNARK (e.g., Plonk with FRI-PCS) requires showing that the extracted polynomial satisfies the circuit constraints; this is the \emph{arithmetization} step, which is protocol-specific and orthogonal to the proximity-testing soundness.  Our contribution is the proximity-testing layer; the arithmetization-to-PCS composition follows standard arguments from~\cite{BGKTTW}.
 \end{remark}
 
 
@@ -1881,15 +1866,15 @@ Theorem~\ref{thm:deep-fri} and Corollary~\ref{cor:pcs-ni} give knowledge soundne
 
 \bibitem{GolombGong} S.~W.~Golomb, G.~Gong, \emph{Signal Design for Good Correlation: For Wireless Communication, Cryptography, and Radar}, Cambridge University Press, 2005.
 
-\bibitem{MorenoMoreno} O.~Moreno, C.~J.~Moreno, \emph{Exponential sums and Goppa codes: I}, Proc.\ Amer.\ Math.\ Soc.\ 111(2):523--531, 1991.
+\bibitem{MorenoMoreno} C.~J.~Moreno, O.~Moreno, \emph{Exponential sums and Goppa codes: I}, Proc.\ Amer.\ Math.\ Soc.\ 111(2):523--531, 1991.
 
-\bibitem{BBHR} E.~Ben-Sasson, I.~Bentov, Y.~Horesh, M.~Riabzev, \emph{Fast Reed--Solomon interactive oracle proofs of proximity}, in ICALP 2018, LIPIcs vol.~107, 2018. Full version: ePrint 2017/134.
+\bibitem{BBHR} E.~Ben-Sasson, I.~Bentov, Y.~Horesh, M.~Riabzev, \emph{Fast Reed--Solomon interactive oracle proofs of proximity}, in ICALP 2018, LIPIcs vol.~107, 2018. Full version: ECCC TR17-134.
 
-\bibitem{FRIBinius} B.~E.~Diamond, J.~Posen, \emph{Proximity testing with logarithmic randomness}, IACR ePrint 2023/1784, 2023.
+\bibitem{FRIBinius} B.~E.~Diamond, J.~Posen, \emph{Polylogarithmic Proofs for Multilinears over Binary Towers}, IACR ePrint 2024/504, 2024.
 
 \bibitem{CircleSTARKs} U.~Hab\"{o}ck, D.~Levit, S.~Papini, \emph{Circle STARKs}, ePrint 2024/278, 2024.
 
-\bibitem{StwoWhitepaper} D.~Carmon, S.~Goldberg, U.~Hab\"{o}ck, V.~Lerer, S.~Lesokhin, \emph{Stwo whitepaper}, ePrint 2026/532, 2026.
+\bibitem{StwoWhitepaper} D.~Carmon, L.~Goldberg, U.~Hab\"{o}ck, L.~Lerer, I.~Lesokhin, S.~Papini, S.~Samocha, \emph{S-two Whitepaper}, ePrint 2026/532, 2026.
 
 \bibitem{Note0088} R.~Chai, X.~Fan, \emph{Structural results on per-word list size for Reed--Solomon codes}, companion note, in preparation, 2026.
 
@@ -1915,7 +1900,7 @@ Theorem~\ref{thm:deep-fri} and Corollary~\ref{cor:pcs-ni} give knowledge soundne
 
 \bibitem{CCHLRRW} R.~Canetti, Y.~Chen, J.~Holmgren, A.~Lombardi, G.~N.~Rothblum, R.~D.~Rothblum, D.~Wichs, \emph{Fiat--Shamir: from practice to theory}, in STOC 2019, pages 1082--1090, 2019.
 
-\bibitem{BGKTTW} A.~Block, A.~Garreta, J.~Katz, J.~Thaler, P.~N.~Tiwari, M.~Zajac, \emph{Fiat--Shamir security of FRI and related SNARKs}, in Asiacrypt 2023, LNCS 14444, pages 3--40, 2023.
+\bibitem{BGKTTW} A.~Block, A.~Garreta, J.~Katz, J.~Thaler, P.~R.~Tiwari, M.~Zajac, \emph{Fiat--Shamir security of FRI and related SNARKs}, in Asiacrypt 2023, LNCS 14439, pages 3--40, 2023.
 
 \bibitem{DEEP} E.~Ben-Sasson, L.~Goldberg, S.~Kopparty, S.~Saraf, \emph{DEEP-FRI: sampling outside the box improves soundness}, ePrint 2019/336, 2019.
 
