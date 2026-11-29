@@ -1,6 +1,6 @@
 # Fukuoka MQ Challenge Type III: n=39 solved
 
-**Raullen Chai (MachineFi Labs)** · **Email: raullen@machinefi.com** · **Public Repo:** [`raullenchai/open-research/mq-type3-gpu`](https://github.com/raullenchai/open-research/tree/main/mq-type3-gpu)
+**Raullen Chai, Xinxin Fan (MachineFi Labs)** · **Email: {raullen, xinxin}@machinefi.com** · **Public Repo:** [`raullenchai/open-research/mq-type3-gpu`](https://github.com/raullenchai/open-research/tree/main/mq-type3-gpu)
 
 A verified solution to **challenge-3-39-0**, with **39 variables and 78 quadratic equations over GF(31)**, advances the Type III record from n=38 to n=39, subject to official leaderboard confirmation. Eight of the 31 hybrid guesses were evaluated across a heterogeneous GPU cluster in approximately **96 hours (4.0 days), 2026-11-24–2026-11-28**. The winning guess, **x_38=18**, ran on one NVIDIA L40S. Submitted to the Fukuoka MQ Challenge on **2026-11-28 PST / 2026-11-29 JST**; official leaderboard confirmation is pending.
 
