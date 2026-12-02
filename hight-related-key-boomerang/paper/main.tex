@@ -1,0 +1,943 @@
+\documentclass[journal=tosc,preprint,spthm]{iacrtrans}
+\usepackage{amsmath,amssymb,booktabs,array,longtable,tabularx,multirow}
+\usepackage{tikz,pgfplots}
+\usetikzlibrary{arrows.meta,positioning,fit,calc}
+\pgfplotsset{compat=1.18}
+\usepackage{algorithm,algpseudocode}
+\usepackage{microtype}
+\newcommand{\MaxLiveRounds}{25}
+\newcommand{\MaxLiveMeanSeconds}{790.42}
+\newcommand{\MaxLiveFastSeconds}{683.48}
+\newcommand{\MaxLiveTrials}{3}
+\newcommand{\MaxLiveQueryBits}{42.0800}
+\newcommand{\MaxLiveKeyBits}{114.8074}
+\newcommand{\AdaptiveTime}{65.34}
+\newcommand{\AdaptiveScope}{103.39}
+\newcommand{\WK}{\mathcal{WK}}
+\newcommand{\MK}{\mathsf{MK}}
+\newcommand{\SK}{\mathsf{SK}}
+\newcommand{\WW}{\mathsf{WK}}
+\newcommand{\hex}[1]{\mathtt{#1}}
+\newcommand{\rot}{\mathbin{\lll}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prb}{\Pr}
+\newcommand{\bits}{\log_2}
+\newcommand{\NR}{\text{n.r.}}
+\newcommand{\MiB}{\,\mathrm{MiB}}
+\newcommand{\GB}{\,\mathrm{GB}}
+\newcommand{\src}[1]{\texttt{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setlength{\emergencystretch}{2em}
+\title[Related-Key Boomerang Attacks on Full HIGHT]{Related-Key Boomerang Attacks on Full HIGHT}
+\author[R. Chai and X. Fan]{Raullen Chai \and Xinxin Fan}
+\institute{MachineFi Labs\\
+\email{raullen@machinefi.com}, \email{xinxin@machinefi.com}}
+\keywords{HIGHT \and related-key cryptanalysis \and boomerang \and weak keys \and fixed-key verification \and time--memory trade-offs}
+\newcommand{\CPUAltFast}{0.9294}
+\newcommand{\CPUFast}{0.8969}
+\newcommand{\CPUTwentyFast}{9.3910}
+\begin{document}
+\raggedbottom
+\maketitle
+\begin{abstract}
+HIGHT, a lightweight block cipher with a 128-bit key, is standardized in ISO/IEC 18033-3 and has KCMVP-validated implementations. For more than fifteen years, the best full-round related-key attack has cost $2^{123.17}$ encryptions, close to exhaustive key search. We reduce that modeled cost by a factor of roughly $2^{58}$ on large, explicitly defined weak-key classes. The mechanism is a disjoint three-byte periodic relay: key differences take turns canceling the effects of addition carries, sustaining a pattern across 29 rounds and enabling recovery through all 32 rounds, including whitening. A low-buffer attack costs $2^{\AdaptiveTime}$ modeled encryptions on $2^{\AdaptiveScope}$ keys with a $5\MiB$ active buffer and near-codebook data. An algebraic meet-in-the-middle attack covers more keys at the cost of enormous tables; combining several families extends coverage under additional query assumptions. To validate the attack mechanism empirically, we run it end-to-end on two GPUs and recover the exact 128-bit key in all three black-box trials on reduced-round HIGHT up to \MaxLiveRounds{} contiguous whitened rounds (78.1\% of the cipher) in a mean of 13.17 minutes. These results sharply reduce HIGHT's security margin under related-key access.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+HIGHT was introduced at CHES 2006 to provide compact encryption with a 64-bit block and a 128-bit key~\cite{Hong06}. It became the Korean standard TTAS.KO-12.0040/R1 and an ISO/IEC 18033-3 international standard, with implementations in the KCMVP validation ecosystem~\cite{KISA,KCMVP}. For more than fifteen years, its strongest published full-round related-key attack has remained close to exhaustive search: Koo, Hong, and Kwon's ICISC 2010 attack costs $2^{123.17}$ encryptions and applies to $2^{126}$ keys~\cite{Koo10}. The question is whether this apparent margin reflects the cipher's structure or the limits of the attack patterns considered so far.
+
+Our starting point is the repeated use of key bytes in HIGHT's additive key schedule. A difference introduced in one byte can pass the baton to another: three disjoint key bytes take turns sustaining a state difference and canceling it at periodic boundaries. Exact constraints on addition carries identify the keys for which this relay works. The resulting patterns span 29 rounds, compared with 23 in our restricted single-byte search, and support recovery through all 32 rounds and both whitening layers. This 23-round limit belongs to that restricted search; it is not a historical limit on HIGHT distinguishers, since Koo et al. already used a 24-round rectangle distinguisher.
+
+The full-round low-buffer construction reduces modeled work from $2^{123.17}$ to $2^{\AdaptiveTime}$ encryptions, an improvement by a factor of roughly $2^{58}$, on a narrower class of $2^{\AdaptiveScope}$ weak keys. Here a weak-key class is an explicitly constrained subset of keys for which the attack applies. The gain comes with near-codebook data requirements, and the full-round costs remain analytical. To validate this mechanism experimentally, we run the attack end-to-end on two GPUs and recover all 128 key bits on reduced-round HIGHT through \MaxLiveRounds{} contiguous whitened rounds (78.1\% of the cipher): three exact matches in three black-box trials, averaging 13.17 minutes.
+
+The access model determines the security impact. Our attacker can query keys related by chosen XOR offsets. The adaptive boomerang uses encryption and decryption under four such keys; the algebraic meet-in-the-middle rectangle uses chosen plaintexts under four related keys. These capabilities expose a much smaller full-round security margin for the affected key classes. This model assumes stronger access than single-key encryption, where the best published attacks remain close to exhaustive search~\cite{Hong11,Ahmadi13}. Deployments should prevent these key relations by deriving keys with domain-separated cryptographic key derivation functions rather than public XOR offsets.
+
+Table~\ref{tab:summary} compares the attacks and live measurements; Figure~\ref{fig:pareto} shows how modeled time changes with the number of covered keys. Small active buffers, larger algebraic tables, and broader conditional coverage represent distinct resource choices. Both full-round constructions cap queries per key at its codebook; combining many families requires additional assumptions about cumulative queries. Earlier impossible-differential~\cite{Lu07,LuThesis,Ozen09,Chen12,Rostami13}, saturation~\cite{Zhang09}, and integral~\cite{Sasaki15} attacks provide the reduced-round comparison points.
+
+\begin{table}[t]
+\centering
+\caption{Summary of HIGHT cryptanalysis. Exponents denote base-2 logarithms: $a/b$ means $D_{\mathrm{key}}=2^a$, $D_{\mathrm{tot}}=2^b$. Time is in source encryption units for prior work, modeled full-round encryptions for our constructions, and mean seconds for live trials. B denotes 8-byte blocks; MiB denotes $2^{20}$ bytes; n.r.\ denotes not reported. Bold rows are this study (Poisson success: 43.6--44.9\% for Adaptive I, 56.7\% for MITM II, 15--40\% per tile; live matches: 20/20, 5/5, and 3/3 each on 23--25 rounds). Chen et al.\ report $2^{120}$ memory accesses, not storage; Rostami et al.\ impose three key-bit conditions.}\label{tab:summary}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lclllll@{}}
+\toprule
+Attack & $R$ & Key space & Data ($D_{\mathrm{key}}/D_{\mathrm{tot}}$) & Time ($T$) & Memory ($M$) & Ref.\\
+\midrule
+\multicolumn{7}{@{}l}{\emph{Prior single-key (SK)}}\\
+Impossible diff. & 25 & all & $60/60$ & $2^{126.78}$ & n.r. & \cite{Lu07}\\
+Saturation & 22 & all & $62.04/62.04$ & $2^{118.71}$ & n.r. & \cite{Zhang09}\\
+Impossible diff. & 26 & all & $61/61$ & $2^{119.53}$ & n.r. & \cite{Ozen09}\\
+Biclique & 32 & all & $48/48$ & $2^{126.4}$ & n.r. & \cite{Hong11}\\
+Impossible diff. & 27 & all & $58/58$ & $2^{126.6}$ & n.r. & \cite{Chen12}\\
+Integral & 26/22 & all & n.r./$62$ & n.r./$2^{102.35}$ & n.r./$2^{64}$ B & \cite{Sasaki15}\\
+Low-data biclique & 32 & all & $8/8$ & $2^{126.07}$ & n.r. & \cite{Ahmadi13}\\
+\midrule
+\multicolumn{7}{@{}l}{\emph{Prior related-key (RK)}}\\
+4-RK rectangle & 26 & n.r. & n.r./$49.7$ & $2^{120.41}$ & n.r. & \cite{Lu07,LuThesis}\\
+RK imposs.\ diff. & 31 & n.r. & n.r. & $<2^{128}$ & n.r. & \cite{Ozen09}\\
+4-RK rectangle & 32 & $2^{126}$ & $55.84/57.84$ & $2^{123.17}$ & $2^{57.84}$ B & \cite{Koo10}\\
+RK-ID & 32 & $2^{125}$ & n.r. & $2^{127.28}$ & n.r. & \cite{Rostami13}\\
+\midrule
+\multicolumn{7}{@{}l}{\emph{This work (4-RK weak-key, unless noted)}}\\
+\bfseries Adaptive boom.\ (I), $k=5$ &\bfseries32&$\mathbf{2^{103.39}}$&$\mathbf{63.99/65.25}$&$\mathbf{2^{65.34}}$&\bfseries5.0 MiB\textsuperscript{$a$}&\S\ref{sec:A}\\
+\bfseries Adaptive boom.\ (I), $k=9$ &\bfseries32&$\mathbf{2^{103.39}}$&$\mathbf{63.99/65.14}$&$\mathbf{2^{65.23}}$&\bfseries9.0 MiB\textsuperscript{$a$}&\S\ref{sec:A}\\
+\bfseries Adaptive boom.\ (I), $\hex{e8}$ &\bfseries32&$\mathbf{2^{104.98}}$&$\mathbf{63.99/65.25}$&$\mathbf{2^{65.52}}$&\bfseries5.0 MiB\textsuperscript{$a$}&\S\ref{sec:A}\\
+\bfseries MITM rect.\ (II) $[3,31)$ &\bfseries32&$\mathbf{2^{110.5}}\text{\bfseries--}\mathbf{2^{111.8}}$&$\mathbf{61.3}\text{\bfseries--}\mathbf{62.2/64.2}$&$\mathbf{2^{63.95}}\text{\bfseries--}\mathbf{2^{65.09}}$&$\mathbf{D_{\mathrm{tot}}}$ \bfseries B\textsuperscript{$b$}&\S\ref{sec:BC}\\
+\bfseries MITM rect.\ (II) $[3,32)$ &\bfseries32&$\mathbf{2^{111.17}}$\textsuperscript{$b$}&$\mathbf{62.85/64.85}$&$\mathbf{2^{65.07}}$&$\mathbf{2^{64.85}}$ \bfseries B\textsuperscript{$b$}&\S\ref{sec:BC}\\
+\bfseries Streamed (II) $[3,31)$ &\bfseries32&$\mathbf{2^{110.95}}$&$\mathbf{62.44/64.02}$&$\mathbf{2^{64.05}}$&\bfseries80 GiB+PB\textsuperscript{$b$}&\S\ref{sec:BC}\\
+\bfseries Multi-tile (39k tiles) &\bfseries32&$\mathbf{2^{120.82}}$&\bfseries $<\!64$/tile\textsuperscript{$c$}&$\mathbf{T_{\mathrm{cum}}\!\le\!2^{80}}$&\bfseries5 MiB/tile\textsuperscript{$a,c$}&\S\ref{sec:BC}\\
+\bfseries WK RK-ID dist. &\bfseries23/24&$\mathbf{2^{107}/2^{86}}$&---&---&---&\S\ref{sec:bounds}\\
+\bfseries Live CPU (CP/CC) &\bfseries16/20&$\mathbf{2^{106.7}/2^{110.8}}$&\bfseries see \S\ref{sec:live}&\bfseries3.7/19.5 s&\bfseries4.5/4.9 MiB\textsuperscript{$a$}&\S\ref{sec:live}\\
+\bfseries Live GPUs (CP/CC) &\bfseries23/24/\MaxLiveRounds&$\mathbf{2^{116.3}/2^{114.8}}$&\bfseries see \S\ref{sec:live}&\bfseries196--790 s&\bfseries48 MiB/GPU\textsuperscript{$a$}&\S\ref{sec:live}\\
+\bottomrule
+\end{tabular}}
+\smallskip
+\begin{minipage}{\textwidth}\footnotesize
+\textsuperscript{$a$}Active structure buffer only; auxiliary tables, counters, runtime, and code are additional.\par
+\textsuperscript{$b$}Offline $[3,31)$ tables occupy 88.7--164.7 EB (RAM-adjusted cost $2^{66.75}$--$2^{68.46}$); streamed variant requires 1.76--15.34 PB external storage; arithmetic excludes RAM/I/O costs (Appendix~\ref{app:ledger}).\par
+\textsuperscript{$c$}Conditional multi-RK coverage; dictionary storage and $2^{77}$ cumulative-query qualifications in Appendix~\ref{app:ledger}.
+\end{minipage}
+\end{table}
+
+\begin{figure}[b]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+ width=.88\linewidth,height=7.4cm,
+ xmin=60,xmax=128,ymin=100,ymax=128,
+ xlabel={Attack Time $\log_2 T$},ylabel={Weak-Key Scope $\log_2 |\WK|$},
+ xtick={60,70,80,90,100,110,120,128},ytick={100,104,108,112,116,120,124,128},
+ axis lines=left,axis line style={gray!65},
+ ymajorgrids=true,grid style={gray!20},clip=false,
+ tick label style={font=\scriptsize},label style={font=\small},
+ legend columns=3,legend style={at={(0.5,1.03)},anchor=south,draw=none,
+ font=\scriptsize,column sep=5pt},legend cell align=left]
+\path[fill=green!8,draw=none] (axis cs:60,102) rectangle (axis cs:88,128);
+\node[font=\tiny,text=green!55!black,anchor=north west,align=left]
+ at (axis cs:61,123.5) {Most attractive region\\(low time, broad scope)};
+\addplot[gray!55,densely dashed,forget plot] coordinates {(60,124.31)(128,124.31)};
+\addplot[gray!55,densely dashed,forget plot] coordinates {(60,126.11)(128,126.11)};
+\node[font=\tiny,text=gray!70!black,anchor=west,fill=white,inner sep=2pt]
+ at (axis cs:128,124.31) {7.75\% union};
+\node[font=\tiny,text=gray!70!black,anchor=west,fill=white,inner sep=2pt]
+ at (axis cs:128,126.11) {27.0\% union};
+\addplot[gray!60,dashed,domain=100:128,forget plot] {x};
+\node[font=\tiny,text=gray!70!black,rotate=35,anchor=south]
+ at (axis cs:113,111) {Exhaustive weak-key search};
+% Dotted comparison envelope: resource models differ between attack families.
+\addplot[black!55,densely dotted,thick,forget plot] coordinates
+ {(65.2336,103.3923)(65.5195,104.9773)(63.9470,110.5363)
+ (64.0013,110.9513)(64.6439,111.1699)(65.0306,111.3399)
+ (65.0874,111.7549)(80,120.8199)(123.17,126)(126.07,128)};
+\addplot[blue!75!black,only marks,mark=*,mark size=2pt] coordinates
+ {(65.3367,103.3923)(65.2336,103.3923)(65.5195,104.9773)};
+\addlegendentry{Adaptive boomerang (I)}
+\addplot[red!75!black,only marks,mark=triangle*,mark size=2.5pt] coordinates
+ {(63.9470,110.5363)(64.0013,110.9513)(64.6439,111.1699)(65.0306,111.3399)(65.0874,111.7549)};
+\addlegendentry{Algebraic-MITM (II)}
+\addplot[teal!80!black,only marks,mark=square,mark size=2.5pt,thick] coordinates
+ {(80,120.2103)(80,120.5088)(80,120.8199)};
+\addlegendentry{Conditional multi-tile}
+\addplot[black,only marks,mark=diamond*,mark size=2.7pt,forget plot] coordinates {(123.17,126)};
+\addplot[gray,only marks,mark=diamond*,mark size=2.7pt,forget plot] coordinates {(126.07,128)};
+\node[font=\scriptsize,text=blue!75!black,anchor=west,align=left]
+ at (axis cs:68,104) {Low-buffer boomerang\\(5--9 MiB)};
+\node[font=\scriptsize,text=red!75!black,anchor=west,align=left]
+ at (axis cs:68,112) {Algebraic-MITM\\(offline tables)};
+\node[font=\scriptsize,text=teal!80!black,anchor=west,align=left]
+ at (axis cs:82,119) {Multi-tile coverage\\($T_{\mathrm{cum}}\le 2^{80}$)};
+\draw[gray!60,thin] (axis cs:120.5,123.1)--(axis cs:123.17,125.8);
+\node[font=\scriptsize,anchor=east,fill=white,inner sep=1pt]
+ at (axis cs:120,122.8) {Koo et al. (ICISC'10)};
+\node[font=\scriptsize,text=gray!70!black,anchor=east]
+ at (axis cs:123,127.6) {Biclique};
+\end{axis}
+\end{tikzpicture}
+\caption{Time--coverage trade-offs: left is faster and up covers more keys. The dotted comparison frontier connects different oracle, memory, and success models; it is not a common-resource dominance claim. Rectangle points include the full pre-(T3.2) arithmetic stream but exclude RAM latency. Multi-tile points use conditional cumulative work. Horizontal references are enumerated-family unions, not universal coverage bounds.}\label{fig:pareto}
+\end{figure}
+
+\newpage
+\paragraph{Contributions.}
+\begin{itemize}
+\item We construct disjoint three-byte periodic relays with exact subkey-compatible byte sets. Concrete ripple-carry constraints and per-key component measurements separate schedule validity from state compatibility.
+\item Including both whitening layers, we derive staged 32-round recovery by adaptive near-codebook collection and algebraic meet-in-the-middle filtering. The cost ledger accounts separately for queries, staged arithmetic, and storage.
+\item Using tile dictionaries, we quantify the exchange between covered keys and cumulative work. A disjoint-residue carry obstruction rejects transitions accepted by schedule-only constraints and sharpens the scope of the structural and impossible-differential searches.
+\item We validate components, decoy rejection, and true-key recall against live quartets. Black-box experiments recover all 16 bytes through \MaxLiveRounds{} rounds; the public artifact repository archives all recovered keys and full execution traces.
+\end{itemize}
+\paragraph{Organization.}
+Section~\ref{sec:prelim} fixes notation and the oracle model. Section~\ref{sec:relay} develops the relay and fixed-key analysis. Section~\ref{sec:recovery} gives recovery and costs. Section~\ref{sec:experiments} reports experiments; Section~\ref{sec:conclusion} discusses implications. Appendices~\ref{app:sets}--\ref{app:dependencies} give constants, byte sets, and partition/dependency tables; Appendix~\ref{app:ledger} gives the staged cost ledger, sensitivity bounds, and carry-obstruction proof.
+
+\section{Preliminaries}\label{sec:prelim}
+\subsection{Notation and the HIGHT specification}
+All byte arithmetic is modulo $256$: $\boxplus$ and $\boxminus$ denote addition and subtraction, $\oplus$ denotes XOR, and $x\rot j$ rotates an 8-bit word left by $j$. States are indexed in ascending order $(X_0,\ldots,X_7)$; printed blocks and known-answer vectors use $X_7\|\cdots\|X_0$. Internally, the master key is $\MK[0],\ldots,\MK[15]$; public hexadecimal keys use the reverse order. All hexadecimal differences in formulas are bytes. The byte-coordinate unit vector $e_j$ has byte $j$ equal to 1 and all other bytes zero; $a e_j$ places the byte value $a$ at coordinate $j$. $[a,b)$ means absolute rounds $a,\ldots,b-1$, without whitening unless stated.
+
+Define
+\begin{align*}
+ F_0(x)&=(x\rot1)\oplus(x\rot2)\oplus(x\rot7),&
+ F_1(x)&=(x\rot3)\oplus(x\rot4)\oplus(x\rot6).
+\end{align*}
+The whitening keys satisfy $\WW[j]=\MK[12+j]$ and $\WW[4+j]=\MK[j]$ for $0\le j<4$. Whitening $W_k$ changes even bytes to $(X_0\boxplus k_0,X_2\oplus k_1,X_4\boxplus k_2,X_6\oplus k_3)$ and leaves odd bytes unchanged. For round $r$, form $Y$ by leaving the even bytes unchanged and setting
+\begin{align}
+Y_1&=X_1\boxplus(F_1(X_0)\oplus\SK[4r]),&
+Y_3&=X_3\oplus(F_0(X_2)\boxplus\SK[4r+1]),\nonumber\\
+Y_5&=X_5\boxplus(F_1(X_4)\oplus\SK[4r+2]),&
+Y_7&=X_7\oplus(F_0(X_6)\boxplus\SK[4r+3]).\label{eq:round}
+\end{align}
+For $r<31$, the next state is $(Y_7,Y_0,\ldots,Y_6)$; round 31 omits this rotation. Apply $W_{\WW[0..3]}$ before round 0 and $W_{\WW[4..7]}$ after round 31. Our reference implementation follows this convention and passes three known-answer tests, fixing the byte order used in the experiments.
+
+For $0\le i,j<8$, the schedule is
+\begin{align}
+\SK[16i+j]&=\MK[(j-i)\bmod8]\boxplus\delta_{16i+j},\nonumber\\
+\SK[16i+j+8]&=\MK[8+(j-i)\bmod8]\boxplus\delta_{16i+j+8}.\label{eq:schedule}
+\end{align}
+With $\ell_0=\hex{5a}$, $\ell_{t+1}=(\ell_t\gg1)\mathbin{\vert}(((\ell_t\oplus(\ell_t\gg3))\mathbin{\&}1)\ll6)$ and $\delta_t=\ell_t$. Appendix~\ref{app:sets} lists all 128 constants.
+
+\begin{figure}[t]
+\centering
+\resizebox{0.96\linewidth}{!}{%
+\begin{tikzpicture}[>=Latex,font=\small,line width=.7pt,
+ op/.style={circle,draw,fill=white,inner sep=0pt,minimum size=6mm},
+ fn/.style={rectangle,draw,fill=white,minimum width=9mm,minimum height=6mm}]
+\draw[dashed,gray!65,rounded corners=2pt] (-.8,4.6) rectangle (21.8,6.1);
+\node[font=\small] at (10.5,5.85) {Initial whitening $W_{\WW[0..3]}$ (before round 0)};
+\foreach \i/\k/\sym in {0/0/\boxplus,2/1/\oplus,4/2/\boxplus,6/3/\oplus}{
+ \node at (3*\i,5.1) {$X_{\i}\sym\WW_{\k}$};
+}
+\foreach \i in {0,...,7}{
+ \node (x\i) at (3*\i,4.15) {$X_{\i}$};
+ \coordinate (y\i) at (3*\i,-.55);
+ \node[fill=white,inner sep=2pt] (yl\i) at (3*\i,-.2) {$Y_{\i}$};
+}
+\foreach \e/\o/\j/\f/\keyop/\stateop in
+ {0/1/0/1/\oplus/\boxplus,2/3/1/0/\boxplus/\oplus,
+  4/5/2/1/\oplus/\boxplus,6/7/3/0/\boxplus/\oplus}{
+ \draw[->] (x\e.south)--(yl\e.north);
+ \fill (3*\e,3.35) circle (1.5pt);
+ \node[fn] (f\e) at (3*\e+1.5,3.35) {$F_{\f}$};
+ \draw[->] (3*\e,3.35)--(f\e.west);
+ \node[op] (k\e) at (3*\e+1.5,1.9) {$\keyop$};
+ \draw[->] (f\e.south)--(k\e.north);
+ \draw[->] (3*\e+.15,1.9)--node[above,font=\scriptsize] {$\SK[4r+\j]$} (k\e.west);
+ \node[op] (u\e) at (3*\o,.75) {$\stateop$};
+ \draw[->] (x\o.south)--(u\e.north);
+ \draw[->] (k\e.south)--(3*\e+1.5,.75)--(u\e.west);
+ \draw[->] (u\e.south)--(yl\o.north);
+}
+\foreach \i in {0,...,7}{\draw (yl\i.south)--(y\i);}
+\foreach \i in {0,...,6}{
+ \pgfmathtruncatemacro{\j}{\i+1}
+ \draw[->] (y\i)--(3*\j,-2.4)--(3*\j,-3.05);
+}
+% The white underlay distinguishes the wrap wire from crossing connections.
+\draw[->,preaction={draw=white,line width=3pt}]
+ (y7)--(22,-.9)--(22,-1.3)--(-1,-1.3)--(-1,-2.4)--(0,-2.4)--(0,-3.05);
+\foreach \i in {0,...,7}{\node at (3*\i,-3.35) {$X'_{\i}$};}
+\node[align=center] at (10.5,-4.2)
+ {Cyclic 1-byte rotation: $Y_7\to X'_0$, $Y_i\to X'_{i+1}$ ($0\le i<7$)\\
+ omitted at $r=31$; followed by final whitening $W_{\WW[4..7]}$};
+\end{tikzpicture}}
+\caption{The eight-wire HIGHT round in ascending byte order, exactly as in Equation~\eqref{eq:round}. Dots are taps; wire crossings without dots are not connections. Initial whitening applies only before round 0, and final whitening only after round 31.}\label{fig:round}
+\end{figure}
+
+\subsection{Related keys, fixed-key probabilities, and clustered hulls}\label{sec:fixed}
+Fix two public XOR differences $\Delta_0,\Delta_1$. Write $K_0=K$, $K_1=K\oplus\Delta_0$, $K_2=K\oplus\Delta_1$, and $K_3=K\oplus\Delta_0\oplus\Delta_1$. The weak-key class is specified before sampling $K$ and is closed under these differences in the baseline construction. An adaptive quartet encrypts under $K_0,K_1$, translates ciphertexts by allowed differences, then decrypts under $K_2,K_3$. A rectangle instead obtains chosen-plaintext lists and joins their ciphertexts. These are different oracle models~\cite{Wagner99,BDK01}. Boomerang connectivity and switch dependencies require explicit treatment~\cite{Cid18,Song19}; we therefore measure the switch under fixed keys and retain the conditional-distribution qualification below.
+
+For a fixed key, the exact experiment probability is a finite count
+\begin{equation}
+ p_K=|\Omega|^{-1}\sum_{\omega\in\Omega}{\bf1}\{\text{the prescribed quartet test accepts under }K\},\label{eq:exact}
+\end{equation}
+where $\Omega$ includes the sampled plaintexts and any randomized shift choices. An exact decomposition can partition this event by bridge values and apply the chain rule to \emph{conditional} probabilities. Marginal differential probabilities alone do not determine that chain rule.
+
+Keeping each key fixed during component measurement, we use the clustered estimator
+\begin{equation}
+ \widehat p=\E_{K\in\WK}\!\left[\sum_{\alpha,\beta}
+ \widehat P_{A,K}(\alpha)\widehat P_{B,K}(\alpha)
+ \widehat r_{M,K}(\alpha,\beta)
+ \widehat Q_{A,K}(\beta)\widehat Q_{B,K}(\beta)\right].\label{eq:cluster}
+\end{equation}
+Here $P_A,P_B$ are the upper-leg frequencies, $Q_A,Q_B$ the lower-leg frequencies, and $r_M$ the measured switch acceptance under the appropriate related keys. We multiply per key before averaging. Because a product of means can combine components that never coexist under one key, this ordering is essential to the recovery ledger. Equation~\eqref{eq:cluster} equals Equation~\eqref{eq:exact} only when its factors represent the conditional state distributions at each interface. Disjoint master-key supports make the key-set constraints independent; they do not make the internal states independent. We assume neither Markov behavior nor stochastic equivalence. Shorter live quartet tests probe this estimator, while equality at 29 rounds remains unproved.
+
+\section{Three-Byte Periodic Relays and Distinguishers}\label{sec:relay}
+This section builds the 29-round distinguisher at the heart of our attacks. Because HIGHT's key schedule reuses master-key bytes in a regular cycle (Section~\ref{sec:prelim}), we do not rely on a single key byte to carry a difference across many rounds. Instead, three chosen key bytes work like runners in a relay: every four rounds, one byte introduces a short disturbance and another cancels it, returning the cipher state to zero difference. By assigning the top and bottom halves of the boomerang to completely separate key bytes, both relays run cleanly across a four-round middle switch without interfering with each other (Figure~\ref{fig:relay_arch}). Below, we identify the exact keys where this relay holds (Section~3.1), verify the addition-carry behavior exactly with a solver (Section~3.2), check that our probability estimate is not distorted by hidden paths (Section~3.3), and record the limits of nearby search patterns (Section~3.4).
+
+\begin{figure}[t]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[>=Latex,font=\scriptsize]
+ % === Panel A: 29-Round Periodic Relay Timeline ===
+ \node[anchor=west,font=\footnotesize\bfseries] at (0, 2.35) {(a) 29-round periodic relay and 4-round boomerang switch (Relay Family I)};
+
+ % Background zone boxes
+ \fill[blue!8,rounded corners=2pt] (0.0, 0.85) rectangle (6.15, 2.02);
+ \draw[blue!55!black,rounded corners=2pt,thick] (0.0, 0.85) rectangle (6.15, 2.02);
+ \node[font=\scriptsize\bfseries,text=blue!60!black] at (3.075, 1.80) {Upper Relay $E_0=[2,15)$ ($\Delta_0|_{S_0}$)};
+
+ \fill[violet!10,rounded corners=2pt] (6.35, 0.85) rectangle (8.95, 2.02);
+ \draw[violet!65!black,rounded corners=2pt,thick,dashed] (6.35, 0.85) rectangle (8.95, 2.02);
+ \node[font=\scriptsize\bfseries,text=violet!70!black] at (7.65, 1.80) {Switch $[15,19)$};
+ \node[align=center,font=\scriptsize,text=violet!70!black] at (7.65, 1.25) {$0 \longleftrightarrow \hex{98}\,e_7$\\[-1pt](261-bridge hull)};
+
+ \fill[orange!10,rounded corners=2pt] (9.15, 0.85) rectangle (14.34, 2.02);
+ \draw[orange!70!black,rounded corners=2pt,thick] (9.15, 0.85) rectangle (14.34, 2.02);
+ \node[font=\scriptsize\bfseries,text=orange!75!black] at (11.745, 1.80) {Lower Relay $E_1=[19,31)$ ($\Delta_1|_{S_1}$)};
+
+ % Quiet zero-difference checkpoints in E0
+ \foreach \x/\lbl in {0.60/{2,3}, 2.25/{6,7}, 3.90/{10,11}, 5.55/{14,15}} {
+  \node[draw=blue!65!black,fill=white,rounded corners=2pt,inner sep=2pt,align=center,font=\tiny\bfseries] at (\x, 1.22) {$\Delta X=0$\\[-1pt]$r=\lbl$};
+ }
+ \draw[->,blue!65!black,thick] (1.13,1.28) to[bend left=22] node[above,font=\tiny] {pulse} (1.72,1.28);
+ \draw[->,blue!65!black,thick] (2.78,1.28) to[bend left=22] node[above,font=\tiny] {pulse} (3.37,1.28);
+ \draw[->,blue!65!black,thick] (4.43,1.28) to[bend left=22] node[above,font=\tiny] {pulse} (5.02,1.28);
+
+ % Quiet zero-difference checkpoints in E1
+ \foreach \x/\lbl in {10.25/{22,23}, 12.00/{26,27}, 13.70/{30,31}} {
+  \node[draw=orange!75!black,fill=white,rounded corners=2pt,inner sep=2pt,align=center,font=\tiny\bfseries] at (\x, 1.22) {$\Delta X=0$\\[-1pt]$r=\lbl$};
+ }
+ \draw[<-,orange!75!black,thick] (10.82,1.28) to[bend left=22] node[above,font=\tiny] {pulse} (11.42,1.28);
+ \draw[<-,orange!75!black,thick] (12.58,1.28) to[bend left=22] node[above,font=\tiny] {pulse} (13.12,1.28);
+ \draw[<-,orange!75!black,thick] (9.28,1.22) -- (9.65,1.22);
+
+ % === Panel B: Disjoint 16-Byte Master-Key Partition ===
+ \node[anchor=west,font=\footnotesize\bfseries] at (0, 0.35) {(b) Disjoint master-key byte partition ($S_0\cap S_1=\varnothing$, 10 bytes unconstrained)};
+
+ \foreach \i in {0,...,15} {
+  \pgfmathsetmacro{\bx}{\i*0.9}
+  \def\cfill{gray!12}
+  \def\cdraw{gray!55}
+  \def\clbl{\tiny$\i$}
+  \ifnum\i=0 \def\cfill{blue!22}\def\cdraw{blue!65!black}\fi
+  \ifnum\i=4 \def\cfill{blue!22}\def\cdraw{blue!65!black}\fi
+  \ifnum\i=12 \def\cfill{blue!22}\def\cdraw{blue!65!black}\fi
+  \ifnum\i=3 \def\cfill{orange!25}\def\cdraw{orange!75!black}\fi
+  \ifnum\i=7 \def\cfill{orange!25}\def\cdraw{orange!75!black}\fi
+  \ifnum\i=15 \def\cfill{orange!25}\def\cdraw{orange!75!black}\fi
+  \fill[\cfill] (\bx, -0.45) rectangle (\bx+0.84, 0.05);
+  \draw[\cdraw,semithick] (\bx, -0.45) rectangle (\bx+0.84, 0.05);
+  \node[font=\scriptsize] at (\bx+0.42, -0.20) {$\MK[\i]$};
+ }
+ % Legend under Panel B
+ \fill[blue!22] (0.0, -0.88) rectangle (0.35, -0.66);
+ \draw[blue!65!black] (0.0, -0.88) rectangle (0.35, -0.66);
+ \node[anchor=west,font=\scriptsize] at (0.42, -0.77) {$S_0=\{0,4,12\}$: $\Delta_0|_{S_0}=(\hex{f8},\hex{30},\hex{10})$};
+
+ \fill[orange!25] (5.5, -0.88) rectangle (5.85, -0.66);
+ \draw[orange!75!black] (5.5, -0.88) rectangle (5.85, -0.66);
+ \node[anchor=west,font=\scriptsize] at (5.92, -0.77) {$S_1=\{3,7,15\}$: $\Delta_1|_{S_1}=(\hex{ab},\hex{a8},\hex{58})$};
+
+ \fill[gray!12] (11.1, -0.88) rectangle (11.45, -0.66);
+ \draw[gray!55] (11.1, -0.88) rectangle (11.45, -0.66);
+ \node[anchor=west,font=\scriptsize] at (11.52, -0.77) {Unconstrained (10 bytes)};
+\end{tikzpicture}}
+\caption{Visual overview of the disjoint three-byte periodic relay (Relay Family~I). (a) Every four rounds, active key-byte differences inject and cancel a short state pulse, restoring $\Delta X=0$ at periodic checkpoints before meeting across the 4-round boomerang switch $E_M=[15,19)$. (b) Because $S_0$ and $S_1$ occupy disjoint master-key bytes, their carry constraints do not collide.}\label{fig:relay_arch}
+\end{figure}
+
+\subsection{Relay mechanism and exact key-set constraints}
+\paragraph{Key observation.} An isolated \(\hex{80}\) difference has the useful property that adding $128$ is equivalent to toggling the MSB. Restricting to this difference, however, restricts cancellation opportunities as the affected master byte moves through the schedule. Within this restricted offset family, our search reaches 23 rounds. Three appropriately placed non-MSB byte differences hand the disturbance from one byte to the next and cancel it every four rounds in the first relay family. The state returns to zero difference before the next pulse. Disjoint upper and lower key-byte supports let both relay constraints coexist without competing for the same key bytes.
+
+Relay Family I uses disjoint supports $S_0=\{0,4,12\}$ and $S_1=\{3,7,15\}$, with
+\[
+ \Delta_0|_{S_0}=(\hex{f8},\hex{30},\hex{10}),\qquad
+ \Delta_1|_{S_1}=(\hex{ab},\hex{a8},\hex{58}).
+\]
+The upper interval is $E_0=[2,15)$, the switch is $E_M=[15,19)$, and the lower interval is $E_1=[19,31)$. Upper boundary differences are zero; the lower input has only byte 7 equal to \(\hex{98}\), and its output is zero. Quiet \emph{boundary states} occur at $r=2,3,6,7,10,11,14,15$ above, and $22,23,26,27,30,31$ below. Two consecutive zero boundary states mean one quiet transition; this indexing avoids interpreting the interval endpoint 15 as an executed round of $[2,15)$.
+
+Let $j(t)$ be the master-byte index in Equation~\eqref{eq:schedule}. For prescribed subkey XOR differences $d_t$, define
+\begin{equation}
+ V_j=\{v\in\{0,\ldots,255\}:\ (v\boxplus\delta_t)\oplus((v\oplus\Delta_j)\boxplus\delta_t)=d_t
+ \text{ for every relevant }t\text{ with }j(t)=j\}.\label{eq:valid}
+\end{equation}
+Enumerating 256 values gives exact subkey compatibility. Because different $V_j$ constrain different bytes,
+\begin{equation}
+ |\WK|=256^{16-|S_0\cup S_1|}\prod_{j\in S_0\cup S_1}|V_j|.\label{eq:size}
+\end{equation}
+For Relay Family I, the cardinalities are $(4,28,64)$ above and $(8,24,8)$ below. Thus $w_0=11.1926$, $w_1=13.4150$, and $\bits|\WK|=103.3923$. Each listed baseline set is invariant under its byte difference, verifying four-key closure directly. Subkey compatibility is necessary, but does not by itself prove a positive state-trail probability for every key in this product set.
+
+Changing $\Delta_1[15]$ to \(\hex{e8}\) gives 24 values of $V_{15}$ when enforcing the lower trail through $[19,32)$, hence $2^{104.9773}$ keys. Restricting constraints to $[19,31)$ gives 32 values and $2^{105.3923}$ keys. We use the 24-value class in the quoted full-round adaptive costs because it preserves the audited outer condition $\Delta\SK[126]=\hex{a8}$. The extra schedule condition therefore costs coverage but preserves the bottom filter used by the recovery algorithm.
+
+Relay Family II uses $S_0=\{3,7,11\}$ and $S_1=\{0,4,8\}$. In our configurations, its upper and lower intervals are $[3,14)$ and $[21,31)$ or $[21,32)$, with the intervening switch. It does not inherit Relay Family I's exact quiet-state indices or four-round switch. Its three-byte supports, byte sets, and outer four-byte structures produce a different time--memory trade-off.
+
+\subsection{Concrete bit-level ripple-carry CP-SAT modeling}
+For $z=x\boxplus y$, introduce carry bits $c_0=0,c_1,\ldots,c_8$. The exact constraints are
+\begin{equation}
+ z_i=x_i\oplus y_i\oplus c_i,\qquad
+ c_{i+1}\ \Longleftrightarrow\ x_i+y_i+c_i\ge2\quad(0\le i<8),\label{eq:carry}
+\end{equation}
+with $c_8$ discarded. In the concrete-adder encoding, both directions of the threshold equivalence are imposed; XOR is a parity constraint. Separate copies model both encryptions, their schedules, and their prescribed state XORs. A satisfying assignment is replayable on the reference cipher. Infeasibility proves nonexistence only within the stated model constraints.
+
+\begin{proposition}[Soundness of the concrete adder]
+For fixed input bytes $x,y$, Equation~\eqref{eq:carry} has exactly one assignment to the output and carry bits and yields $(x+y)\bmod256$.
+\end{proposition}
+\begin{proof}
+At bit zero the fixed carry is zero. Given $c_i$, the parity fixes $z_i$ and the threshold fixes $c_{i+1}$. Induction gives uniqueness. The identity $x_i+y_i+c_i=z_i+2c_{i+1}$, summed with weights $2^i$, yields $x+y=z+256c_8$.\qed
+\end{proof}
+The proposition establishes exactness of each encoded addition. A time-limited search has a different guarantee: a concrete witness certifies existence for its key, and tests on 256 keys establish compatibility on that sample. Extending $p_K>0$ to every key in $\WK$ requires a symbolic argument or exhaustive enumeration.
+
+\subsection{Multi-bridge clustered hull and 64-bit collision audit}\label{sec:hull}
+The clustered experiment evaluates 261 bridge pairs for each full 29-round configuration. In the baseline, the primary bridge $(\alpha,\beta)=(0,(0,0,0,0,0,0,0,\hex{98}))$ contributes $7.341\cdot10^{-19}$, while the estimated cluster also rounds to $7.341\cdot10^{-19}$: a ratio $1.00004$ and a primary share $99.9964\%$. The corresponding values of $-\log_2 p$ are $60.2407$ and $60.2701$ for \(\hex{58}\) and \(\hex{e8}\). Within the evaluated bridge set, this concentration rules out hidden hull inflation as the source of the estimated advantage. All estimated compatible mass passes the inner-stage compatibility predicates, so those filters retain the measured cluster. The pure per-key diagonal clustered sum $p_{\mathrm{sym,pk}}$ and the reported cluster agree to eight significant digits, with $-\log_2 p_{\mathrm{sym,pk}}=60.2407$ and zero mean-field cross-bridge mixing. Their full 16-digit values are recorded in Appendix~\ref{app:ledger}. In Equation~\eqref{eq:cluster}, $r_{M,K}$ is measured over independent uniform 64-bit switch states: it is an unconditioned switch estimator, not one conditioned on the $E_0/E_1$ carry outputs. The numerical agreement therefore does not resolve the interface-conditioning qualification.
+
+The collision audit compares two sampled endpoint lists and reports
+\[
+ R_{\mathrm{col}}=\frac{\widehat{\sum_d P(d)^2}}{\widehat{P(0)^2}}
+ =1.097172\quad(E_0),\qquad 1.011007\quad(E_1).
+\]
+For $E_0$, we obtain 175,915 total collisions and 160,335 known-mode collisions from $2^{28}$ samples per side. The primary endpoint mode thus explains most sampled collisions. Because the 261 evaluated bridges do not exhaust all possible interfaces or bound unseen compatible mass, we use the clustered estimate without asserting full hull closure.
+
+\subsection{Structural searches and complementary bounds}\label{sec:bounds}
+The structural searches establish two useful relay families, not global optimality. Four-byte extensions increase the number of active operations in the tested geometries; all five corresponding searches returned \src{UNKNOWN}. A concrete obstruction is stronger: at $t=101$, the schedule forces $\SK[101]\bmod4\in\{1,2\}$, while the proposed branch transition requires $\{0,3\}$. Schedule compatibility alone therefore admits an impossible transition. Appendix~\ref{app:ledger} gives the full carry argument and search records.
+
+The enumerated family unions cover $7.749176\%$ and $27.001312\%$ of the key space, with no universal probability guarantee. Complementary weak-key RK-ID searches reach 22, 23, and 24 rounds at increasing linearization budgets; length at least 25 is infeasible only in the stated three-valued abstraction. These ceilings constrain the tested models, not every full-round attack. Appendix~\ref{app:ledger} records the budgets, concrete replays, and sampled-pair checks.
+
+\section{Full 32-Round Key Recovery and Complexity Analysis}\label{sec:recovery}
+We now turn the 29-round distinguishers from Section~\ref{sec:relay} into complete 32-round key-recovery attacks that cover the full cipher, including both whitening layers. The strategy is straightforward: we wrap the distinguisher with a few outer rounds at the top and bottom, use structured queries to catch matching quartets, and then peel off the 16 secret key bytes a few at a time rather than guessing the entire 128-bit key at once (Figure~\ref{fig:panorama}). This yields two distinct operating points: Section~\ref{sec:A} presents a memory-lean adaptive boomerang that runs with a tiny active buffer, while Section~\ref{sec:BC} develops a table-driven meet-in-the-middle rectangle that covers far more weak keys at the cost of much larger storage.
+
+\begin{figure}[t]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[>=Latex,font=\scriptsize]
+ % === LEFT PANEL (a): Classic 3D 4-Key Related-Key Boomerang Quartet ===
+ \node[font=\footnotesize\bfseries] at (2.70, 5.65) {(a) 4-key boomerang quartet (32r HIGHT)};
+
+ % 4 vertical cipher columns with wide central window (x=1.65..3.65)
+ % Front-left (K0): x=0.40, y=0.35..4.25
+ % Back-left  (K2): x=1.40, y=0.90..4.80
+ % Front-right(K1): x=3.85, y=0.35..4.25
+ % Back-right (K3): x=4.85, y=0.90..4.80
+ \def\colw{0.44}
+
+ % Back columns first: K2 (x=1.40) and K3 (x=4.85)
+ \foreach \cx/\toplbl/\botlbl in {1.40/{Q\;(K_2)}/{D}, 4.85/{Q'\;(K_3)}/{D'}} {
+  \draw[semithick] (\cx, 4.80) -- (\cx, 5.04) node[above,font=\tiny\bfseries,text=orange!75!black] {$\toplbl$};
+  % Outer Top [0,2)
+  \fill[teal!14] (\cx-\colw/2, 4.40) rectangle (\cx+\colw/2, 4.80);
+  \draw[teal!70!black] (\cx-\colw/2, 4.40) rectangle (\cx+\colw/2, 4.80);
+  \node[font=\tiny] at (\cx, 4.60) {$r_{0,1}$};
+  % E0 [2,15)
+  \fill[blue!12] (\cx-\colw/2, 3.14) rectangle (\cx+\colw/2, 4.40);
+  \draw[blue!60!black] (\cx-\colw/2, 3.14) rectangle (\cx+\colw/2, 4.40);
+  \node[font=\scriptsize\bfseries,text=blue!65!black] at (\cx, 3.77) {$E_0$};
+  % Switch EM [15,19)
+  \fill[violet!14] (\cx-\colw/2, 2.54) rectangle (\cx+\colw/2, 3.14);
+  \draw[violet!70!black,dashed] (\cx-\colw/2, 2.54) rectangle (\cx+\colw/2, 3.14);
+  \node[font=\tiny\bfseries,text=violet!75!black] at (\cx, 2.84) {$E_M$};
+  % E1 [19,31)
+  \fill[orange!16] (\cx-\colw/2, 1.28) rectangle (\cx+\colw/2, 2.54);
+  \draw[orange!75!black] (\cx-\colw/2, 1.28) rectangle (\cx+\colw/2, 2.54);
+  \node[font=\scriptsize\bfseries,text=orange!75!black] at (\cx, 1.91) {$E_1$};
+  % Outer Bot [31,32)
+  \fill[teal!14] (\cx-\colw/2, 0.88) rectangle (\cx+\colw/2, 1.28);
+  \draw[teal!70!black] (\cx-\colw/2, 0.88) rectangle (\cx+\colw/2, 1.28);
+  \node[font=\tiny] at (\cx, 1.08) {$r_{31}$};
+  \draw[semithick] (\cx, 0.88) -- (\cx, 0.66) node[below,font=\scriptsize\bfseries] {$\botlbl$};
+ }
+
+ % Back horizontal difference lines
+ \draw[dashed,blue!65!black,thick] (1.62, 4.94) -- node[above,font=\tiny\bfseries,text=blue!65!black,fill=white,inner sep=1pt] {match $\Delta Q_{2..7}=0$} (4.63, 4.94);
+ \draw[dashed,blue!50!black] (1.62, 3.14) -- node[pos=0.45,above=-1pt,font=\tiny,text=blue!60!black,fill=white,inner sep=0.8pt] {$\Delta X=0$} (4.63, 3.14);
+ \draw[dashed,orange!70!black] (1.62, 1.28) -- (4.63, 1.28);
+
+ % Front-to-back diagonal difference lines (switch & ciphertext shift)
+ \draw[dashed,violet!75!black,thick] (0.62, 1.99) -- (1.18, 2.54);
+ \draw[dashed,violet!75!black,thick] (4.07, 1.99) -- (4.63, 2.54);
+ \draw[dashed,orange!80!black,thick] (0.40, 0.14) -- node[midway,below right=-2pt,font=\tiny\bfseries,text=orange!80!black] {$\nabla C$} (1.40, 0.66);
+ \draw[dashed,orange!80!black,thick] (3.85, 0.14) -- node[midway,below right=-2pt,font=\tiny\bfseries,text=orange!80!black] {$\nabla C$} (4.85, 0.66);
+
+ % Front columns: K0 (x=0.40) and K1 (x=3.85)
+ \foreach \cx/\toplbl/\botlbl in {0.40/{P\;(K_0)}/{C}, 3.85/{P'\;(K_1)}/{C'}} {
+  \draw[semithick] (\cx, 4.25) -- (\cx, 4.49) node[above,font=\tiny\bfseries,text=blue!65!black] {$\toplbl$};
+  % Outer Top [0,2)
+  \fill[teal!20] (\cx-\colw/2, 3.85) rectangle (\cx+\colw/2, 4.25);
+  \draw[teal!70!black,thick] (\cx-\colw/2, 3.85) rectangle (\cx+\colw/2, 4.25);
+  \node[font=\tiny] at (\cx, 4.05) {$r_{0,1}$};
+  % E0 [2,15)
+  \fill[blue!18] (\cx-\colw/2, 2.59) rectangle (\cx+\colw/2, 3.85);
+  \draw[blue!60!black,thick] (\cx-\colw/2, 2.59) rectangle (\cx+\colw/2, 3.85);
+  \node[font=\scriptsize\bfseries,text=blue!65!black] at (\cx, 3.22) {$E_0$};
+  % Switch EM [15,19)
+  \fill[violet!18] (\cx-\colw/2, 1.99) rectangle (\cx+\colw/2, 2.59);
+  \draw[violet!70!black,thick,dashed] (\cx-\colw/2, 1.99) rectangle (\cx+\colw/2, 2.59);
+  \node[font=\tiny\bfseries,text=violet!75!black] at (\cx, 2.29) {$E_M$};
+  % E1 [19,31)
+  \fill[orange!22] (\cx-\colw/2, 0.73) rectangle (\cx+\colw/2, 1.99);
+  \draw[orange!75!black,thick] (\cx-\colw/2, 0.73) rectangle (\cx+\colw/2, 1.99);
+  \node[font=\scriptsize\bfseries,text=orange!75!black] at (\cx, 1.36) {$E_1$};
+  % Outer Bot [31,32)
+  \fill[teal!20] (\cx-\colw/2, 0.33) rectangle (\cx+\colw/2, 0.73);
+  \draw[teal!70!black,thick] (\cx-\colw/2, 0.33) rectangle (\cx+\colw/2, 0.73);
+  \node[font=\tiny] at (\cx, 0.53) {$r_{31}$};
+  \draw[semithick] (\cx, 0.33) -- (\cx, 0.14) node[below,font=\scriptsize\bfseries] {$\botlbl$};
+ }
+
+ % Front horizontal difference lines (labels placed cleanly in open window x=2.65)
+ \draw[dashed,blue!65!black,thick] (0.62, 4.38) -- (3.63, 4.38);
+ \node[font=\tiny\bfseries,text=blue!65!black,fill=white,inner sep=1pt] at (2.65, 4.38) {$P_0,P_1$ structs ($\Delta_0$)};
+
+ \draw[dashed,blue!50!black] (0.62, 2.59) -- (3.63, 2.59);
+ \node[font=\tiny,text=blue!60!black,fill=white,inner sep=0.8pt] at (2.65, 2.59) {$\Delta X=0$};
+
+ \draw[dashed,violet!75!black] (0.62, 1.99) -- (3.63, 1.99);
+ \node[font=\tiny\bfseries,text=violet!75!black,fill=white,inner sep=1pt] at (2.65, 1.99) {$0\leftrightarrow\hex{98}\,e_7$ (switch)};
+
+ % Adaptive Boomerang Query Flow Arrows (Steps 1, 2, 3)
+ \draw[->,very thick,blue!65!black] (-0.18, 4.20) -- node[left,align=right,font=\tiny\bfseries] {\textbf{1.} Enc\\$K_0,K_1$} (-0.18, 0.45);
+ \draw[->,very thick,orange!75!black] (5.45, 0.90) -- node[right,align=left,font=\tiny\bfseries] {\textbf{3.} Dec\\$K_2,K_3$} (5.45, 4.80);
+ \node[font=\tiny\bfseries,text=orange!80!black,align=center] at (2.65, -0.32) {\textbf{2.} Shift $\nabla C$ ($\Delta C_6=\hex{ab}$, $\Delta C_5\in\text{Top-}k$); $K_1=K_0\oplus\Delta_0$, $K_2=K_0\oplus\Delta_1$, $K_3=K_0\oplus\Delta_0\oplus\Delta_1$};
+
+ % === RIGHT PANEL (b): Staged 128-bit Master-Key Peeling ===
+ \node[font=\footnotesize\bfseries] at (10.15, 5.65) {(b) Staged 128-bit master-key peeling};
+
+ \node[draw=teal!70!black,fill=teal!10,rounded corners=2pt,thick,align=center,minimum width=6.7cm,minimum height=0.72cm] (p1) at (10.15, 4.75) {\textbf{Stage 1: Outer Filter ($r=0,1,31$ + whitening)}\\[-1pt]{\tiny Recover $\{0,2,3,4,12,15\}$ $\longrightarrow$ \textbf{\color{teal!70!black}6 / 16 B}}};
+ \node[draw=gray!70!black,fill=gray!8,rounded corners=2pt,semithick,align=center,minimum width=6.7cm,minimum height=0.72cm] (p2) at (10.15, 3.70) {\textbf{Stage 2: Bottom Peel B1 ($r=29$)}\\[-1pt]{\tiny Add $\{7,8,11\}$ $\longrightarrow$ \textbf{\color{teal!70!black}9 / 16 B}}};
+ \node[draw=gray!70!black,fill=gray!8,rounded corners=2pt,semithick,align=center,minimum width=6.7cm,minimum height=0.72cm] (p3) at (10.15, 2.65) {\textbf{Stage 3: Top Peel T1a ($r=3,4$)}\\[-1pt]{\tiny Add $\{1,6,13,14\}$ $\longrightarrow$ \textbf{\color{teal!70!black}13 / 16 B}}};
+ \node[draw=gray!70!black,fill=gray!8,rounded corners=2pt,semithick,align=center,minimum width=6.7cm,minimum height=0.72cm] (p4) at (10.15, 1.60) {\textbf{Stage 4: Top Peel T1b ($r=5$)}\\[-1pt]{\tiny Add $\{5,10\}$ $\longrightarrow$ \textbf{\color{teal!70!black}15 / 16 B}}};
+ \node[draw=teal!75!black,fill=teal!16,rounded corners=2pt,thick,align=center,minimum width=6.7cm,minimum height=0.78cm] (p5) at (10.15, 0.50) {\textbf{Stage 5: B2 Verify + Final Byte $\MK[9]$}\\[-1pt]{\tiny Test public $(P,C)$ pairs $\longrightarrow$ \textbf{\color{teal!75!black}16 / 16 B (128 bits)}}};
+
+ \foreach \u/\v in {p1/p2,p2/p3,p3/p4,p4/p5}{\draw[->,thick,teal!70!black] (\u) -- (\v);}
+\end{tikzpicture}}
+\caption{Full 32-round adaptive related-key boomerang attack on HIGHT (Relay Family~I). (a)~Classic four-key boomerang quartet: structures of plaintexts $(P,P')$ are encrypted under $(K_0,K_1)$, shifted by $\nabla C$, and decrypted under $(K_2,K_3)$ to detect returning pairs $(Q,Q')$ across $E_0\circ E_M\circ E_1$. (b)~Returning quartets peel off all 16 master-key bytes in five stages ($6\to 9\to 13\to 15\to 16$ bytes).}\label{fig:panorama}
+\end{figure}
+
+\subsection{Low-Buffer Adaptive Boomerang on Relay Family I}\label{sec:A}
+The top boundary makes $P_2,\ldots,P_7$ equal in a right pair; varying $P_0,P_1$ gives a $2^{16}$-block structure. Its minimal audited key support is $\{0,3,4,12,15\}$. At the bottom, six output differences are zero, $\Delta C_6=\hex{ab}$, and $\Delta C_5$ takes nine values. Testing $\Delta X(31)=0$ depends on both $\MK[2]$ and $\MK[15]$: the former removes $C_4$ whitening before evaluating $F_1$. When $\MK[2]$ is omitted, 7,537 of 10,000 trials disagree with the bottom predicate; including it removes every mismatch. Thus the whitening byte belongs in the outer guess even though the terminal state difference is zero.
+
+Write $m_j=\MK[j]$. The baseline uses $G\approx349{,}525.33$ effective outer classes after one-bit MSB symmetry and measured mean ambiguity 168. Staged tests resolve these ambiguities. The Top-5 shifts $\{\hex{a8},\hex{b8},\hex{98},\hex{e8},\hex{68}\}$ in byte 5 retain mass $c_{\hex{58}}=0.7432$ or $c_{\hex{e8}}=0.7606$; all nine shifts retain mass 1. With 16-byte entries, the active hash buffer is $k\MiB$. Auxiliary counters, witnesses, code, and runtime are additional. Appendix~\ref{app:ledger} gives the exact outer counts.
+
+\begin{algorithm}[t]
+\caption{Adaptive Relay Family I recovery (modeled full-round construction)}\label{alg:A}
+\begin{algorithmic}[1]
+\Require Four related-key encryption/decryption oracles; the prescribed byte sets; shift count $k\in\{5,9\}$; threshold $\tau$; total structure budget.
+\For{each disjoint plaintext structure varying bytes 0 and 1}
+\State Encrypt its $2^{16}$ blocks under $K_0$ and $K_1$.
+\State Apply each permitted ciphertext shift and decrypt under $K_2,K_3$; join returned plaintexts on the six equal bytes.
+\State Test the exact bottom condition with $(\MK[2],\MK[15])$, removing $C_4$ whitening with $m_2$ before $F_1$ and requiring $\Delta X(31)=0$ under $m_{15}$; test the two-round top condition; aggregate surviving outer equivalence classes.
+\State Release the structure buffer before processing the next structure.
+\EndFor
+\For{each outer class supported by at least $\tau$ quartets}
+\State Test each $\tau$-subset of the stored quartet witnesses for this class through the following stages.
+\State B1: extend by bytes $7,8,11$ and require $\Delta X_5(29)=\hex{a8}$ on the $n_p=2\tau$ pairs.
+\State T1a: extend by bytes $1,6,13,14$ and require $\Delta X(4)\in\{\hex{10}e_2,\hex{30}e_2\}$ and $\Delta X_4(5)=0$ on both top-related pairs in every selected quartet.
+\State T1b: extend by bytes $5,10$ and require $\Delta X(6)=0$ on both top-related pairs in every selected quartet.
+\State B2: with no new bytes, require $\Delta X(27)=0$.
+\State Enumerate $\MK[9]$, unfold retained equivalences, and verify full candidates against additional plaintext--ciphertext pairs.
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Queries and success.}
+Let $p$ be the estimated quartet probability before shift truncation, $c$ the retained probability mass, and $s$ the target expected right-quartet count. The model uses
+\begin{equation}
+ N=\frac{s}{pc^2},\quad D_0=D_1=N,\quad D_2=D_3=kN,\quad
+ D_{\mathrm{tot}}=2(1+k)N.\label{eq:data}
+\end{equation}
+Here $D_i$ counts oracle evaluations, not stored blocks. Bounding this count also bounds the number of distinct queried inputs, but does not make repeated inputs independent. The implementation uses the conservative cap $kN\le0.99\,2^{64}$, with logarithm 63.9855. For the clustered baseline hull and $k=5$, $s_{\max}=1.4810$, $\bits N=61.6636$, and $\bits D_{\mathrm{tot}}=65.2486$. The measured coverage for $\hex{e8}$ gives $s=1.5198$ at the corresponding operating point.
+
+Under a Poisson approximation, the success probability for threshold $\tau$ is
+\begin{equation}
+ p_{\mathrm{succ}}^{\mathrm{Pois}}(s,\tau)=1-e^{-s}\sum_{j=0}^{\tau-1}\frac{s^j}{j!}.\label{eq:pois}
+\end{equation}
+At $s=1.4810$ and $\tau=2$, the mean-intensity Poisson estimate is $43.58\%$. Table~\ref{tab:A} reports the three operating points. These are analytical costs and success estimates; dependence near the codebook cap and variation between keys remain qualifications. Algorithm~\ref{alg:A} tests witness subsets so that a mixture of right and wrong quartets need not discard the true key.
+
+\begin{table}[t]
+\centering\small
+\caption{Clustered cost ledger, $\tau=2$. Entries are logarithms except $s$, success, and buffer size. The reported $T$ includes the staged arithmetic terms, not a measured cache/memory surcharge. This baseline retains the mean-168 outer class model and one-bit MSB symmetry; the conservative uncollapsed-survivor sensitivity is given in the text.}\label{tab:A}
+\begin{tabular}{@{}lrrr@{}}\toprule
+&\(\hex{58}\), Top-5&\(\hex{58}\), Top-9&\(\hex{e8}\), Top-5\\\midrule
+$\bits|\WK|$&103.3923&103.3923&104.9773\\
+$s$&1.4810&1.4896&1.5198\\
+Buffer (MiB)&5&9&5\\
+$\bits D_0=\bits D_1$&61.6636&60.8156&61.6636\\
+$\bits D_2=\bits D_3$&63.9855&63.9855&63.9855\\
+$\bits T_1$&65.2486&65.1375&65.2486\\
+$\bits T_3$&52.3647&52.7929&53.9831\\
+$\bits T_4$ after B2&61.1905&61.2066&62.9036\\
+$\bits T$ (all modeled stages)&65.3367&65.2336&65.5195\\
+$100p_{\mathrm{succ}}^{\mathrm{Pois}}$&43.58&43.87&44.88\\\bottomrule
+\end{tabular}
+\end{table}
+\paragraph{Sensitivity checks.}
+Using the measured mean of approximately 1,831 uncollapsed outer survivors raises the baseline cost to $2^{65.99}$. Charging every $\tau$-subset gives $W_{\mathrm{false}}=2{,}090.3$ and total $2^{65.3431}$. The random-shift model predicts $32.5\%$ duplicate $K_2/K_3$ calls; removing them needs cross-structure state. Nor does Jensen's inequality order average success globally: the Poisson tail changes curvature. Appendix~\ref{app:ledger} supplies these derivations and the complete intermediate ledger.
+
+To translate the arithmetic ledger into machine cost, we use
+\begin{equation}
+ T_{\mathrm{machine}}=T_{\mathrm{arithmetic}}+A_{\mathrm{cache}}\rho_{\mathrm{cache}}
+       +A_{\mathrm{RAM}}\rho_{\mathrm{RAM}}+A_{\mathrm{IO}}\rho_{\mathrm{IO}},\label{eq:memorycost}
+\end{equation}
+with access counts $A$ and costs $\rho$ in encryption units. Although a $5\MiB$ buffer can fit in cache, the resulting hit rate depends on the access pattern and auxiliary working set. We leave these hardware terms uncalibrated. Table~\ref{tab:A} consequently gives arithmetic and query costs; Section~\ref{sec:live} measures process memory separately from the $5\MiB$ active-buffer target.
+
+\subsection{Algebraic-MITM Rectangle and Multi-Tile Coverage}\label{sec:BC}
+\paragraph{Algebraic T3 decomposition for Relay Family II.}
+The rectangle trades a large outer-key guess for small byte lookups and shared-key joins. T3.1 and T3.2 reject impossible pair differences before enumeration; T3.3 and T3.4 recover compatible byte assignments. Both pairs must agree on the same base key.
+Write $m_j=\MK[j]$ and $s_j=\SK[j]=m_j\boxplus\delta_j$ for $0\le j<16$, and $s'_j=(m_j\oplus\Delta_0[j])\boxplus\delta_j$ when relevant. A four-byte plaintext structure fixes $p_i=p'_i$ for $i\in\{0,1,2,3\}$ and varies $p_4,\ldots,p_7$. For a top-related pair define $v=\Delta X_7(3)$. With the ascending-byte convention, the implementation separates the following four constraints:
+\begin{align}
+ p_7\oplus p'_7&=(F_0(p_6\oplus m_{15})\boxplus s_3)
+                  \oplus(F_0(p'_6\oplus m_{15})\boxplus s'_3),\tag{T3.1}\label{eq:t31}\\
+ (p_4\boxplus z)\oplus(p'_4\boxplus z)&=v,\tag{T3.2}\label{eq:t32}\\
+ d&=(F_0(p_4\boxplus z)\boxplus s_{11})
+          \oplus(F_0(p'_4\boxplus z)\boxplus s'_{11}),\tag{T3.3}\label{eq:t33}\\
+ p_6\oplus p'_6&=(F_0(A)\boxplus s_7)
+                      \oplus(F_0(A\oplus d)\boxplus s'_7),\tag{T3.4}\label{eq:t34}
+\end{align}
+Here $s_7=\SK[7]=m_7\boxplus\delta_7$ and $s_{11}=\SK[11]=m_{11}\boxplus\delta_{11}$ belong to rounds 1 and 2, respectively. Define
+\[
+ A=p_5\boxplus(F_1(p_4\boxplus m_{14})\oplus s_2),\qquad d=A\oplus A',
+\]
+where $A'$ uses $p'$ and its related key, and
+\[
+ B=p_3\oplus(F_0(p_2\oplus m_{13})\boxplus s_1),\qquad
+ z=m_{14}\boxplus(F_1(B)\oplus s_6).
+\]
+Thus $z$ is an effective offset, not an independent master-key byte. Both top-related pairs in a quartet must satisfy T3.1--T3.4 with the same base master-key bytes; the second pair uses the prescribed $\Delta_1$ offsets, and all primed bytes use $\Delta_0$. Candidate joins intersect these shared-byte assignments and the subsequent stages enforce their remaining schedule constraints.
+
+Existence of a solution to T3.1 depends only on $(p_6\oplus p'_6,p_7\oplus p'_7)$ after quantifying over $m_{15}$: an $8$ KiB bitmask suffices, although the implementation allocates a larger 2 MiB array. T3.2 provides a key-independent existence filter for joining structures. The 18--24 possible $d$ modes in T3.3 and the inverse lookup for T3.4 produce candidates for $(m_7,m_{11},m_{14},m_2)$. In particular, since $F_1$ is a byte permutation,
+\[
+ F_1^{-1}((A\boxminus p_5)\oplus((A\oplus d)\boxminus p'_5))
+ =(p_4\boxplus m_{14})\oplus(p'_4\boxplus m_{14}),
+\]
+which yields $m_{14}$ from a byte lookup and then $m_2$ from $s_2$. Overflowing capped lookup lists are handled by full byte enumeration, rather than silently discarding candidates. A $2^{32}$-scale bucket join followed by these filters removes the former T3 guessing bottleneck. B0--B2 and T1 then apply the tested inner conditions. Appendix~\ref{app:dependencies} gives the complete dependency sets.
+
+\paragraph{Offline and streamed costs.}
+The rectangle $[3,32)$ row in Table~\ref{tab:summary} uses the representative $2^{111.17}$-key point among the three configurations in Appendix B.3.
+At $s=\tau=4$, the Poisson success estimate is $56.65\%$. Charging the full pre-(T3.2) quartet stream at $1/32$ encryption gives $2^{63.95}$--$2^{65.09}$ arithmetic work on $2^{110.54}$--$2^{111.75}$ keys. The offline tables occupy $88.7$--$164.7\text{ EB}$. With $A_{\mathrm{RAM}}=Q_{\mathrm{rect}}$ and $\rho_{\mathrm{RAM}}=1$, Equation~\eqref{eq:memorycost} raises the cost to $2^{66.75}$--$2^{68.46}$; this is a machine-cost sensitivity, not a measured runtime. A streamed variant uses $85.90\GB$ of active storage and costs $2^{64.0525}$ arithmetic work, but needs another $1.76$--$15.34\text{ PB}$ for external threshold aggregation. Storage remains the limiting resource. Appendix~\ref{app:ledger} gives the stream correction and alternative access counts; Appendix~\ref{app:dependencies} retains all eight offline rows.
+
+\paragraph{Multi-Tile Coverage Extension.}\label{sec:dictionary}
+At cumulative modeled work $T_{\mathrm{cum}}\le2^{80}$, combining 22,079--39,464 overlapping tiles estimates coverage of $2^{120.21}$--$2^{120.82}$ keys, with per-tile success floors of 40\%--15\%. This extension is conditional. In the high-success policy, $75.1\%$ of tiles use a $[3,32)$ proxy that omits B1 work before full inner recovery; executing all relaxed-policy tiles on one base key also requires about $2^{77}$ queries. A multi-key/key-index oracle or a justified shared-structure schedule is therefore needed. Appendix~\ref{app:ledger} gives the proxy breakdown, dictionary regeneration requirements, and single-key codebook analysis. Coverage is a union of key sets, not an overall recovery probability.
+
+\section{Experimental Verification}\label{sec:experiments}
+We validate our attack from the ground up in three logical steps. First, we check that the cipher actually produces matching quartets at the probabilities our model predicts. Next, we verify that our staged filters keep the real key while discarding false candidates and match uniform keys across tiles at the expected rate. Finally, we put all pieces together and run the complete black-box attack end-to-end, recovering the full 128-bit key on reduced-round HIGHT up to \MaxLiveRounds{} contiguous whitened rounds. CPU experiments use a 28-core ARMv9 workstation CPU (Apple M3 Ultra) with a 10-core ARM64 replication; GPU runs use two NVIDIA Grace Blackwell GB10 GPUs, each paired with a 20-core ARMv9 CPU.
+
+\subsection{Fixed-Key Components and Live Quartet Cross-Validation}
+\paragraph{Goal and outcome.} To confirm that the analytical boomerang model reflects real cipher behavior without dead keys or hidden hull inflation, we first measure each 29-round component across 256 weak keys and cross-check live quartets on 16--18 round windows. Every sampled key is active in all three components, and all four live windows match the clustered prediction within 95\% confidence intervals.
+
+Across 256 fresh weak keys, we measure the component counts in Table~\ref{tab:components}. Every tested key produces hits in all three components. This excludes dead components in the sample, although extending the result to the whole class requires more than independent sampling.
+\begin{table}[t]
+\centering\small
+\caption{Fixed-key baseline component measurements. The last column gives the empirical negative logarithm; observing hits under every sampled key rules out dead components within this sample.}\label{tab:components}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}\toprule
+Component&Samples&Hits&Nonzero keys&$-\bits\widehat p$\\\midrule
+$E_0:[2,15)$&$2^{28}$&6,548&256/256&15.3232\\
+$E_M:[15,19)$&$2^{26}$&23,191,799&256/256&1.5329\\
+$E_1:[19,31)$&$2^{28}$&16,516&256/256&13.9884\\\bottomrule
+\end{tabular*}
+\end{table}
+
+The initial product estimate gave $-\bits\widehat p=60.1561$; the subsequent per-key clustered calculation gives $60.2407$. We use the latter for the full-round ledger. This difference matters because the per-key query cap is close to $2^{64}$.
+
+\begin{table}[t]
+\centering\small
+\caption{Live reduced-window quartets versus the clustered estimator. The last column is the Wilson 95\% interval for the ratio of live frequency to the fixed predicted probability. It treats the prediction as fixed and does not incorporate estimator uncertainty or key clustering.}\label{tab:cross}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}\toprule
+Window&Variant&Hits/samples&Predicted $-\bits p$&Observed $-\bits p$&Ratio interval\\\midrule
+$[6,22)$&\(\hex{58}\)&$19/2^{31}$&26.8912&26.7521&[0.7050,1.7200]\\
+$[6,22)$&\(\hex{e8}\)&$7/2^{30}$&26.8961&27.1926&[0.3944,1.6809]\\
+$[8,24)$&\(\hex{58}\)&$46/2^{30}$&24.8834&24.4764&[0.9941,1.7683]\\
+$[6,24)$&\(\hex{58}\)&$1/2^{31}$&30.8804&31.0000&[0.1625,5.2142]\\\bottomrule
+\end{tabular*}
+\end{table}
+Table~\ref{tab:cross} compares live reduced-window quartets against the clustered estimator; all four intervals contain the prediction (ratio 1). Because the 18-round test produces only one hit, its wide interval permits appreciable error in the estimated probability. The Wilson formula used for $h$ hits in $n$ trials is
+\[
+ \frac{\widehat p+z^2/(2n)\ \pm\ z\sqrt{\widehat p(1-\widehat p)/n+z^2/(4n^2)}}{1+z^2/n},\qquad z=1.96.
+\]
+The $2^{28}$--$2^{31}$ experiments cannot directly resolve a probability near $2^{-60}$; full-round probability validation therefore remains indirect.
+
+\subsection{Decoy Filtration, Key Recall, and Tile Membership}
+\paragraph{Goal and outcome.} Building on the verified distinguisher probabilities of Section~5.1, we next test whether the staged recovery filters keep the true key while discarding decoys, and whether multi-tile unions cover uniform keys at the predicted rate. Our tests confirm 10/10 true-key recall, 500/500 decoy rejection at $n_p=12$, and empirical tile-hit rates matching the dictionary model.
+
+On $2^{24}$ upper pairs, all 394 hull hits satisfy $\Delta X_2(4)\in\{\hex{10},\hex{30}\}$ and the tested zero boundary; the modal shares are 84.01\% (331/394) and 15.99\% (63/394). Keeping only \(\hex{10}\) would lose valid pairs. On the corresponding lower check, 1,017/1,017 hits satisfy the staged differences at rounds 29, 28, and 27. These are observed identities, not exhaustive proofs of every possible hull path.
+
+\paragraph{Inner-stage recall and decoy rejection.}
+The joint C11/NEON solver retains the true key in 10/10 tests at each $\tau\in\{1,2,3,6\}$. Five Relay Family II keys similarly pass all tested MITM and inner stages.
+
+In the 500-decoy experiment, the extrapolated survivor count based on $168\cdot24\cdot2^{64}(5/512)^{n_p}$ agrees with the recorded empirical estimate within approximately 0.02--0.06 bits. At $n_p=4$, we estimate about $2^{49.22}$ versus $2^{49.27}$; these are extrapolations from measured factors, not enumeration of $2^{49}$ candidates. At $n_p=12$, 500/500 decoys are rejected. The agreement supports the staged-work model at sampled scales, while tail behavior across trillions of false classes remains unresolved.
+
+\paragraph{Dictionary membership and tile spread.}
+For the relaxed dictionary, 696 of 100,000 uniform 128-bit keys match at least one tile, a rate of $0.696\%$ (Wilson interval $[0.6463\%,0.7495\%]$). The practical policy has 537 and 563 hits in two independent 100,000-key samples; the high-success policy has 436. Sixteen matched vectors and the top sixteen tiles each have 16/16 live component verifications.
+
+The measured spread is material: 14 of the 16 top tiles have slightly higher $-\log_2 p$ than the $62.24$ proxy, reaching $63.234$, and one matched random vector measures $64.798$. These live component estimates demonstrate per-key variance across weak-key tiles; component acceptance does not establish the proxy probability uniformly. These tests support the predicted union coverage and component compatibility. They do not measure the probability of completing a 32-round recovery after tile selection.
+
+\subsection{Live Black-Box Full 128-Bit Recovery}\label{sec:live}
+\paragraph{Goal and outcome.} Finally, to close the loop beyond component and filter tests, we execute the entire attack pipeline end-to-end against a black-box oracle on contiguous whitened reduced-round HIGHT. Scaling from 16 and 20 rounds on CPUs to 23, 24, and \MaxLiveRounds{} rounds on two GPUs, the solver recovers the exact 128-bit master key in every trial (20/20, 5/5, and 3/3 at each GPU round count).
+
+\paragraph{Black-box interface and reduced cipher.}
+Our CPU solver accesses public ciphertext pairs and the chosen related-key oracles; its solver section contains no references to secret key arrays. The GPU implementation enforces the same interface. Although source inspection confirms separation from oracle-held host and device arrays, it does not constitute a formal noninterference proof. The GPU harness passes 1,500 randomized encryption/decryption roundtrips, differentially verified against the independent Python reference implementation across $R\in\{22,23,24,25,32\}$, in addition to three known-answer vectors.
+
+All live intervals are contiguous $[0,R)$, with initial whitening before round 0 and final whitening immediately after round $R-1$. The reduced encryption API omits the last rotation at $R-1$, whereas an absolute internal interval omits rotation only at absolute round 31. The experiment's reduced cipher is therefore explicitly defined; internal-window distinguishers are not silently relabeled as standard reduced encryption.
+
+\begin{table}[t]
+\centering\small
+\caption{Complete live recovery summary. Every successful output matches all 16 master-key bytes. Times exclude no reported attack stage, but are local-oracle measurements; remote query latency is not modeled. Buffer sizes exclude other memory.}\label{tab:live}
+\setlength{\tabcolsep}{5.5pt}
+\begin{tabular}{@{}llrrrrr@{}}\toprule
+$R$&Platform&Exact matches&Mean (s)&Fastest (s)&Buffer&$\log_2(\mathrm{mean}\ Q)$\\\midrule
+16&10-core ARM64&10/10&6.5776&\CPUAltFast&4.50 MiB&25.6511\\
+16&28-core CPU&10/10&3.7119&\CPUFast&4.50 MiB&25.8119\\
+20&28-core CPU&5/5&19.5017&\CPUTwentyFast&4.875 MiB&30.7183\\
+23&two GPUs&3/3&355.550&303.357&48 MiB/GPU&40.7251\\
+24&two GPUs&3/3&196.01&178.03&48 MiB/GPU&40.3101\\
+\MaxLiveRounds&two GPUs&\MaxLiveTrials/\MaxLiveTrials&\MaxLiveMeanSeconds&\MaxLiveFastSeconds&48 MiB/GPU&\MaxLiveQueryBits\\\bottomrule
+\end{tabular}
+\end{table}
+Table~\ref{tab:live} uniformly reports $\log_2(\mathrm{mean}\ Q)$, taking the arithmetic mean before the logarithm. The public artifact repository (\nolinkurl{results/hight_live_*.json}) archives all individual trial keys, counts, and timings.
+
+\paragraph{Reduced-round weak-key families.}
+The 16-round total of 20/20 combines repetitions of the same ten keys on two CPUs; it is not twenty independently sampled keys on the 28-core machine. The CPU weak-key families contain $2^{106.71}$ and $2^{110.81}$ for 16 and 20 rounds, which define the classes used in these experiments. The 23- and 24-round GPU family contains $2^{116.33}$ keys, with lower difference $(\Delta_1[3],\Delta_1[7])=(\hex{0b},\hex{20})$.
+
+The 25-round family uses $S_0=\{0,4,12\}$ with $\Delta_0|_{S_0}=(\hex{f8},\hex{30},\hex{10})$ and $S_1=\{3,7\}$ with $\Delta_1|_{S_1}=(\hex{90},\hex{02})$.
+
+Its exact byte-set cardinalities are $(|V_0|,|V_4|,|V_{12}|)=(4,28,64)$ and $|V_3|=|V_7|=128$, giving $|\WK|=4\cdot28\cdot64\cdot128^2\cdot256^{11}=2^{114.81}$ weak keys (rounded exponent). It uses a single shift, $k=1$, with $\Delta C_3=\Delta C_6=\hex{90}$. These reduced-round families differ from both full-round Relay Family I and Relay Family II.
+
+\paragraph{Public quartet isolation.}
+The GPU solver first isolates quartet candidates using a public 16-bit round-0 test: it enumerates the 64 allowed $m_{12}$ values and two representatives of $m_0\bmod128$, then checks the byte-1 round equation for both plaintext pairs after initial whitening. The two 8-bit equalities use only collected plaintexts, public differences, and enumerated key-byte guesses.
+
+The most-supported assignment supplies witnesses for subsequent recovery; no oracle-held secret byte or secret right-quartet label is supplied. Thus this isolation step leaks no secret input to the solver; the final two public test pairs verify its candidate key.
+
+\paragraph{25-round dual-GPU recovery.}
+The 25-round runs recover the exact 128-bit key in $3/3$ trials, covering 78.125\% of full 32-round HIGHT. Device kernel throughput is 7.367--7.374 billion evaluations/s. Mean total time is 790.42 s (13.17 min), and the fastest total is 683.48 s (11.39 min).
+
+Trial 0 uses approximately $5.98\cdot10^{12}$ oracle evaluations; Trials 1--2 each use approximately $3.98\cdot10^{12}$, giving $\log_2(\text{mean }Q)=42.08$. Round-count coverage is not a linear measure of security loss.
+
+The archived 24-round scan sustains approximately 7.770 billion oracle evaluations/s including host orchestration. Device-only throughput is higher; the public artifact repository separates per-trial timings and process-memory measurements. The reported successes establish repeatability on the listed keys, not a population success probability of 100\%. Active buffers also exclude auxiliary storage and runtime memory.
+
+\paragraph{Code and Artifact Availability.}
+All Python, C11, and CUDA implementations, exact seeds, JSON execution logs (including all CPU and dual-GPU recovered 128-bit keys and per-trial traces), the quick-verification script (\texttt{run\_quick\_verify.py}), compile instructions, and dictionary regeneration procedures are publicly available at \url{https://github.com/raullenchai/open-research/tree/main/hight-related-key-boomerang}. Appendices~\ref{app:sets}--\ref{app:dependencies} contain the constants, byte sets, and partition/dependency tables; independent public test pairs verify recovered candidates.
+
+\section{Conclusion and Countermeasures}\label{sec:conclusion}
+HIGHT's full-round related-key security margin falls sharply: disjoint three-byte periodic relays reduce modeled recovery work by a factor of roughly $2^{58}$ relative to the longstanding $2^{123.17}$-encryption attack. The low-buffer construction applies to $2^{\AdaptiveScope}$ keys; algebraic meet-in-the-middle recovery covers larger classes with much greater storage costs. To verify the attack pipeline in practice, black-box GPU experiments recover the exact 128-bit key on reduced-round HIGHT up to \MaxLiveRounds{} contiguous whitened rounds (78.1\% of the cipher) in all three trials with a mean time of 13.17 minutes. Full-round recovery remains an analytical cost model with substantial data requirements under related-key access.
+
+Practitioners should derive independent keys through domain-separated cryptographic KDFs and strictly forbid public XOR related-key offsets in encryption modes, MACs, and rekeying. Rekeying by such an offset preserves the attacker's access model. Per-key data limits must also follow the mode's security analysis.
+
+For lightweight cipher designers, the structural lesson is to disrupt byte-periodic additive key schedules that allow differences to recur and cancel. Any change to HIGHT's standardized schedule would require fresh analysis. Testing for related cancellation in LEA- and SPECK-adjacent designs is a concrete research direction, not an established attack on those ciphers. The remaining theoretical questions are precise: how much probability lies in unenumerated differential paths; how switch distributions depend on the fixed key; how finite-population query dependence changes success near the codebook; and whether relay-length and coverage bounds can be certified beyond the searched geometries. Broader coverage also requires an aggregate query and success analysis for overlapping key classes, while practical full-round estimates require calibrated RAM and external-I/O costs.
+
+\bibliographystyle{alpha}
+{\raggedright\bibliography{references}}
+\appendix
+\section{Constants and Explicit Weak-Key Byte Sets}\label{app:sets}
+All byte sets below use ascending internal master-key indices. A range such as \texttt{06--09} includes both endpoints. Unlisted bytes are unconstrained. These are exact subkey-compatible sets from Equation~\eqref{eq:valid}; they do not assert a uniform fixed-key quartet probability.
+\begin{table}[h]\centering\small\caption{Complete LFSR constants $\delta_0,\ldots,\delta_{127}$, in hexadecimal. Row $t$ lists $\delta_t$ through $\delta_{t+15}$.}\label{tab:delta}\begin{tabular}{@{}r*{16}{r}@{}}\toprule $t$ &\multicolumn{16}{c}{Constants}\\\midrule
+0 & \texttt{5a} & \texttt{6d} & \texttt{36} & \texttt{1b} & \texttt{0d} & \texttt{06} & \texttt{03} & \texttt{41} & \texttt{60} & \texttt{30} & \texttt{18} & \texttt{4c} & \texttt{66} & \texttt{33} & \texttt{59} & \texttt{2c} \\
+16 & \texttt{56} & \texttt{2b} & \texttt{15} & \texttt{4a} & \texttt{65} & \texttt{72} & \texttt{39} & \texttt{1c} & \texttt{4e} & \texttt{67} & \texttt{73} & \texttt{79} & \texttt{3c} & \texttt{5e} & \texttt{6f} & \texttt{37} \\
+32 & \texttt{5b} & \texttt{2d} & \texttt{16} & \texttt{0b} & \texttt{05} & \texttt{42} & \texttt{21} & \texttt{50} & \texttt{28} & \texttt{54} & \texttt{2a} & \texttt{55} & \texttt{6a} & \texttt{75} & \texttt{7a} & \texttt{7d} \\
+48 & \texttt{3e} & \texttt{5f} & \texttt{2f} & \texttt{17} & \texttt{4b} & \texttt{25} & \texttt{52} & \texttt{29} & \texttt{14} & \texttt{0a} & \texttt{45} & \texttt{62} & \texttt{31} & \texttt{58} & \texttt{6c} & \texttt{76} \\
+64 & \texttt{3b} & \texttt{1d} & \texttt{0e} & \texttt{47} & \texttt{63} & \texttt{71} & \texttt{78} & \texttt{7c} & \texttt{7e} & \texttt{7f} & \texttt{3f} & \texttt{1f} & \texttt{0f} & \texttt{07} & \texttt{43} & \texttt{61} \\
+80 & \texttt{70} & \texttt{38} & \texttt{5c} & \texttt{6e} & \texttt{77} & \texttt{7b} & \texttt{3d} & \texttt{1e} & \texttt{4f} & \texttt{27} & \texttt{53} & \texttt{69} & \texttt{34} & \texttt{1a} & \texttt{4d} & \texttt{26} \\
+96 & \texttt{13} & \texttt{49} & \texttt{24} & \texttt{12} & \texttt{09} & \texttt{04} & \texttt{02} & \texttt{01} & \texttt{40} & \texttt{20} & \texttt{10} & \texttt{08} & \texttt{44} & \texttt{22} & \texttt{11} & \texttt{48} \\
+112 & \texttt{64} & \texttt{32} & \texttt{19} & \texttt{0c} & \texttt{46} & \texttt{23} & \texttt{51} & \texttt{68} & \texttt{74} & \texttt{3a} & \texttt{5d} & \texttt{2e} & \texttt{57} & \texttt{6b} & \texttt{35} & \texttt{5a} \\
+\bottomrule\end{tabular}\end{table}
+\paragraph{Relay Family I baseline: $\Delta_0=(\hex{f8},\hex{30},\hex{10})$, $\Delta_1=(\hex{ab},\hex{a8},\hex{58})$.}
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}rrY@{}}\toprule Byte $j$&$|V_j|$&Allowed values (hexadecimal, inclusive ranges)\\\midrule
+0 & 4 & \texttt{31, 49, b1, c9} \\
+3 & 8 & \texttt{07, 0c, 27, 2c, 87, 8c, a7, ac} \\
+4 & 28 & \texttt{57--5d, 67--6d, d7--dd, e7--ed} \\
+7 & 24 & \texttt{09--0b, 21--23, 49--4b, 61--63, 89--8b, a1--a3, c9--cb, e1--e3} \\
+12 & 64 & \texttt{06--09, 16--19, 26--29, 36--39, 46--49, 56--59, 66--69, 76--79, 86--89, 96--99, a6--a9, b6--b9, c6--c9, d6--d9, e6--e9, f6--f9} \\
+15 & 8 & \texttt{06--07, 5e--5f, 86--87, de--df} \\
+\bottomrule\end{tabularx}\end{center}
+\paragraph{Relay Family I upgrade: $\Delta_1[15]=\hex{e8}$, enforcing $[19,32)$.}
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}rrY@{}}\toprule Byte $j$&$|V_j|$&Allowed values (hexadecimal, inclusive ranges)\\\midrule
+15 & 24 & \texttt{20--22, 28--2a, 40--42, 48--4a, a0--a2, a8--aa, c0--c2, c8--ca} \\
+\bottomrule\end{tabularx}\end{center}
+All other sets are unchanged. Using only $[19,31)$ gives instead
+\[
+ V_{15}=\{\texttt{20--23, 28--2b, 40--43, 48--4b, a0--a3, a8--ab, c0--c3, c8--cb}\}
+\]
+of size 32. The 24-value set is used for the reported full-round adaptive variant.
+\paragraph{Relay Family II byte-set summary.}
+In each row, differences and cardinalities follow the ascending support order; total tuples means $\prod_{j\in S}|V_j|$ on the listed support $S$.
+\begin{center}\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llllr@{}}\toprule
+Leg \& window & Support $S$ & $\Delta|_S$ & $|V_j|$ cardinalities & Total tuples\\\midrule
+Upper $[3,14)$ & $\{3,7,11\}$ & $(\hex{04},\hex{7a},\hex{0c})$ & $(64,8,96)$ & 49,152\\
+Upper $[3,14)$ & $\{3,7,11\}$ & $(\hex{06},\hex{0d},\hex{02})$ & $(32,8,128)$ & 32,768\\
+Upper $[3,14)$ & $\{3,7,11\}$ & $(\hex{10},\hex{b8},\hex{10})$ & $(88,4,80)$ & 28,160\\
+Lower $[21,32)$ & $\{0,4,8\}$ & $(\hex{10},\hex{98},\hex{30})$ & $(48,32,48)$ & 73,728\\
+Lower $[21,31)$ & $\{0,4,8\}$ & $(\hex{10},\hex{98},\hex{f0})$ & $(48,32,36)$ & 55,296\\
+\bottomrule\end{tabular}\end{center}
+The complete enumerated byte-value lists are verified by \texttt{run\_quick\_verify.py} in the public artifact repository.
+The lower \texttt{30} configuration has the same listed sets at stops 31 and 32. We regenerate these Relay Family II sets by schedule enumeration and obtain the stated cardinalities. Their equality at the two stops shows that the extra round adds no restriction to these byte sets.
+\paragraph{Reference test vectors.} Public strings below use big-endian printed order. The three tuples $(K,P,C)$ are
+\begin{center}\scriptsize\begin{tabular}{@{}lll@{}}\toprule $K$&$P$&$C$\\\midrule
+\texttt{00112233445566778899aabbccddeeff} & \texttt{0000000000000000} & \texttt{00f418aed94f03f2} \\
+\texttt{ffeeddccbbaa99887766554433221100} & \texttt{0011223344556677} & \texttt{23ce9f72e543e6d8} \\
+\texttt{8905d40a3794f3e9f17917088f4fe388} & \texttt{62c57e32180d6dd7} & \texttt{dde47722312ebce4} \\
+\bottomrule\end{tabular}\end{center}
+\section{Outer Partitions and Staged Dependencies}\label{app:dependencies}
+\subsection{Complete 21-entry partition sweep}\label{app:partitions}
+Table~\ref{tab:partitions} lists all 21 entries, including repeated round splits with different trajectories, at the common original setting $s=4$. All exponents are base 2; $g_{\mathrm{T}},g_{\mathrm{B}}$ are the effective top/bottom guessing exponents. $T_{\mathrm{out}}$ is the modeled outer cost, and $T_{\mathrm{full}}$ is the original completion model, before the later staged optimizations in Section~\ref{sec:A}. Rows are not interchangeable with the updated clustered ledger. All listed top and bottom audits used 5,000 pairs with zero outside-support mismatches. A numerical cost larger than the key-space exponent is dominated by exhaustive search, rather than an attack recommendation.
+{\scriptsize\setlength{\tabcolsep}{3pt}\begin{longtable}{@{}rlrrrrrrrr@{}}\caption{All partition entries at $s=4$. $D_{\mathrm{key}},D_{\mathrm{tot}},M$ are per-key queries, total queries, and stored blocks; here $\log_2 M=\log_2 D_{\mathrm{tot}}$.}\label{tab:partitions}\\\toprule ID&Split&$w_{\mathrm{wk}}$&$g_{\mathrm{T}}$&$g_{\mathrm{B}}$&$\log_2 D_{\mathrm{key}}$&$\log_2 D_{\mathrm{tot}}$&$\log_2 T_{\mathrm{out}}$&$\log_2 T_{\mathrm{full}}$&$\tau$\\\midrule\endfirsthead\toprule ID&Split&$w_{\mathrm{wk}}$&$g_{\mathrm{T}}$&$g_{\mathrm{B}}$&$\log_2 D_{\mathrm{key}}$&$\log_2 D_{\mathrm{tot}}$&$\log_2 T_{\mathrm{out}}$&$\log_2 T_{\mathrm{full}}$&$\tau$\\\midrule\endhead
+1 & 2+29+1 & 24.6077 & 15.8074 & 10.0000 & 63.1707 & 65.1707 & 70.2151 & 91.8094 & 4 \\
+2 & 3+28+1 & 24.6077 & 15.8074 & 10.0000 & 63.1942 & 65.1942 & 70.2386 & 91.9859 & 4 \\
+3 & 4+27+1 & 24.6077 & 76.3923 & 10.0000 & 62.3691 & 64.3691 & 134.1305 & 134.1305 & 4 \\
+4 & 6+25+1 & 24.6077 & 102.3923 & 10.0000 & 58.3460 & 60.3460 & 160.4387 & 160.4387 & 1 \\
+5 & 2+28+2 & 24.6077 & 15.8074 & 10.0000 & 63.0864 & 65.0864 & 71.1088 & 91.1752 & 4 \\
+6 & 2+27+3 & 24.6077 & 15.8074 & 47.5850 & 60.9605 & 62.9605 & 107.1304 & 107.1304 & 4 \\
+7 & 2+25+5 & 24.6077 & 15.8074 & 89.5850 & 59.1193 & 61.1193 & 148.0262 & 148.0262 & 1 \\
+8 & 4+25+3 & 24.6077 & 76.3923 & 47.5850 & 60.2447 & 62.2447 & 131.8817 & 131.8817 & 4 \\
+9 & 6+23+3 & 24.6077 & 102.3923 & 47.5850 & 56.4557 & 58.4557 & 158.5520 & 158.5520 & 1 \\
+10 & 6+21+5 & 24.6077 & 102.3923 & 89.5850 & 54.4319 & 56.4319 & 157.2836 & 157.2836 & 1 \\
+11 & 10+19+3 & 24.6077 & 103.3923 & 47.5850 & 57.2337 & 59.2337 & 160.9486 & 160.9486 & 1 \\
+12 & 10+17+5 & 24.6077 & 103.3923 & 89.5850 & 56.2224 & 58.2224 & 159.9399 & 159.9399 & 1 \\
+13 & 2+29+1 & 22.6077 & 17.8074 & 12.0000 & 63.1903 & 65.1903 & 72.2015 & 93.9559 & 4 \\
+14 & 6+25+1 & 22.6077 & 104.3923 & 12.0000 & 58.4836 & 60.4836 & 162.5764 & 162.5764 & 1 \\
+15 & 2+25+5 & 22.6077 & 17.8074 & 91.5850 & 59.1012 & 61.1012 & 150.0081 & 150.0081 & 1 \\
+16 & 3+28+1 & 20.9783 & 57.2668 & 14.2143 & 62.6013 & 64.6013 & 118.6754 & 118.6754 & 4 \\
+17 & 7+24+1 & 20.9783 & 106.0217 & 14.2143 & 59.5529 & 61.5529 & 165.4815 & 165.4815 & 1 \\
+18 & 3+24+5 & 20.9783 & 57.2668 & 96.0217 & 57.8764 & 59.8764 & 153.8530 & 153.8530 & 1 \\
+19 & 2+27+3 & 25.6077 & 14.8074 & 46.5850 & 60.6914 & 62.6914 & 105.8613 & 105.8613 & 4 \\
+20 & 6+23+3 & 25.6077 & 101.3923 & 46.5850 & 56.1037 & 58.1037 & 157.1993 & 157.1993 & 1 \\
+21 & 2+25+5 & 25.6077 & 14.8074 & 88.5850 & 58.9902 & 60.9902 & 146.8971 & 146.8971 & 1 \\
+\bottomrule\end{longtable}}
+IDs 1--12 use Relay Family I $[2,31)$, IDs 13--15 use optimized 29-round Relay Family I $[2,31)$, IDs 16--18 use optimized 28-round Relay Family II $[3,31)$, and IDs 19--21 use optimized 27-round Relay Family I $[2,29)$.
+The full $s\in\{2,4,8\}$ sweep is archived in \texttt{results/hight\_32r\_sub60\_relay\_results.json} in the public artifact repository; its success values are source Poisson estimates, not exact cipher probabilities.
+\subsection{Dependency and minimality audits}
+Across 10,000-pair dependency tests, we obtain the sets below. Randomizing all outside-support bytes gives zero mismatches in the corresponding tests. A necessity witness for every included byte establishes that the tested predicate can depend on that byte; it does not, by itself, prove sufficiency for every possible input. No distinct B0 stage is used in Relay Family I.
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}lY@{}}\toprule Predicate&Master-key byte indices\\\midrule
+Outer top, $r=2$ & $\{0,3,4,12,15\}$ \\
+Outer bottom, $r=31$ & $\{2,15\}$ \\
+B1, $r=29$ & $\{2,3,7,8,11,15\}$ \\
+T1a, $r=3$ only & $\{1,2,6,7,11,12,13,14,15\}$ \\
+T1a, $r=3,4$ & $\{0,1,2,6,7,11,12,13,14,15\}$ \\
+T1b, through $r=5$ & $\{0,1,2,4,5,6,7,10,11,12,13,14,15\}$ \\
+B2, $r=27$ & $\{1,2,3,6,7,8,10,11,14,15\}$ \\
+\bottomrule\end{tabularx}\end{center}
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}lY@{}}\toprule Relay Family II predicate&Master-key byte indices\\\midrule
+Outer top & $\{1,2,3,6,7,11,13,14,15\}$ \\
+Outer bottom at 31 & $\{0,3,8\}$ \\
+Outer bottom at 32 & $\{0\}$ \\
+T1, through $r=5$ & $\{0,1,2,3,4,5,6,7,9,10,11,12,13,14,15\}$ \\
+B0, $r=31$, stop 32 & $\{0,3,8\}$ \\
+B1, $r=29$ & $\{0,3,8,12\}$ \\
+B2, $r=28,27$ & $\{0,2,3,4,7,8,11,12,13,15\}$ \\
+\bottomrule\end{tabularx}\end{center}
+The Relay Family II witness counts are 15 for T1, 3 for B0, 4 for B1, and 10 for B2. B1 and B2 are tested at both stops 31 and 32, with zero mismatches in each recorded audit. Relay Family I introduces $6+3+4+2=15$ bytes before B2; only byte 9 remains for completion.
+\subsection{Complete Relay Family II offline ledger}
+The headline total-time column below charges the full pre-(T3.2) stream; the remaining columns preserve the archived ledger. Charging the full pre-(T3.2) stream $Q_{\mathrm{rect}}$ at $1/32$ encryption corrects the $[3,31)$ arithmetic frontier from $2^{63.65}$--$2^{64.59}$ to $2^{63.95}$--$2^{65.09}$; the $2^{110.9513}$ class costs $2^{64.0013}$, and the $[3,32)$ point on $2^{111.1699}$ keys costs $2^{65.0659}$. With the algebraic access count $A_{\mathrm{RAM}}=Q_{\mathrm{rect}}$ at $\rho_{\mathrm{RAM}}=1$, the 88.7--164.7 EB $[3,31)$ tables give machine costs $2^{66.75}$--$2^{68.46}$ by Equation~\eqref{eq:memorycost}. Charging all table writes and lookups, $A_{\mathrm{RAM}}=2N+2kN+2kN^2 2^{-64}+Q_{\mathrm{rect}}$, instead yields $2^{67.65}$--$2^{69.09}$ across the five $[3,31)$ points. The corrected total-time column supersedes the archived post-(T3.2) totals; data and storage counts are unchanged.
+\begin{center}\scriptsize\begin{tabular}{@{}lrrrrrr@{}}\toprule Window&$\log_2|\WK|$&$\log_2 D_{\mathrm{key}}$&$\log_2 D_{\mathrm{tot}}=\log_2 M$&$\log_2 T_3$&$\log_2 T_{\mathrm{inner}}$&$\log_2 T$\\\midrule
+$[3,31)$ & 111.7549 & 62.1587 & 64.1586 & 53.7846 & 57.4214 & 65.0874 \\
+$[3,31)$ & 111.3399 & 62.1179 & 64.1179 & 53.7031 & 56.6854 & 65.0306 \\
+$[3,31)$ & 111.1699 & 61.8242 & 63.8242 & 50.9682 & 54.1945 & 64.6439 \\
+$[3,31)$ & 110.9513 & 61.3100 & 63.3100 & 52.0453 & 49.8903 & 64.0013 \\
+$[3,31)$ & 110.5363 & 61.2653 & 63.2653 & 51.9559 & 49.1193 & 63.9470 \\
+$[3,32)$ & 111.7549 & 63.1822 & 65.1822 & 51.8317 & 57.4779 & 65.4324 \\
+$[3,32)$ & 111.1699 & 62.8478 & 64.8478 & 49.0153 & 54.3544 & 65.0659 \\
+$[3,32)$ & 110.9513 & 62.3335 & 64.3335 & 50.0924 & 50.1398 & 64.5191 \\
+\bottomrule\end{tabular}\end{center}
+All eight rows use $s=\tau=4$ and $p^{\mathrm{Pois}}_{\mathrm{succ}}=0.5665$. Here $M$ counts 8-byte blocks, so a byte-memory exponent is three bits larger. These offline tables are vastly larger than a workstation buffer.
+
+\section{Cost Ledger, Sensitivity Bounds, and Carry Proof}\label{app:ledger}
+The following derivations retain the full accounting behind Sections~\ref{sec:bounds} and~\ref{sec:recovery}. Numerical operating points use the recorded unrounded component probabilities.
+
+\subsection{Structural bounds, carry obstruction, and RK-ID searches}
+Across 518 truncated geometries, we ran 28 CP-SAT jobs, including 23 without and five with linearization. Extra active bytes tend to destroy quiet windows. In the tested extensions, roughly 10--14 active operations replace 6--8, raising the trail weight instead of extending a cheap relay. All five four-byte searches returned \src{UNKNOWN} after approximately 4.2 seconds each. The eight-canonical-family sweep also includes \src{UNKNOWN} outcomes and feasible solutions whose lower bounds do not match. These solver outcomes establish the two successful constructions, but leave global comparisons with other geometries unresolved.
+
+At the carry level, a narrower obstruction is exact. For the pattern $t\in\{84,101,118\}$, $\Delta\MK[7]=3$, and required subkey differences $(1,3,1)$, enumeration leaves 128 key-byte values with $\SK[101]\bmod4\in\{1,2\}$ (here $\delta_{101}=4$). Writing $u$ for the common $F_0$ output, the exact modular-addition branch equation is
+\[
+ ((u\boxplus\SK[101])\oplus(u\boxplus(\SK[101]\oplus 3)))=13.
+\]
+It maps zero input difference $\Delta x=0$ to output difference $\Delta y=13$ under $\Delta\SK[101]=3$. This equation requires $\SK[101]\bmod4\in\{0,3\}$, whereas the schedule requires $\{1,2\}$; hence $\{1,2\}\cap\{0,3\}=\varnothing$. Thus this particular putative transition is impossible even though a subkey-only model accepts it. This is a direct counterexample to replacing concrete carry validity by schedule compatibility.
+
+\paragraph{Carry-obstruction proof.}
+The constants at $t=84,101,118$ are $(\hex{77},\hex{04},\hex{51})$. Exhausting the 256 values of $m=\MK[7]$ in
+\[
+ (m\boxplus\delta_t)\oplus((m\oplus3)\boxplus\delta_t)=d_t,
+ \qquad (d_{84},d_{101},d_{118})=(1,3,1),
+\]
+leaves exactly the 128 values with $m\bmod4\in\{1,2\}$; adding $\delta_{101}=4$ preserves those residues. Now let $k=\SK[101]$. If $k\bmod4=1$, then $k\oplus3=k+1$; if $k\bmod4=2$, then $k\oplus3=k-1$. Consequently the two branch sums are adjacent modulo 256. Adjacent bytes have XOR in
+\[
+ \{2^j-1:1\le j\le8\}=\{1,3,7,15,31,63,127,255\},
+\]
+including the wraparound case. The required XOR, $13$, is absent. Thus every schedule-compatible key byte fails the branch equation, regardless of $u$. Conversely, residues 0 and 3 give displacement $+3$ or $-3$, for which XOR 13 is possible (for example $5\oplus8=13$). This establishes the claimed disjoint residue classes without a probabilistic assumption.
+
+
+After applying such filters, the enumerated family union is $27.001312\%$ of the key space ($2^{126.1111}$); a restricted high-probability-family selection covers $7.749176\%$ ($2^{124.3102}$). The latter probability threshold $p_{\mathrm{boom}}\ge2^{-63.5}$ is assessed on sampled tiles. These unions cover only the enumerated weight-bounded families. Increasing coverage within that family therefore does not certify a probability floor over its entire union. Neither percentage is a proved upper bound on \emph{all} three-byte relays over unrestricted geometries, nor a uniform probability guarantee for every covered key.
+
+The complementary $F_0$-linearized RK-ID search reports maximum point-to-point distinguisher lengths 22 with no linearized subkeys, 23 with at most four linearized subkeys and $w_{\mathrm{wk}}\le28$ (achieved at $w_{\mathrm{wk}}=21$), and 24 with six linearized subkeys and $w_{\mathrm{wk}}=42$. Twenty-four rounds are infeasible at the smaller budget for all nine tested starting positions. The search for length at least 25 is infeasible in the stated three-valued/nonzero meet-in-the-middle abstraction even with ten linearized subkeys. Eleven concrete impossible transitions are replayed as infeasible, with positive controls four rounds shorter; we also tested about $1.476\cdot10^9$ sampled pairs with no hits. Within this abstraction, the extra linearized subkeys do not buy another round. Touching all 16 key bytes in the remaining outer rounds makes the tested naive completion expensive, but is not a theorem excluding all 32-round RK-ID recovery algorithms.
+
+
+\subsection{Outer classes and active-buffer accounting}
+The recorded baseline primary-bridge contribution is $7.340665185339064\cdot10^{-19}$, the estimated clustered sum is $7.340933013869685\cdot10^{-19}$, and the pure per-key diagonal clustered sum is $p_{\mathrm{sym,pk}}=7.340933007431515\cdot10^{-19}$.
+
+Write $m_j=\MK[j]$. The five constrained outer bytes have
+\[
+ g_{\mathrm{top5}}=4\cdot28\cdot64\cdot8\cdot8=458{,}752.
+\]
+Including the unconstrained whitening byte $m_2$ gives $256g_{\mathrm{top5}}=117{,}440{,}512$ assignments. A one-bit MSB symmetry reduces this to $S_{\mathrm{out}}=58{,}720{,}256$. The measured mean ambiguity multiplicity is 168 per outer class; it is not a uniform integer partition of $S_{\mathrm{out}}$. The effective mean class count is therefore $G=S_{\mathrm{out}}/168\approx349{,}525.33$, or $\log_2G=18.4150$ effective bits. Staged tests resolve the retained ambiguities using the supports in Appendix~\ref{app:dependencies}.
+
+The Top-5 shift set is $\{\hex{a8},\hex{b8},\hex{98},\hex{e8},\hex{68}\}$ in byte 5. Its measured coverage is $c_{\hex{58}}=0.7432$ and $c_{\hex{e8}}=0.7606$; all nine shifts give coverage 1. A 16-byte hash entry yields $k\MiB$ for $k2^{16}$ entries. Persistent outer counters and quartet witness buffers are budgeted separately alongside this active structure hash buffer, as are staged tables, code, and runtime; the $5\MiB$ figure is not a total-memory bound.
+
+
+\subsection{Poisson success, key heterogeneity, and witness subsets}
+At the codebook-capped operating point $s=1.4810,\tau=2$, the Poisson tail is $0.4358$. The cap limits the expected count, so increasing the threshold would sacrifice recovery probability. Structured queries, overlap, and fixed-key variation require a finite-population dependence analysis to justify that approximation near the codebook. Independent repetitions cannot simply multiply success without checking the aggregate per-key query budget. Fixed-key heterogeneity also matters: $\E_K[p_{\mathrm{succ}}^{\mathrm{Pois}}(s_K,\tau)]$ need not equal $p_{\mathrm{succ}}^{\mathrm{Pois}}(\E_Ks_K,\tau)$. Jensen's inequality cannot supply a global direction because the Poisson tail changes curvature (at $s=\tau-1$ for $\tau>1$). We report the mean-intensity approximation, not an exact average over keys. A supporting class can mix right and wrong quartets, so Algorithm~\ref{alg:A} tests $\tau$-subsets of its witness list. Its unconditioned expected size is approximately $s+\lambda<2$ at these operating points; the subset workload, including threshold and tail effects under the Poisson model, is quantified below.
+
+
+\subsection{Complete staged arithmetic ledger and subset workload}
+\paragraph{False positives and staged work.}
+With $n_s=N/2^{16}$ structures, the model sets
+\[
+ C=n_s(k2^{16})^2 2^{-48},\quad
+ \lambda=C(c/k)^2 2^{-32},\quad
+ F=G\,p_{\mathrm{succ}}^{\mathrm{Pois}}(\lambda,\tau),\quad G=S_{\mathrm{out}}/168.
+\]
+Here $C$ is the projected join count and $F$ the expected false outer classes. For the baseline admissible point, $F=1944.0$. Conditional decoy survival factors for B1, T1a, T1b, and B2 are respectively $1/4,3/32,5/12,1/4$. With $n_p=2\tau$, define the false- and true-class 15-byte counts before B2 by
+\begin{align}
+ H_{\mathrm{false}}&=F\cdot168\cdot24\cdot2^{64}\kappa_{\mathrm{wk}}(5/512)^{n_p},\nonumber\\
+ H_{\mathrm{true}}&=168\cdot24\cdot2^{64}\kappa_{\mathrm{wk}}(5/512)^{n_p},\nonumber\\
+ H_{\mathrm{all}}&=H_{\mathrm{false}}+H_{\mathrm{true}}.\label{eq:survivors}
+\end{align}
+Here the residual-space normalization is
+\[
+ \kappa_{\mathrm{wk}}=2^{\log_2|\WK|-\log_2 S_{\mathrm{out}}-(103.3923174228-\log_2 117440512)}\approx2
+\]
+for both variants. The $\hex{e8}$ family triples both $|\WK|$ and $S_{\mathrm{out}}$, hence also $G$; its residual multiplier stays unchanged. This normalization counts the two MSB-symmetric completions retained by each outer representative. B2 contributes $4^{-n_p}$ before the 256 completions of byte 9. These are measured decoy-model factors, not a proof of independence for arbitrary quartets.
+
+\paragraph{Arithmetic and memory costs.}
+One complete 32-round encryption is one unit; a full round costs $1/32$ and a branch operation $1/128$. Set $g_{\mathrm{top4}}=4\cdot28\cdot64\cdot8=57{,}344$, so $g_{\mathrm{top4}}/2\approx2^{14.8074}$, and $|V_7|2^{16}=24\cdot2^{16}=1{,}572{,}864$. The archived qualifying-class ledger is
+\begin{align*}
+ T_1&=D_{\mathrm{tot}},\\
+ T_3&=C\cdot\frac{256|V_{15}|}{2}\cdot\frac{c}{k}\cdot\frac{g_{\mathrm{top4}}}{2}\cdot\frac{2}{32},\\
+ T_{\mathrm{B1}}&=(1+F)\cdot6\cdot1{,}572{,}864\cdot(1.5/128),\\
+ T_{\mathrm{T1a}}&=(1+F)\cdot12\cdot24\cdot256
+       [1-(1-4^{-n_p})^{256}]\,2^{18},\\
+ H_a&=(1+F)\cdot12\cdot1{,}572{,}864\cdot4^{-n_p}\cdot2^{32}(3/32)^{n_p}+384,\\
+ T_{\mathrm{T1b}}&=H_a(7\cdot256\cdot16/32),\qquad
+ T_{\mathrm{B2}}=H_{\mathrm{all}}/32,\\
+ T_4&=256\bigl(H_{\mathrm{false}}4^{-n_p}+\max(1,H_{\mathrm{true}}4^{-n_p})\bigr),\\
+ T&=T_1+T_3+T_{\mathrm{B1}}+T_{\mathrm{T1a}}+T_{\mathrm{T1b}}+T_{\mathrm{B2}}+T_4.
+\end{align*}
+Here $H_a$ counts T1a survivors before expanding bytes 5 and 10, including the 384 recall contribution. The $2^{18}$ conversion assumes 64 NEON bitmask operations per encryption for $2^{24}$ operations. With the recorded unrounded component probabilities and four-decimal operating values of $s$, these formulas reproduce Table~\ref{tab:A}; in particular $\log_2T_3=52.3647$ for baseline Top-5 and $52.7929$ for Top-9. The baseline Top-5 false-class expectation is $F\approx1944.0$; other columns use their own $c$, $s$, and $F$ (with $G$ tripled for $\hex{e8}$).
+
+For $L\sim\mathrm{Pois}(\lambda)$, the expected number of $\tau$-subsets across false outer classes is
+\[
+ W_{\mathrm{false}}=G\E\binom{L}{\tau}=G\lambda^\tau/\tau!.
+\]
+Thus the subset-work ledger replaces $F$ by $W_{\mathrm{false}}$ in $H_{\mathrm{false}}$, $T_{\mathrm{B1}}$, $T_{\mathrm{T1a}}$, and $H_a$, propagating to $T_{\mathrm{T1b}}$, $T_{\mathrm{B2}}$, and $T_4$. At $\lambda=0.109366$ and $\tau=2$, $W_{\mathrm{false}}\approx2{,}090.3$, a $7.53\%$ increase over $F=1{,}944.0$ qualifying classes. The staged work $T_{\mathrm{B1}},T_{\mathrm{T1a}},T_{\mathrm{T1b}},T_{\mathrm{B2}},T_4$ increases by approximately $0.105$ bits; total modeled cost shifts by less than $0.008$ bits, from $2^{65.3367}$ to $2^{65.3431}$, leaving $2^{65.34}$ unchanged to two decimal places. Table~\ref{tab:A} preserves the archived qualifying-class baseline.
+
+
+\subsection{Uncollapsed outer survivors and duplicate queries}
+\paragraph{Conservative outer-survivor sensitivity and query overlap.}
+Table~\ref{tab:A} retains the mean-168 outer class baseline with one-bit MSB symmetry ($S_{\mathrm{out}}=58{,}720{,}256$). Direct enumeration of actual six-byte outer survivors at $\tau=2$ ($n_p=4$) gives a mean of $1{,}831.2$ tuples; asymptotic joint outer equivalence sizes over 12 quartets are $\{56,112\}$ for $\hex{58}$ and $\{56,112,224\}$ for $\hex{e8}$. Substituting $1{,}831.2$ uncollapsed outer survivors without the $/2$ symmetry factor raises baseline Top-5 $T_4$ from $2^{61.19}$ to $2^{64.64}$ and total modeled arithmetic time from $2^{65.34}$ to $2^{65.99}$. This conservative sensitivity remains below $2^{66}$ and retains a factor of $2^{37.4}$ advantage over exhaustive search in $\WK$. Separately, with $k=5$ ciphertext shifts and $N=0.198\cdot2^{64}$, the random-shift collision model gives distinct $K_2$ (and $K_3$) decryption queries on a fraction $1-(1-0.198)^5\approx66.82\%$ of the 64-bit domain. Thus approximately $32.5\%$ of the $K_2/K_3$ calls repeat inputs across structures. Deduplicating those calls requires cross-structure state outside the $5\MiB$ structure hash buffer.
+
+
+\subsection{Outer partition trade-offs}
+\paragraph{Outer partition trade-off.}
+The 21 audited partitions and their original cost model are reproduced in Appendix~\ref{app:partitions}. Each has a 5,000-pair boundary test. Larger outer intervals often reduce data to exponents 55.50--59.38 while increasing outer guessing; several such choices have full-cost exponents at least 105.36. The saved queries therefore fail to compensate for the larger key guesses. The table is a Pareto comparison of the enumerated configurations and specified algorithms. Since it predates later staged and MITM optimizations, it cannot prove global optimality over every partition, solver, or memory strategy.
+
+
+\subsection{Rectangle RAM costs and conditional multi-tile coverage}
+\paragraph{Offline and streamed costs.}
+For $s=\tau=4$, Equation~\eqref{eq:pois} gives $56.65\%$. The original five-point $[3,31)$ arithmetic frontier was $2^{63.65}$--$2^{64.59}$. Pricing the full pre-(T3.2) candidate quartet stream $Q_{\mathrm{rect}}$, rather than the post-(T3.2) stream $Q_{2,\mathrm{rect}}$, at $1/32$ encryption shifts this frontier to $2^{63.95}$--$2^{65.09}$. In particular, the $2^{110.9513}$ class moves from $2^{63.6942}$ to $2^{64.0013}$, with unchanged $D_{\mathrm{key}}=2^{61.31}$ and $D_{\mathrm{tot}}=2^{63.31}$ stored blocks. The $[3,32)$ point on $2^{111.1699}$ keys moves from $2^{64.9944}$ to $2^{65.0659}$. Thus the corrected frontier crosses both $2^{64}$ and $2^{65}$. The $[3,31)$ offline tables occupy 88.7--164.7 EB (decimal): $2^{63.2653}\times8\approx88.7\text{ EB}$ to $2^{64.1586}\times8\approx164.7\text{ EB}$. Charging the algebraic access count $A_{\mathrm{RAM}}=Q_{\mathrm{rect}}$ at $\rho_{\mathrm{RAM}}=1$ raises machine cost via Equation~\eqref{eq:memorycost} to $2^{66.75}$--$2^{68.46}$; this is a cost sensitivity, not a hardware timing measurement. Charging all table writes and lookups, $A_{\mathrm{RAM}}=2N+2kN+2kN^2 2^{-64}+Q_{\mathrm{rect}}$, instead yields $2^{67.65}$--$2^{69.09}$ across the five $[3,31)$ points. Appendix~\ref{app:dependencies} preserves the original offline ledger and identifies the stream correction.
+
+One $2^{32}$-entry structure with two shifts and 10-byte records occupies $85.90\GB$ (80 GiB). For the $2^{110.9513}$ class on $[3,31)$, our streaming model costs $2^{64.0525}$, with maximum per-key count $2^{62.4377}$ and total $2^{64.0227}$. However, this model requires an external stream for threshold aggregation: its six-byte tags alone occupy 1,762.61 TB at eight bytes per tag, while the larger top-tag representation occupies 15,341.31 TB. Threshold aggregation therefore moves the bottleneck to external storage; the structure buffer alone does not determine feasibility. Equation~\eqref{eq:memorycost} must include the external I/O.
+
+With 64.37--70.75 effective outer bits, Relay Family II requires a different aggregation strategy from the 18.4150-bit Relay Family I. Direct counters exceed workstation RAM. Even with the 85.90 GB structure buffer, the unresolved class entropy forces external aggregation in this implementation; it motivates the algebraic joins rather than an enlarged in-memory counter table.
+
+\paragraph{Multi-tile coverage.}
+The Multi-Tile Coverage Extension is strictly a conditional multi-tile weak-key coverage analysis. For tiles $\WK_i$ with costs $T_i$, coverage is the union $|\bigcup_i\WK_i|$, not the sum of their sizes. The dictionary experiment greedily combines compatible leg sets across several windows and estimates union coverage on held-out samples, accounting for overlapping membership. At a modeled cumulative budget $\sum_iT_i\le2^{80}$, the high-success, practical, and relaxed policies select respectively 22,079, 29,027, and 39,464 tiles, with coverage $0.45193\%$, $0.55617\%$, and $0.68996\%$. These sampled coverage estimates correspond approximately to $2^{120.21},2^{120.51},2^{120.82}$ keys. Per-tile success floors in these policies are 40\%, 25\%, and 15\%, rather than a common unit-success rate. Of the high-success policy tiles, $16{,}580/22{,}079$ ($75.1\%$) use the $[3,32)$ proxy cost model, which sets $T_{B1}=0$ before full inner recovery of $\MK[2,7,8,11]$. The quoted coverage and budget remain conditional on this proxy.
+
+The stored compact dictionary contains 1,266 upper legs and 358 lower legs, explicit 22,079- and 29,027-tile index arrays, and summaries/coverage curves for the 39,464-tile relaxed policy. It does not contain an explicit relaxed-policy tile-index array. Reproducing the largest policy therefore requires deterministic regeneration of its 39,464-tile index array. The $5\MiB$ label bounds the per-tile structure buffer; dictionary storage and cumulative oracle use are additional resources.
+
+Executing all 39,464 tiles against a single base key $K_0$ would incur approximately $2^{77}$ cumulative $K_0$ queries, exceeding the $2^{64}$ codebook by 13 bits unless a multi-key/key-index oracle or shared-structure schedule is assumed. No such shared schedule is established here. Specifically, a per-tile condition $D_{i,K}<2^{64}$ does not establish $\sum_i D_{i,K}<2^{64}$ for a base key reused across tiles. Deduplicating queries caps distinct inputs at the codebook, but changes both success correlations and storage/time accounting. Our dictionary model accounts for queries per tile. Its $2^{120.82}$ figure estimates the covered key set under that model; an aggregate query and success analysis must also account for base keys shared by several tiles. For a uniform base key the relevant overall success is
+\[
+ 2^{-128}\sum_K\Prb\{\text{at least one executed tile recovers }K\},
+\]
+which cannot be replaced by the coverage fraction or by a sum of overlapping tile successes.
+
+
+\end{document}
