@@ -5,6 +5,8 @@
 \pgfplotsset{compat=1.18}
 \usepackage{algorithm,algpseudocode}
 \usepackage{microtype}
+\AtBeginDocument{\hypersetup{urlcolor=blue!55!black}}
+\renewcommand{\email}[1]{\href{mailto:#1}{\color{black}\nolinkurl{#1}}}
 \newcommand{\MaxLiveRounds}{25}
 \newcommand{\MaxLiveMeanSeconds}{790.42}
 \newcommand{\MaxLiveFastSeconds}{683.48}
@@ -99,7 +101,7 @@ RK-ID & 32 & $2^{125}$ & n.r. & $2^{127.28}$ & n.r. & \cite{Rostami13}\\
 \end{minipage}
 \end{table}
 
-\begin{figure}[b]
+\begin{figure}[tbp]
 \centering
 \begin{tikzpicture}
 \begin{axis}[
@@ -192,7 +194,7 @@ For $0\le i,j<8$, the schedule is
 \end{align}
 With $\ell_0=\hex{5a}$, $\ell_{t+1}=(\ell_t\gg1)\mathbin{\vert}(((\ell_t\oplus(\ell_t\gg3))\mathbin{\&}1)\ll6)$ and $\delta_t=\ell_t$. Appendix~\ref{app:sets} lists all 128 constants.
 
-\begin{figure}[t]
+\begin{figure}[tbp]
 \centering
 \resizebox{0.96\linewidth}{!}{%
 \begin{tikzpicture}[>=Latex,font=\small,line width=.7pt,
@@ -260,7 +262,7 @@ Here $P_A,P_B$ are the upper-leg frequencies, $Q_A,Q_B$ the lower-leg frequencie
 \section{Three-Byte Periodic Relays and Distinguishers}\label{sec:relay}
 This section builds the 29-round distinguisher at the heart of our attacks. Because HIGHT's key schedule reuses master-key bytes in a regular cycle (Section~\ref{sec:prelim}), we do not rely on a single key byte to carry a difference across many rounds. Instead, three chosen key bytes work like runners in a relay: every four rounds, one byte introduces a short disturbance and another cancels it, returning the cipher state to zero difference. By assigning the top and bottom halves of the boomerang to completely separate key bytes, both relays run cleanly across a four-round middle switch without interfering with each other (Figure~\ref{fig:relay_arch}). Below, we identify the exact keys where this relay holds (Section~3.1), verify the addition-carry behavior exactly with a solver (Section~3.2), check that our probability estimate is not distorted by hidden paths (Section~3.3), and record the limits of nearby search patterns (Section~3.4).
 
-\begin{figure}[t]
+\begin{figure}[tbp]
 \centering
 \resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[>=Latex,font=\scriptsize]
@@ -390,7 +392,7 @@ The enumerated family unions cover $7.749176\%$ and $27.001312\%$ of the key spa
 \section{Full 32-Round Key Recovery and Complexity Analysis}\label{sec:recovery}
 We now turn the 29-round distinguishers from Section~\ref{sec:relay} into complete 32-round key-recovery attacks that cover the full cipher, including both whitening layers. The strategy is straightforward: we wrap the distinguisher with a few outer rounds at the top and bottom, use structured queries to catch matching quartets, and then peel off the 16 secret key bytes a few at a time rather than guessing the entire 128-bit key at once (Figure~\ref{fig:panorama}). This yields two distinct operating points: Section~\ref{sec:A} presents a memory-lean adaptive boomerang that runs with a tiny active buffer, while Section~\ref{sec:BC} develops a table-driven meet-in-the-middle rectangle that covers far more weak keys at the cost of much larger storage.
 
-\begin{figure}[t]
+\begin{figure}[tbp]
 \centering
 \resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[>=Latex,font=\scriptsize]
