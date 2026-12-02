@@ -1,0 +1,148 @@
+{
+  "results": {
+    "E0_13r_2_15": {
+      "name": "E0 [2,15) 13r",
+      "mode": "diff",
+      "start": 2,
+      "rounds": 13,
+      "hits": 6548,
+      "total": 268435456,
+      "M_keys": 256,
+      "nz_keys": 256,
+      "prob": 2.4393200874328613e-05,
+      "minus_log2": 15.323161393525847,
+      "seconds": 2.076
+    },
+    "EM_4r_15_19": {
+      "name": "E_M [15,19) 4r",
+      "mode": "boomerang",
+      "start": 15,
+      "rounds": 4,
+      "hits": 23191799,
+      "total": 67108864,
+      "M_keys": 256,
+      "nz_keys": 256,
+      "prob": 0.3455847352743149,
+      "minus_log2": 1.5328886008536042,
+      "seconds": 0.387
+    },
+    "E1_12r_19_31": {
+      "name": "E1 [19,31) 12r",
+      "mode": "diff",
+      "start": 19,
+      "rounds": 12,
+      "hits": 16516,
+      "total": 268435456,
+      "M_keys": 256,
+      "nz_keys": 256,
+      "prob": 6.152689456939697e-05,
+      "minus_log2": 13.988423296823823,
+      "seconds": 1.931
+    },
+    "E1_13r_19_32": {
+      "name": "E1 [19,32) 13r",
+      "mode": "diff",
+      "start": 19,
+      "rounds": 13,
+      "hits": 4148,
+      "total": 268435456,
+      "M_keys": 256,
+      "nz_keys": 256,
+      "prob": 1.545250415802002e-05,
+      "minus_log2": 15.981799821186774,
+      "seconds": 2.122
+    },
+    "E0_9r_6_15": {
+      "name": "E0 [6,15) 9r",
+      "mode": "diff",
+      "start": 6,
+      "rounds": 9,
+      "hits": 40830,
+      "total": 67108864,
+      "M_keys": 256,
+      "nz_keys": 256,
+      "prob": 0.0006084144115447998,
+      "minus_log2": 10.682658052887486,
+      "seconds": 0.412
+    },
+    "E0_5r_10_15": {
+      "name": "E0 [10,15) 5r",
+      "mode": "diff",
+      "start": 10,
+      "rounds": 5,
+      "hits": 655361,
+      "total": 16777216,
+      "M_keys": 256,
+      "nz_keys": 256,
+      "prob": 0.039062559604644775,
+      "minus_log2": 4.678069703736386,
+      "seconds": 0.052
+    },
+    "E1_3r_19_22": {
+      "name": "E1 [19,22) 3r",
+      "mode": "diff",
+      "start": 19,
+      "rounds": 3,
+      "hits": 4197286,
+      "total": 16777216,
+      "M_keys": 256,
+      "nz_keys": 256,
+      "prob": 0.2501777410507202,
+      "minus_log2": 1.998974659917127,
+      "seconds": 0.031
+    },
+    "E1_7r_19_26": {
+      "name": "E1 [19,26) 7r",
+      "mode": "diff",
+      "start": 19,
+      "rounds": 7,
+      "hits": 65645,
+      "total": 67108864,
+      "M_keys": 256,
+      "nz_keys": 256,
+      "prob": 0.0009781867265701294,
+      "minus_log2": 9.997602491280794,
+      "seconds": 0.322
+    },
+    "LIVE_16r_6_22": {
+      "name": "LIVE 16r [6,22) (9+4+3)",
+      "mode": "boomerang",
+      "start": 6,
+      "rounds": 16,
+      "hits": 9,
+      "total": 536870912,
+      "M_keys": 256,
+      "nz_keys": 9,
+      "prob": 1.6763806343078613e-08,
+      "minus_log2": 25.830074998557688,
+      "seconds": 9.871
+    },
+    "LIVE_16r_10_26": {
+      "name": "LIVE 16r [10,26) (5+4+7)",
+      "mode": "boomerang",
+      "start": 10,
+      "rounds": 16,
+      "hits": 1,
+      "total": 536870912,
+      "M_keys": 256,
+      "nz_keys": 1,
+      "prob": 1.862645149230957e-09,
+      "minus_log2": 29.0,
+      "seconds": 9.915
+    }
+  },
+  "summary": {
+    "p_29r_2_31_minus_log2": 60.1561,
+    "p_30r_2_32_minus_log2": 64.1428,
+    "live_16r_6_22_vs_pred": {
+      "live_minus_log2": 25.8301,
+      "pred_minus_log2": 26.8962,
+      "ratio_live_over_pred": 2.0937
+    },
+    "live_16r_10_26_vs_pred": {
+      "live_minus_log2": 29.0,
+      "pred_minus_log2": 30.8842,
+      "ratio_live_over_pred": 3.6916
+    }
+  }
+}

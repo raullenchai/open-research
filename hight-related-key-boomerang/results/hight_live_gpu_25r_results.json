@@ -1,0 +1,88 @@
+{
+  "benchmark": "Dual NVIDIA Grace Blackwell GB10 (dual-GPU) Contiguous 25r Full 128-bit Reconstruction",
+  "weak_key_class_log2": 114.8074,
+  "isolation_audit": {
+    "oracle_section_offset": 32749,
+    "estimator_mentions_secret_arrays": false,
+    "status": "verified"
+  },
+  "cipher_equivalence": {
+    "rounds_checked": [
+      22,
+      23,
+      24,
+      25,
+      32
+    ],
+    "random_roundtrips_checked": 1500,
+    "status": "passed"
+  },
+  "results": {
+    "R=25": {
+      "R": 25,
+      "interval": "[0, 25) contiguous whitened HIGHT (78.125% of full 32 rounds)",
+      "keys_tested": 3,
+      "exact_128bit_matches": 3,
+      "mean_wall_seconds": 790.418,
+      "trials": [
+        {
+          "R": 25,
+          "solved": true,
+          "exact_128bit_match": true,
+          "secret_mk_hex": "b1165961da9e2bc9422fd9e1e6d89d59",
+          "recovered_mk_hex": "b1165961da9e2bc9422fd9e1e6d89d59",
+          "batches": 3,
+          "structs_scanned": 22800000,
+          "total_oracle_evaluations": 5976883200000,
+          "log2_oracle_evaluations": 42.4425,
+          "total_quartets_collected": 331,
+          "isolated_right_quartets": 15,
+          "t1_tasks_executed": 18432,
+          "dual_gpu_g_evals_per_sec": 7.367,
+          "ht_buffer_mb_per_gpu": 48.0,
+          "gpu_scan_seconds": 825.563,
+          "cpu_solve_seconds": 35.227,
+          "wall_total_seconds": 862.409
+        },
+        {
+          "R": 25,
+          "solved": true,
+          "exact_128bit_match": true,
+          "secret_mk_hex": "31c9ec6fed00e1399897808dd986d523",
+          "recovered_mk_hex": "31c9ec6fed00e1399897808dd986d523",
+          "batches": 2,
+          "structs_scanned": 15200000,
+          "total_oracle_evaluations": 3984588800000,
+          "log2_oracle_evaluations": 41.8576,
+          "total_quartets_collected": 265,
+          "isolated_right_quartets": 18,
+          "t1_tasks_executed": 12288,
+          "dual_gpu_g_evals_per_sec": 7.374,
+          "ht_buffer_mb_per_gpu": 48.0,
+          "gpu_scan_seconds": 543.87,
+          "cpu_solve_seconds": 138.497,
+          "wall_total_seconds": 683.475
+        },
+        {
+          "R": 25,
+          "solved": true,
+          "exact_128bit_match": true,
+          "secret_mk_hex": "c92fa679d890ecd3260bf9d6472a0170",
+          "recovered_mk_hex": "c92fa679d890ecd3260bf9d6472a0170",
+          "batches": 2,
+          "structs_scanned": 15200000,
+          "total_oracle_evaluations": 3984588800000,
+          "log2_oracle_evaluations": 41.8576,
+          "total_quartets_collected": 243,
+          "isolated_right_quartets": 15,
+          "t1_tasks_executed": 282624,
+          "dual_gpu_g_evals_per_sec": 7.374,
+          "ht_buffer_mb_per_gpu": 48.0,
+          "gpu_scan_seconds": 543.437,
+          "cpu_solve_seconds": 280.806,
+          "wall_total_seconds": 825.371
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,2295 @@
+{
+  "schema_version": 1,
+  "target": "Full 32-round ISO/IEC 18033-3 HIGHT",
+  "path": "Path 2: Weak-Key F0-Linearized Related-Key Impossible Differential (WK-RK-ID)",
+  "proven_round_ceilings": {
+    "standard_0_lin_w_wk_0": {
+      "max_R_id": 22,
+      "weak_key_class_log2": 128
+    },
+    "f0_lin_le_4_subkeys_w_wk_le_28": {
+      "max_R_id": 23,
+      "min_subkeys_used": 3,
+      "w_wk": 21,
+      "weak_key_class_log2": 107
+    },
+    "f0_lin_6_subkeys_w_wk_42": {
+      "max_R_id": 24,
+      "w_wk": 42,
+      "weak_key_class_log2": 86
+    },
+    "R_id_ge_25": {
+      "status": "INFEASIBLE in 3V+nz MITM even up to 10 linearized subkeys (70 weak-key bits)"
+    }
+  },
+  "full_32r_key_recovery_verdict": {
+    "achieves_T_lt_80": false,
+    "achieves_T_lt_weak_key_exhaustive": false,
+    "mathematical_obstruction": "1) Under w_wk <= 28 weak-key bits (weak-key class >= 2^100), the exact WK-RK-ID ceiling is 23 rounds (3 linearized subkeys, 2^107 weak keys; 24 rounds requires 6 subkeys = 42 bits = 2^86 weak keys, and >=25 rounds is infeasible up to 70 weak-key bits). 2) Because R_id <= 24 leaves >= 8 outer rounds (max(top, bottom) >= 4 rounds), and every 4 consecutive HIGHT rounds touch all 16 master-key bytes, all verified placements have |K_outer| = 16 bytes (k_outer_bits = 128 - w_wk). An impossible-differential sieve testing all k_outer_bits cannot beat exhaustive search over the weak-key class 2^(128 - w_wk). 3) Moreover, all R_id in {21, 22, 23} have c_in = c_out = 0 (point-to-point 1x1), whereas truncated nonzero distinguishers requiring D_per_key <= 2^64 exist up to 20 rounds (c_eff = 7.99 bits, D_per_key = 2^62.12) and 19 rounds (c_eff = 15.99 bits, D_per_key = 2^54.32)."
+  },
+  "self_tests": {
+    "python_cipher": {
+      "round_range_checks": 1000,
+      "vectors": 3,
+      "random_keys_plaintexts": 1000,
+      "roundtrip_configurations": 28000,
+      "status": "passed"
+    },
+    "c11_engine": {
+      "kat_vectors": 3,
+      "round_range_checks": 10000,
+      "mismatches": 0,
+      "status": "passed"
+    },
+    "c11_positive_control_3r_linearized": {
+      "r_start": 4,
+      "R_id": 3,
+      "M_keys": 64,
+      "N_per_key": 16384,
+      "total_pairs": 1048576,
+      "hits": 1048576,
+      "seconds": 0.0093
+    },
+    "f0_linearization_law": {
+      "exhaustive_cases": 262144,
+      "mismatches": 0,
+      "delta_period": 127,
+      "distinct_deltas_per_mk": {
+        "0": 4,
+        "1": 4,
+        "2": 4,
+        "3": 4,
+        "4": 4,
+        "5": 4,
+        "6": 4,
+        "7": 4,
+        "8": 4,
+        "9": 4,
+        "10": 4,
+        "11": 4,
+        "12": 4,
+        "13": 4,
+        "14": 4,
+        "15": 4
+      },
+      "weak_key_bits_per_linearized_subkey": 7
+    },
+    "actual_add_lm_tautology": {
+      "lm_lemma": "actual_add(a0,b0)=c0 & actual_add(a1,b1)=c1 => LM(da,db,dc) [INFEASIBLE_TO_VIOLATE]",
+      "f0_lin_lemma": "actual_add(a,k) & k0,k1 in {0,0x80} => dc == da^dk [INFEASIBLE_TO_VIOLATE]"
+    }
+  },
+  "ceiling_proofs": [
+    {
+      "R_id": 24,
+      "r_start": 0,
+      "max_lin": 4,
+      "w_wk_max": 28,
+      "status": "INFEASIBLE",
+      "seconds": 17.35
+    },
+    {
+      "R_id": 24,
+      "r_start": 1,
+      "max_lin": 4,
+      "w_wk_max": 28,
+      "status": "INFEASIBLE",
+      "seconds": 9.45
+    },
+    {
+      "R_id": 24,
+      "r_start": 2,
+      "max_lin": 4,
+      "w_wk_max": 28,
+      "status": "INFEASIBLE",
+      "seconds": 6.28
+    },
+    {
+      "R_id": 24,
+      "r_start": 3,
+      "max_lin": 4,
+      "w_wk_max": 28,
+      "status": "INFEASIBLE",
+      "seconds": 6.49
+    },
+    {
+      "R_id": 24,
+      "r_start": 4,
+      "max_lin": 4,
+      "w_wk_max": 28,
+      "status": "INFEASIBLE",
+      "seconds": 4.2
+    },
+    {
+      "R_id": 24,
+      "r_start": 5,
+      "max_lin": 4,
+      "w_wk_max": 28,
+      "status": "INFEASIBLE",
+      "seconds": 4.45
+    },
+    {
+      "R_id": 24,
+      "r_start": 6,
+      "max_lin": 4,
+      "w_wk_max": 28,
+      "status": "INFEASIBLE",
+      "seconds": 6.14
+    },
+    {
+      "R_id": 24,
+      "r_start": 7,
+      "max_lin": 4,
+      "w_wk_max": 28,
+      "status": "INFEASIBLE",
+      "seconds": 8.58
+    },
+    {
+      "R_id": 24,
+      "r_start": 8,
+      "max_lin": 4,
+      "w_wk_max": 28,
+      "status": "INFEASIBLE",
+      "seconds": 9.79
+    },
+    {
+      "R_id": 24,
+      "r_start": 0,
+      "max_lin": 5,
+      "w_wk_max": 35,
+      "status": "INFEASIBLE",
+      "seconds": 9.04
+    },
+    {
+      "R_id": 24,
+      "r_start": 2,
+      "max_lin": 5,
+      "w_wk_max": 35,
+      "status": "INFEASIBLE",
+      "seconds": 7.08
+    },
+    {
+      "R_id": 24,
+      "r_start": 4,
+      "max_lin": 5,
+      "w_wk_max": 35,
+      "status": "INFEASIBLE",
+      "seconds": 6.35
+    },
+    {
+      "R_id": 24,
+      "r_start": 6,
+      "max_lin": 5,
+      "w_wk_max": 35,
+      "status": "INFEASIBLE",
+      "seconds": 7.1
+    },
+    {
+      "R_id": 24,
+      "r_start": 8,
+      "max_lin": 5,
+      "w_wk_max": 35,
+      "status": "INFEASIBLE",
+      "seconds": 6.63
+    },
+    {
+      "R_id": 25,
+      "r_start": 0,
+      "max_lin": 4,
+      "w_wk_max": 28,
+      "status": "INFEASIBLE",
+      "seconds": 3.45
+    },
+    {
+      "R_id": 25,
+      "r_start": 2,
+      "max_lin": 4,
+      "w_wk_max": 28,
+      "status": "INFEASIBLE",
+      "seconds": 4.07
+    },
+    {
+      "R_id": 25,
+      "r_start": 4,
+      "max_lin": 4,
+      "w_wk_max": 28,
+      "status": "INFEASIBLE",
+      "seconds": 4.01
+    },
+    {
+      "R_id": 25,
+      "r_start": 6,
+      "max_lin": 4,
+      "w_wk_max": 28,
+      "status": "INFEASIBLE",
+      "seconds": 2.68
+    },
+    {
+      "R_id": 25,
+      "r_start": 0,
+      "max_lin": 10,
+      "w_wk_max": 70,
+      "status": "INFEASIBLE",
+      "seconds": 2.6
+    },
+    {
+      "R_id": 25,
+      "r_start": 2,
+      "max_lin": 10,
+      "w_wk_max": 70,
+      "status": "INFEASIBLE",
+      "seconds": 2.72
+    },
+    {
+      "R_id": 25,
+      "r_start": 4,
+      "max_lin": 10,
+      "w_wk_max": 70,
+      "status": "INFEASIBLE",
+      "seconds": 2.94
+    },
+    {
+      "R_id": 25,
+      "r_start": 6,
+      "max_lin": 10,
+      "w_wk_max": 70,
+      "status": "INFEASIBLE",
+      "seconds": 2.73
+    },
+    {
+      "R_id": 26,
+      "r_start": 0,
+      "max_lin": 8,
+      "w_wk_max": 56,
+      "status": "INFEASIBLE",
+      "seconds": 2.36
+    },
+    {
+      "R_id": 26,
+      "r_start": 2,
+      "max_lin": 8,
+      "w_wk_max": 56,
+      "status": "INFEASIBLE",
+      "seconds": 2.53
+    },
+    {
+      "R_id": 26,
+      "r_start": 4,
+      "max_lin": 8,
+      "w_wk_max": 56,
+      "status": "INFEASIBLE",
+      "seconds": 2.48
+    },
+    {
+      "R_id": 26,
+      "r_start": 6,
+      "max_lin": 8,
+      "w_wk_max": 56,
+      "status": "INFEASIBLE",
+      "seconds": 2.41
+    },
+    {
+      "R_id": 27,
+      "r_start": 0,
+      "max_lin": 10,
+      "w_wk_max": 70,
+      "status": "INFEASIBLE",
+      "seconds": 2.92
+    },
+    {
+      "R_id": 27,
+      "r_start": 2,
+      "max_lin": 10,
+      "w_wk_max": 70,
+      "status": "INFEASIBLE",
+      "seconds": 3.21
+    },
+    {
+      "R_id": 27,
+      "r_start": 4,
+      "max_lin": 10,
+      "w_wk_max": 70,
+      "status": "INFEASIBLE",
+      "seconds": 4.45
+    }
+  ],
+  "non_msb_dmk_24r_proofs": [
+    {
+      "dMK0": "0x01",
+      "R_id": 24,
+      "r_start": 4,
+      "max_lin": 4,
+      "status": "INFEASIBLE"
+    },
+    {
+      "dMK0": "0x02",
+      "R_id": 24,
+      "r_start": 4,
+      "max_lin": 4,
+      "status": "INFEASIBLE"
+    },
+    {
+      "dMK0": "0x04",
+      "R_id": 24,
+      "r_start": 4,
+      "max_lin": 4,
+      "status": "INFEASIBLE"
+    },
+    {
+      "dMK0": "0x08",
+      "R_id": 24,
+      "r_start": 4,
+      "max_lin": 4,
+      "status": "INFEASIBLE"
+    },
+    {
+      "dMK0": "0x10",
+      "R_id": 24,
+      "r_start": 4,
+      "max_lin": 4,
+      "status": "INFEASIBLE"
+    },
+    {
+      "dMK0": "0x20",
+      "R_id": 24,
+      "r_start": 4,
+      "max_lin": 4,
+      "status": "INFEASIBLE"
+    },
+    {
+      "dMK0": "0x40",
+      "R_id": 24,
+      "r_start": 4,
+      "max_lin": 4,
+      "status": "INFEASIBLE"
+    }
+  ],
+  "wildcard_21_23r_ceiling": [
+    {
+      "R_id": 21,
+      "r_start": 0,
+      "dMK_idx": 0,
+      "max_lin": 4,
+      "status": "INFEASIBLE"
+    },
+    {
+      "R_id": 21,
+      "r_start": 2,
+      "dMK_idx": 0,
+      "max_lin": 4,
+      "status": "INFEASIBLE"
+    },
+    {
+      "R_id": 21,
+      "r_start": 4,
+      "dMK_idx": 0,
+      "max_lin": 4,
+      "status": "INFEASIBLE"
+    },
+    {
+      "R_id": 21,
+      "r_start": 6,
+      "dMK_idx": 0,
+      "max_lin": 4,
+      "status": "INFEASIBLE"
+    },
+    {
+      "R_id": 22,
+      "r_start": 0,
+      "dMK_idx": 0,
+      "max_lin": 4,
+      "status": "INFEASIBLE"
+    },
+    {
+      "R_id": 22,
+      "r_start": 2,
+      "dMK_idx": 0,
+      "max_lin": 4,
+      "status": "INFEASIBLE"
+    },
+    {
+      "R_id": 22,
+      "r_start": 4,
+      "dMK_idx": 0,
+      "max_lin": 4,
+      "status": "INFEASIBLE"
+    },
+    {
+      "R_id": 22,
+      "r_start": 6,
+      "dMK_idx": 0,
+      "max_lin": 4,
+      "status": "INFEASIBLE"
+    },
+    {
+      "R_id": 23,
+      "r_start": 0,
+      "dMK_idx": 0,
+      "max_lin": 4,
+      "status": "INFEASIBLE"
+    },
+    {
+      "R_id": 23,
+      "r_start": 2,
+      "dMK_idx": 0,
+      "max_lin": 4,
+      "status": "INFEASIBLE"
+    },
+    {
+      "R_id": 23,
+      "r_start": 4,
+      "dMK_idx": 0,
+      "max_lin": 4,
+      "status": "INFEASIBLE"
+    },
+    {
+      "R_id": 23,
+      "r_start": 6,
+      "dMK_idx": 0,
+      "max_lin": 4,
+      "status": "INFEASIBLE"
+    }
+  ],
+  "distinguishers": [
+    {
+      "label": "23r_4_27_dMK0",
+      "placement": [
+        4,
+        27
+      ],
+      "outer_rounds": {
+        "top": 4,
+        "bottom": 5
+      },
+      "R_id": 23,
+      "dMK_active": {
+        "0": "0x80"
+      },
+      "linearized_subkeys": [
+        17,
+        21,
+        107
+      ],
+      "linearized_MK_bytes": [
+        0,
+        4,
+        13
+      ],
+      "weak_key_conditions": [
+        "(MK[0] + 0x2b) & 0x7f == 0",
+        "(MK[4] + 0x72) & 0x7f == 0",
+        "(MK[13] + 0x08) & 0x7f == 0"
+      ],
+      "Delta_in": [
+        "0x00",
+        "0x80",
+        "0x43",
+        "0xaa",
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x00"
+      ],
+      "Delta_out": [
+        "0x43",
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x80"
+      ],
+      "concrete_cpsat_proof": {
+        "status": "INFEASIBLE",
+        "seconds": 0.377
+      },
+      "reduced_sat_sanity_check": {
+        "R_reduced": 19,
+        "concrete_1byte_status": "OPTIMAL",
+        "concrete_1byte_seconds": 5.245,
+        "lm_reachable_dout_status": "OPTIMAL",
+        "lm_orig_dout_status": "OPTIMAL",
+        "independently_verified": true
+      },
+      "c11_2p27_verification": {
+        "r_start": 4,
+        "R_id": 23,
+        "M_keys": 1024,
+        "N_per_key": 131072,
+        "total_pairs": 134217728,
+        "hits": 0,
+        "seconds": 9.0096
+      },
+      "outer_round_5000_audit": {
+        "trials": 5000,
+        "mismatches": 0,
+        "p_zero_bytes": [
+          4
+        ],
+        "p_active_bytes": [
+          0,
+          1,
+          2,
+          3,
+          5,
+          6,
+          7
+        ],
+        "c_zero_bytes": [],
+        "c_active_bytes": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "free_p_filter_bits": 8,
+        "free_c_filter_bits": 0,
+        "K_top": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "K_bot": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "K_outer": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "all_dependency_witnesses_verified": true
+      },
+      "key_recovery_complexity": {
+        "w_wk_bits": 21,
+        "weak_key_class_log2": 107,
+        "k_outer_bytes": 16,
+        "k_outer_unknown_bits": 107,
+        "c_in_bits": 0.0,
+        "c_out_bits": 0.0,
+        "c_eff_bits": 0.0,
+        "a_P": 7,
+        "a_C": 8,
+        "required_D_per_key_log2": 70.2127,
+        "within_64bit_codebook": false,
+        "sieve_time_log2": null,
+        "exhaustive_wk_time_log2": 107.0,
+        "sub_exhaustive_over_weak_key_class": false,
+        "achieves_T_lt_80": false,
+        "achieves_T_lt_KHK_123_17": true,
+        "memory_bitmap_log2_bytes": null
+      }
+    },
+    {
+      "label": "23r_6_29_dMK8",
+      "placement": [
+        6,
+        29
+      ],
+      "outer_rounds": {
+        "top": 6,
+        "bottom": 3
+      },
+      "R_id": 23,
+      "dMK_active": {
+        "8": "0x80"
+      },
+      "linearized_subkeys": [
+        25,
+        29,
+        115
+      ],
+      "linearized_MK_bytes": [
+        4,
+        8,
+        12
+      ],
+      "weak_key_conditions": [
+        "(MK[8] + 0x67) & 0x7f == 0",
+        "(MK[12] + 0x5e) & 0x7f == 0",
+        "(MK[4] + 0x0c) & 0x7f == 0"
+      ],
+      "Delta_in": [
+        "0x00",
+        "0x80",
+        "0x43",
+        "0xaa",
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x00"
+      ],
+      "Delta_out": [
+        "0x43",
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x80"
+      ],
+      "concrete_cpsat_proof": {
+        "status": "INFEASIBLE",
+        "seconds": 0.232
+      },
+      "reduced_sat_sanity_check": {
+        "R_reduced": 19,
+        "concrete_1byte_status": "OPTIMAL",
+        "concrete_1byte_seconds": 0.71,
+        "lm_reachable_dout_status": "OPTIMAL",
+        "lm_orig_dout_status": "OPTIMAL",
+        "independently_verified": true
+      },
+      "c11_2p27_verification": {
+        "r_start": 6,
+        "R_id": 23,
+        "M_keys": 1024,
+        "N_per_key": 131072,
+        "total_pairs": 134217728,
+        "hits": 0,
+        "seconds": 9.9784
+      },
+      "outer_round_5000_audit": {
+        "trials": 5000,
+        "mismatches": 0,
+        "p_zero_bytes": [],
+        "p_active_bytes": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "c_zero_bytes": [
+          0,
+          6
+        ],
+        "c_active_bytes": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          7
+        ],
+        "free_p_filter_bits": 0,
+        "free_c_filter_bits": 16,
+        "K_top": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "K_bot": [
+          0,
+          1,
+          2,
+          3,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "K_outer": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "all_dependency_witnesses_verified": true
+      },
+      "key_recovery_complexity": {
+        "w_wk_bits": 21,
+        "weak_key_class_log2": 107,
+        "k_outer_bytes": 16,
+        "k_outer_unknown_bits": 107,
+        "c_in_bits": 0.0,
+        "c_out_bits": 0.0,
+        "c_eff_bits": 0.0,
+        "a_P": 8,
+        "a_C": 6,
+        "required_D_per_key_log2": 70.2127,
+        "within_64bit_codebook": false,
+        "sieve_time_log2": null,
+        "exhaustive_wk_time_log2": 107.0,
+        "sub_exhaustive_over_weak_key_class": false,
+        "achieves_T_lt_80": false,
+        "achieves_T_lt_KHK_123_17": true,
+        "memory_bitmap_log2_bytes": null
+      }
+    },
+    {
+      "label": "23r_8_31_dMK7",
+      "placement": [
+        8,
+        31
+      ],
+      "outer_rounds": {
+        "top": 8,
+        "bottom": 1
+      },
+      "R_id": 23,
+      "dMK_active": {
+        "7": "0x80"
+      },
+      "linearized_subkeys": [
+        33,
+        37,
+        123
+      ],
+      "linearized_MK_bytes": [
+        3,
+        7,
+        12
+      ],
+      "weak_key_conditions": [
+        "(MK[7] + 0x2d) & 0x7f == 0",
+        "(MK[3] + 0x42) & 0x7f == 0",
+        "(MK[12] + 0x2e) & 0x7f == 0"
+      ],
+      "Delta_in": [
+        "0x00",
+        "0x80",
+        "0x43",
+        "0xaa",
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x00"
+      ],
+      "Delta_out": [
+        "0x43",
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x80"
+      ],
+      "concrete_cpsat_proof": {
+        "status": "INFEASIBLE",
+        "seconds": 0.236
+      },
+      "reduced_sat_sanity_check": {
+        "R_reduced": 19,
+        "concrete_1byte_status": "OPTIMAL",
+        "concrete_1byte_seconds": 0.516,
+        "lm_reachable_dout_status": "OPTIMAL",
+        "lm_orig_dout_status": "OPTIMAL",
+        "independently_verified": true
+      },
+      "c11_2p27_verification": {
+        "r_start": 8,
+        "R_id": 23,
+        "M_keys": 1024,
+        "N_per_key": 131072,
+        "total_pairs": 134217728,
+        "hits": 0,
+        "seconds": 9.7587
+      },
+      "outer_round_5000_audit": {
+        "trials": 5000,
+        "mismatches": 0,
+        "p_zero_bytes": [],
+        "p_active_bytes": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "c_zero_bytes": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "c_active_bytes": [
+          0,
+          1,
+          7
+        ],
+        "free_p_filter_bits": 0,
+        "free_c_filter_bits": 40,
+        "K_top": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "K_bot": [
+          0,
+          13
+        ],
+        "K_outer": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "all_dependency_witnesses_verified": true
+      },
+      "key_recovery_complexity": {
+        "w_wk_bits": 21,
+        "weak_key_class_log2": 107,
+        "k_outer_bytes": 16,
+        "k_outer_unknown_bits": 107,
+        "c_in_bits": 0.0,
+        "c_out_bits": 0.0,
+        "c_eff_bits": 0.0,
+        "a_P": 8,
+        "a_C": 3,
+        "required_D_per_key_log2": 70.2127,
+        "within_64bit_codebook": false,
+        "sieve_time_log2": null,
+        "exhaustive_wk_time_log2": 107.0,
+        "sub_exhaustive_over_weak_key_class": false,
+        "achieves_T_lt_80": false,
+        "achieves_T_lt_KHK_123_17": true,
+        "memory_bitmap_log2_bytes": null
+      }
+    },
+    {
+      "label": "23r_2_25_dMK15",
+      "placement": [
+        2,
+        25
+      ],
+      "outer_rounds": {
+        "top": 2,
+        "bottom": 7
+      },
+      "R_id": 23,
+      "dMK_active": {
+        "15": "0x80"
+      },
+      "linearized_subkeys": [
+        11,
+        15,
+        97
+      ],
+      "linearized_MK_bytes": [
+        3,
+        11,
+        15
+      ],
+      "weak_key_conditions": [
+        "(MK[11] + 0x4c) & 0x7f == 0",
+        "(MK[15] + 0x2c) & 0x7f == 0",
+        "(MK[3] + 0x49) & 0x7f == 0"
+      ],
+      "Delta_in": [
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x80",
+        "0xc3",
+        "0x69"
+      ],
+      "Delta_out": [
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x80",
+        "0x43",
+        "0x00",
+        "0x00",
+        "0x00"
+      ],
+      "concrete_cpsat_proof": {
+        "status": "INFEASIBLE",
+        "seconds": 0.227
+      },
+      "reduced_sat_sanity_check": {
+        "R_reduced": 19,
+        "concrete_1byte_status": "OPTIMAL",
+        "concrete_1byte_seconds": 1.928,
+        "lm_reachable_dout_status": "OPTIMAL",
+        "lm_orig_dout_status": "OPTIMAL",
+        "independently_verified": true
+      },
+      "c11_2p27_verification": {
+        "r_start": 2,
+        "R_id": 23,
+        "M_keys": 1024,
+        "N_per_key": 131072,
+        "total_pairs": 134217728,
+        "hits": 0,
+        "seconds": 6.56
+      },
+      "outer_round_5000_audit": {
+        "trials": 5000,
+        "mismatches": 0,
+        "p_zero_bytes": [
+          0,
+          1,
+          2
+        ],
+        "p_active_bytes": [
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "c_zero_bytes": [],
+        "c_active_bytes": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "free_p_filter_bits": 24,
+        "free_c_filter_bits": 0,
+        "K_top": [
+          1,
+          2,
+          3,
+          4,
+          6,
+          7,
+          12,
+          13,
+          14,
+          15
+        ],
+        "K_bot": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "K_outer": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "all_dependency_witnesses_verified": true
+      },
+      "key_recovery_complexity": {
+        "w_wk_bits": 21,
+        "weak_key_class_log2": 107,
+        "k_outer_bytes": 16,
+        "k_outer_unknown_bits": 107,
+        "c_in_bits": 0.0,
+        "c_out_bits": 0.0,
+        "c_eff_bits": 0.0,
+        "a_P": 5,
+        "a_C": 8,
+        "required_D_per_key_log2": 70.2127,
+        "within_64bit_codebook": false,
+        "sieve_time_log2": null,
+        "exhaustive_wk_time_log2": 107.0,
+        "sub_exhaustive_over_weak_key_class": false,
+        "achieves_T_lt_80": false,
+        "achieves_T_lt_KHK_123_17": true,
+        "memory_bitmap_log2_bytes": null
+      }
+    },
+    {
+      "label": "23r_0_23_dMK1",
+      "placement": [
+        0,
+        23
+      ],
+      "outer_rounds": {
+        "top": 0,
+        "bottom": 9
+      },
+      "R_id": 23,
+      "dMK_active": {
+        "1": "0x80"
+      },
+      "linearized_subkeys": [
+        1,
+        5,
+        91
+      ],
+      "linearized_MK_bytes": [
+        1,
+        5,
+        14
+      ],
+      "weak_key_conditions": [
+        "(MK[1] + 0x6d) & 0x7f == 0",
+        "(MK[5] + 0x06) & 0x7f == 0",
+        "(MK[14] + 0x69) & 0x7f == 0"
+      ],
+      "Delta_in": [
+        "0x00",
+        "0x80",
+        "0x43",
+        "0xaa",
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x00"
+      ],
+      "Delta_out": [
+        "0x43",
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x80"
+      ],
+      "concrete_cpsat_proof": {
+        "status": "INFEASIBLE",
+        "seconds": 0.143
+      },
+      "reduced_sat_sanity_check": {
+        "R_reduced": 19,
+        "concrete_1byte_status": "OPTIMAL",
+        "concrete_1byte_seconds": 1.095,
+        "lm_reachable_dout_status": "OPTIMAL",
+        "lm_orig_dout_status": "OPTIMAL",
+        "independently_verified": true
+      },
+      "c11_2p27_verification": {
+        "r_start": 0,
+        "R_id": 23,
+        "M_keys": 1024,
+        "N_per_key": 131072,
+        "total_pairs": 134217728,
+        "hits": 0,
+        "seconds": 4.6703
+      },
+      "outer_round_5000_audit": {
+        "trials": 5000,
+        "mismatches": 0,
+        "p_zero_bytes": [
+          0,
+          4,
+          5,
+          6,
+          7
+        ],
+        "p_active_bytes": [
+          1,
+          2,
+          3
+        ],
+        "c_zero_bytes": [],
+        "c_active_bytes": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "free_p_filter_bits": 40,
+        "free_c_filter_bits": 0,
+        "K_top": [],
+        "K_bot": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "K_outer": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "all_dependency_witnesses_verified": true
+      },
+      "key_recovery_complexity": {
+        "w_wk_bits": 21,
+        "weak_key_class_log2": 107,
+        "k_outer_bytes": 16,
+        "k_outer_unknown_bits": 107,
+        "c_in_bits": 0.0,
+        "c_out_bits": 0.0,
+        "c_eff_bits": 0.0,
+        "a_P": 3,
+        "a_C": 8,
+        "required_D_per_key_log2": 70.2127,
+        "within_64bit_codebook": false,
+        "sieve_time_log2": null,
+        "exhaustive_wk_time_log2": 107.0,
+        "sub_exhaustive_over_weak_key_class": false,
+        "achieves_T_lt_80": false,
+        "achieves_T_lt_KHK_123_17": true,
+        "memory_bitmap_log2_bytes": null
+      }
+    },
+    {
+      "label": "24r_4_28_dMK10_pareto6lin",
+      "placement": [
+        4,
+        28
+      ],
+      "outer_rounds": {
+        "top": 4,
+        "bottom": 4
+      },
+      "R_id": 24,
+      "dMK_active": {
+        "10": "0x80"
+      },
+      "linearized_subkeys": [
+        19,
+        23,
+        99,
+        103,
+        107,
+        109
+      ],
+      "linearized_MK_bytes": [
+        1,
+        2,
+        5,
+        6,
+        13,
+        15
+      ],
+      "weak_key_conditions": [
+        "(MK[2] + 0x4a) & 0x7f == 0",
+        "(MK[6] + 0x1c) & 0x7f == 0",
+        "(MK[5] + 0x12) & 0x7f == 0",
+        "(MK[1] + 0x01) & 0x7f == 0",
+        "(MK[13] + 0x08) & 0x7f == 0",
+        "(MK[15] + 0x22) & 0x7f == 0"
+      ],
+      "Delta_in": [
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x80",
+        "0x43",
+        "0x2a"
+      ],
+      "Delta_out": [
+        "0x80",
+        "0x00",
+        "0x00",
+        "0x80",
+        "0x43",
+        "0x00",
+        "0x00",
+        "0x00"
+      ],
+      "concrete_cpsat_proof": {
+        "status": "INFEASIBLE",
+        "seconds": 0.142
+      },
+      "reduced_sat_sanity_check": {
+        "R_reduced": 20,
+        "concrete_1byte_status": "OPTIMAL",
+        "concrete_1byte_seconds": 0.477,
+        "lm_reachable_dout_status": "OPTIMAL",
+        "lm_orig_dout_status": "OPTIMAL",
+        "independently_verified": true
+      },
+      "c11_2p27_verification": {
+        "r_start": 4,
+        "R_id": 24,
+        "M_keys": 1024,
+        "N_per_key": 131072,
+        "total_pairs": 134217728,
+        "hits": 0,
+        "seconds": 4.9062
+      },
+      "outer_round_5000_audit": {
+        "trials": 5000,
+        "mismatches": 0,
+        "p_zero_bytes": [
+          0
+        ],
+        "p_active_bytes": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "c_zero_bytes": [],
+        "c_active_bytes": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "free_p_filter_bits": 8,
+        "free_c_filter_bits": 0,
+        "K_top": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "K_bot": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "K_outer": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "all_dependency_witnesses_verified": true
+      },
+      "key_recovery_complexity": {
+        "w_wk_bits": 42,
+        "weak_key_class_log2": 86,
+        "k_outer_bytes": 16,
+        "k_outer_unknown_bits": 86,
+        "c_in_bits": 0.0,
+        "c_out_bits": 0.0,
+        "c_eff_bits": 0.0,
+        "a_P": 7,
+        "a_C": 8,
+        "required_D_per_key_log2": 69.8975,
+        "within_64bit_codebook": false,
+        "sieve_time_log2": null,
+        "exhaustive_wk_time_log2": 86.0,
+        "sub_exhaustive_over_weak_key_class": false,
+        "achieves_T_lt_80": false,
+        "achieves_T_lt_KHK_123_17": true,
+        "memory_bitmap_log2_bytes": null
+      }
+    },
+    {
+      "label": "22r_0_22_dMK0_0lin",
+      "placement": [
+        0,
+        22
+      ],
+      "outer_rounds": {
+        "top": 0,
+        "bottom": 10
+      },
+      "R_id": 22,
+      "dMK_active": {
+        "0": "0x80"
+      },
+      "linearized_subkeys": [],
+      "linearized_MK_bytes": [],
+      "weak_key_conditions": [],
+      "Delta_in": [
+        "0x00",
+        "0x80",
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x00"
+      ],
+      "Delta_out": [
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x80",
+        "0x00",
+        "0x00",
+        "0x00"
+      ],
+      "concrete_cpsat_proof": {
+        "status": "INFEASIBLE",
+        "seconds": 0.139
+      },
+      "reduced_sat_sanity_check": {
+        "R_reduced": 18,
+        "concrete_1byte_status": "OPTIMAL",
+        "concrete_1byte_seconds": 0.497,
+        "lm_reachable_dout_status": "OPTIMAL",
+        "lm_orig_dout_status": "OPTIMAL",
+        "independently_verified": true
+      },
+      "c11_2p27_verification": {
+        "r_start": 0,
+        "R_id": 22,
+        "M_keys": 1024,
+        "N_per_key": 131072,
+        "total_pairs": 134217728,
+        "hits": 0,
+        "seconds": 4.3831
+      },
+      "outer_round_5000_audit": {
+        "trials": 5000,
+        "mismatches": 0,
+        "p_zero_bytes": [
+          0,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "p_active_bytes": [
+          1
+        ],
+        "c_zero_bytes": [],
+        "c_active_bytes": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "free_p_filter_bits": 56,
+        "free_c_filter_bits": 0,
+        "K_top": [],
+        "K_bot": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "K_outer": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "all_dependency_witnesses_verified": true
+      },
+      "key_recovery_complexity": {
+        "w_wk_bits": 0,
+        "weak_key_class_log2": 128,
+        "k_outer_bytes": 16,
+        "k_outer_unknown_bits": 128,
+        "c_in_bits": 0.0,
+        "c_out_bits": 0.0,
+        "c_eff_bits": 0.0,
+        "a_P": 1,
+        "a_C": 8,
+        "required_D_per_key_log2": 70.4712,
+        "within_64bit_codebook": false,
+        "sieve_time_log2": null,
+        "exhaustive_wk_time_log2": 128.0,
+        "sub_exhaustive_over_weak_key_class": false,
+        "achieves_T_lt_80": false,
+        "achieves_T_lt_KHK_123_17": false,
+        "memory_bitmap_log2_bytes": null
+      }
+    },
+    {
+      "label": "22r_6_28_dMK14_2lin",
+      "placement": [
+        6,
+        28
+      ],
+      "outer_rounds": {
+        "top": 6,
+        "bottom": 4
+      },
+      "R_id": 22,
+      "dMK_active": {
+        "14": "0x80"
+      },
+      "linearized_subkeys": [
+        27,
+        31
+      ],
+      "linearized_MK_bytes": [
+        10,
+        14
+      ],
+      "weak_key_conditions": [
+        "(MK[10] + 0x79) & 0x7f == 0",
+        "(MK[14] + 0x37) & 0x7f == 0"
+      ],
+      "Delta_in": [
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x80",
+        "0xc3",
+        "0x69"
+      ],
+      "Delta_out": [
+        "0x00",
+        "0x00",
+        "0x80",
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x00"
+      ],
+      "concrete_cpsat_proof": {
+        "status": "INFEASIBLE",
+        "seconds": 0.137
+      },
+      "reduced_sat_sanity_check": {
+        "R_reduced": 18,
+        "concrete_1byte_status": "OPTIMAL",
+        "concrete_1byte_seconds": 0.568,
+        "lm_reachable_dout_status": "OPTIMAL",
+        "lm_orig_dout_status": "OPTIMAL",
+        "independently_verified": true
+      },
+      "c11_2p27_verification": {
+        "r_start": 6,
+        "R_id": 22,
+        "M_keys": 1024,
+        "N_per_key": 131072,
+        "total_pairs": 134217728,
+        "hits": 0,
+        "seconds": 5.5238
+      },
+      "outer_round_5000_audit": {
+        "trials": 5000,
+        "mismatches": 0,
+        "p_zero_bytes": [],
+        "p_active_bytes": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "c_zero_bytes": [
+          2,
+          4
+        ],
+        "c_active_bytes": [
+          0,
+          1,
+          3,
+          5,
+          6,
+          7
+        ],
+        "free_p_filter_bits": 0,
+        "free_c_filter_bits": 16,
+        "K_top": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "K_bot": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "K_outer": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "all_dependency_witnesses_verified": true
+      },
+      "key_recovery_complexity": {
+        "w_wk_bits": 14,
+        "weak_key_class_log2": 114,
+        "k_outer_bytes": 16,
+        "k_outer_unknown_bits": 114,
+        "c_in_bits": 0.0,
+        "c_out_bits": 0.0,
+        "c_eff_bits": 0.0,
+        "a_P": 8,
+        "a_C": 6,
+        "required_D_per_key_log2": 70.3041,
+        "within_64bit_codebook": false,
+        "sieve_time_log2": null,
+        "exhaustive_wk_time_log2": 114.0,
+        "sub_exhaustive_over_weak_key_class": false,
+        "achieves_T_lt_80": false,
+        "achieves_T_lt_KHK_123_17": true,
+        "memory_bitmap_log2_bytes": null
+      }
+    },
+    {
+      "label": "20r_7_27_dMK0_trunc8",
+      "placement": [
+        7,
+        27
+      ],
+      "outer_rounds": {
+        "top": 7,
+        "bottom": 5
+      },
+      "R_id": 20,
+      "dMK_active": {
+        "0": "0x80"
+      },
+      "linearized_subkeys": [
+        31,
+        35,
+        41,
+        107
+      ],
+      "linearized_MK_bytes": [
+        1,
+        13,
+        14,
+        15
+      ],
+      "weak_key_conditions": [
+        "(MK[14] + 0x37) & 0x7f == 0",
+        "(MK[1] + 0x0b) & 0x7f == 0",
+        "(MK[15] + 0x54) & 0x7f == 0",
+        "(MK[13] + 0x08) & 0x7f == 0"
+      ],
+      "Delta_in": [
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x80",
+        "nz",
+        "0x04",
+        "0x1a"
+      ],
+      "Delta_out": [
+        "0x43",
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x80"
+      ],
+      "concrete_cpsat_proof": {
+        "status": "INFEASIBLE",
+        "seconds": 0.417
+      },
+      "reduced_sat_sanity_check": {
+        "R_reduced": 16,
+        "concrete_1byte_status": "OPTIMAL",
+        "concrete_1byte_seconds": 0.359,
+        "lm_reachable_dout_status": "OPTIMAL",
+        "lm_orig_dout_status": "OPTIMAL",
+        "independently_verified": true
+      },
+      "c11_2p27_verification": {
+        "r_start": 7,
+        "R_id": 20,
+        "M_keys": 1024,
+        "N_per_key": 131072,
+        "total_pairs": 134217728,
+        "hits": 0,
+        "seconds": 6.9887
+      },
+      "outer_round_5000_audit": {
+        "trials": 5000,
+        "mismatches": 0,
+        "p_zero_bytes": [],
+        "p_active_bytes": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "c_zero_bytes": [],
+        "c_active_bytes": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "free_p_filter_bits": 0,
+        "free_c_filter_bits": 0,
+        "K_top": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "K_bot": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "K_outer": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "all_dependency_witnesses_verified": true
+      },
+      "key_recovery_complexity": {
+        "w_wk_bits": 28,
+        "weak_key_class_log2": 100,
+        "k_outer_bytes": 16,
+        "k_outer_unknown_bits": 100,
+        "c_in_bits": 7.9944,
+        "c_out_bits": 0.0,
+        "c_eff_bits": 7.9944,
+        "a_P": 8,
+        "a_C": 8,
+        "required_D_per_key_log2": 62.1207,
+        "within_64bit_codebook": true,
+        "sieve_time_log2": 106.1151,
+        "exhaustive_wk_time_log2": 100.0,
+        "sub_exhaustive_over_weak_key_class": false,
+        "achieves_T_lt_80": false,
+        "achieves_T_lt_KHK_123_17": true,
+        "memory_bitmap_log2_bytes": 97
+      }
+    },
+    {
+      "label": "19r_2_21_dMK0_trunc15",
+      "placement": [
+        2,
+        21
+      ],
+      "outer_rounds": {
+        "top": 2,
+        "bottom": 11
+      },
+      "R_id": 19,
+      "dMK_active": {
+        "0": "0x80"
+      },
+      "linearized_subkeys": [
+        9,
+        13
+      ],
+      "linearized_MK_bytes": [
+        9,
+        13
+      ],
+      "weak_key_conditions": [
+        "(MK[9] + 0x30) & 0x7f == 0",
+        "(MK[13] + 0x33) & 0x7f == 0"
+      ],
+      "Delta_in": [
+        "0x00",
+        "0x80",
+        "0x43",
+        "0x2a",
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x00"
+      ],
+      "Delta_out": [
+        "0x00",
+        "0x00",
+        "0x80",
+        "nz",
+        "nz",
+        "0x5e",
+        "0x80",
+        "0x00"
+      ],
+      "concrete_cpsat_proof": {
+        "status": "INFEASIBLE",
+        "seconds": 0.203
+      },
+      "reduced_sat_sanity_check": {
+        "R_reduced": 15,
+        "concrete_1byte_status": "OPTIMAL",
+        "concrete_1byte_seconds": 0.511,
+        "lm_reachable_dout_status": "OPTIMAL",
+        "lm_orig_dout_status": "INFEASIBLE",
+        "independently_verified": true
+      },
+      "c11_2p27_verification": {
+        "r_start": 2,
+        "R_id": 19,
+        "M_keys": 1024,
+        "N_per_key": 131072,
+        "total_pairs": 134217728,
+        "hits": 0,
+        "seconds": 7.0812
+      },
+      "outer_round_5000_audit": {
+        "trials": 5000,
+        "mismatches": 0,
+        "p_zero_bytes": [
+          4,
+          5,
+          6
+        ],
+        "p_active_bytes": [
+          0,
+          1,
+          2,
+          3,
+          7
+        ],
+        "c_zero_bytes": [],
+        "c_active_bytes": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "free_p_filter_bits": 24,
+        "free_c_filter_bits": 0,
+        "K_top": [
+          0,
+          1,
+          3,
+          4,
+          5,
+          6,
+          12,
+          13,
+          14,
+          15
+        ],
+        "K_bot": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "K_outer": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "all_dependency_witnesses_verified": true
+      },
+      "key_recovery_complexity": {
+        "w_wk_bits": 14,
+        "weak_key_class_log2": 114,
+        "k_outer_bytes": 16,
+        "k_outer_unknown_bits": 114,
+        "c_in_bits": 0.0,
+        "c_out_bits": 15.9887,
+        "c_eff_bits": 15.9887,
+        "a_P": 5,
+        "a_C": 8,
+        "required_D_per_key_log2": 54.3154,
+        "within_64bit_codebook": true,
+        "sieve_time_log2": 120.3041,
+        "exhaustive_wk_time_log2": 114.0,
+        "sub_exhaustive_over_weak_key_class": false,
+        "achieves_T_lt_80": false,
+        "achieves_T_lt_KHK_123_17": true,
+        "memory_bitmap_log2_bytes": 111
+      }
+    },
+    {
+      "label": "18r_4_22_dMK0_trunc23",
+      "placement": [
+        4,
+        22
+      ],
+      "outer_rounds": {
+        "top": 4,
+        "bottom": 10
+      },
+      "R_id": 18,
+      "dMK_active": {
+        "0": "0x80"
+      },
+      "linearized_subkeys": [
+        19
+      ],
+      "linearized_MK_bytes": [
+        2
+      ],
+      "weak_key_conditions": [
+        "(MK[2] + 0x4a) & 0x7f == 0"
+      ],
+      "Delta_in": [
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x80",
+        "0x80",
+        "nz",
+        "nz",
+        "nz"
+      ],
+      "Delta_out": [
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x00",
+        "0x80",
+        "0x00",
+        "0x00",
+        "0x00"
+      ],
+      "concrete_cpsat_proof": {
+        "status": "INFEASIBLE",
+        "seconds": 0.508
+      },
+      "reduced_sat_sanity_check": {
+        "R_reduced": 14,
+        "concrete_1byte_status": "OPTIMAL",
+        "concrete_1byte_seconds": 2.081,
+        "lm_reachable_dout_status": "OPTIMAL",
+        "lm_orig_dout_status": "OPTIMAL",
+        "independently_verified": true
+      },
+      "c11_2p27_verification": {
+        "r_start": 4,
+        "R_id": 18,
+        "M_keys": 1024,
+        "N_per_key": 131072,
+        "total_pairs": 134217728,
+        "hits": 0,
+        "seconds": 6.2732
+      },
+      "outer_round_5000_audit": {
+        "trials": 5000,
+        "mismatches": 0,
+        "p_zero_bytes": [],
+        "p_active_bytes": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "c_zero_bytes": [],
+        "c_active_bytes": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "free_p_filter_bits": 0,
+        "free_c_filter_bits": 0,
+        "K_top": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "K_bot": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "K_outer": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "all_dependency_witnesses_verified": true
+      },
+      "key_recovery_complexity": {
+        "w_wk_bits": 7,
+        "weak_key_class_log2": 121,
+        "k_outer_bytes": 16,
+        "k_outer_unknown_bits": 121,
+        "c_in_bits": 23.9831,
+        "c_out_bits": 0.0,
+        "c_eff_bits": 23.9831,
+        "a_P": 8,
+        "a_C": 8,
+        "required_D_per_key_log2": 46.407,
+        "within_64bit_codebook": true,
+        "sieve_time_log2": 127.3901,
+        "exhaustive_wk_time_log2": 121.0,
+        "sub_exhaustive_over_weak_key_class": false,
+        "achieves_T_lt_80": false,
+        "achieves_T_lt_KHK_123_17": true,
+        "memory_bitmap_log2_bytes": 118
+      }
+    }
+  ],
+  "elapsed_seconds": 313.61
+}

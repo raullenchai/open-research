@@ -1,0 +1,913 @@
+{
+  "benchmark": "HIGHT Contiguous Whitened [0, R) Live < 5.0 MB Streaming 128-bit Parameter Reconstruction",
+  "cipher_equivalence": {
+    "official_kats_checked": 3,
+    "random_blocks_per_round": 500,
+    "rounds_checked": [
+      16,
+      20,
+      32
+    ],
+    "status": "passed"
+  },
+  "zero_cheating_isolation": {
+    "solver_entry_offset": 66474,
+    "oracle_section_offset": 71222,
+    "secret_mk_offset": 71374,
+    "secret_sk_offset": 71409,
+    "solver_mentions_secret_arrays": false,
+    "status": "verified"
+  },
+  "weak_key_classes": {
+    "e0_top_valid_combinations": 7168,
+    "r16_e1_valid_combinations": 15360,
+    "r16_weak_key_bits": 106.7142,
+    "r20_e1_valid_combinations": 4,
+    "r20_weak_key_bits": 110.8074
+  },
+  "local_environment": {
+    "host": "anonymized-10core-arm64",
+    "machine": "arm64",
+    "ncpu": 10
+  },
+  "local_standalone_c_rss_r16": {
+    "R": 16,
+    "solved": 1,
+    "exact": 1,
+    "hash_buffer_bytes": 4718592,
+    "standalone_c_peak_rss_bytes": 10829824,
+    "total_seconds": 20.7881
+  },
+  "local_r16_10keys": {
+    "R": 16,
+    "interval": "[0, 16) with WK0 before r=0 and WK1 after r=15 (no final swap)",
+    "threads": 10,
+    "num_keys": 10,
+    "exact_matches": 10,
+    "target_quartets": 31,
+    "max_structs": 1600,
+    "hash_buffer_bytes": 4718592,
+    "hash_buffer_mb": 4.5,
+    "wall_total_seconds": 65.776,
+    "mean_seconds_per_key": 6.5776,
+    "mean_oracle_total_calls": 52691045.6,
+    "mean_oracle_log2_calls": 25.6511,
+    "trials": [
+      {
+        "trial": 0,
+        "secret_mk_hex": "b19f05a3e77804a3f212aa5db92622aa",
+        "recovered_mk_hex": "b19f05a3e77804a3f212aa5db92622aa",
+        "solved": 1,
+        "exact_128bit_match": true,
+        "structs_processed": 52,
+        "quartets_collected": 32,
+        "hash_buffer_bytes": 4718592,
+        "hash_buffer_mb": 4.5,
+        "num_groups": 1,
+        "threads_per_group": 10,
+        "k_shifts": 5,
+        "oracle_enc_calls_by_key": [
+          3407874,
+          3407872,
+          0,
+          32
+        ],
+        "oracle_dec_calls_by_key": [
+          0,
+          32,
+          17039360,
+          17039360
+        ],
+        "oracle_total_calls": 40894530,
+        "oracle_log2_calls": 25.2854,
+        "candidate_tuples_checked": 1022,
+        "collect_seconds": 0.5475,
+        "solve_seconds": 1.0795,
+        "total_seconds": 1.627
+      },
+      {
+        "trial": 1,
+        "secret_mk_hex": "b194da206745c08359b2665e28f267db",
+        "recovered_mk_hex": "b194da206745c08359b2665e28f267db",
+        "solved": 1,
+        "exact_128bit_match": true,
+        "structs_processed": 29,
+        "quartets_collected": 35,
+        "hash_buffer_bytes": 4718592,
+        "hash_buffer_mb": 4.5,
+        "num_groups": 1,
+        "threads_per_group": 10,
+        "k_shifts": 5,
+        "oracle_enc_calls_by_key": [
+          1900546,
+          1900544,
+          0,
+          35
+        ],
+        "oracle_dec_calls_by_key": [
+          0,
+          35,
+          9502720,
+          9502720
+        ],
+        "oracle_total_calls": 22806600,
+        "oracle_log2_calls": 24.4429,
+        "candidate_tuples_checked": 178,
+        "collect_seconds": 0.32,
+        "solve_seconds": 3.2042,
+        "total_seconds": 3.5242
+      },
+      {
+        "trial": 2,
+        "secret_mk_hex": "c9b5c322da86e8088cef00dd39ee9d5d",
+        "recovered_mk_hex": "c9b5c322da86e8088cef00dd39ee9d5d",
+        "solved": 1,
+        "exact_128bit_match": true,
+        "structs_processed": 40,
+        "quartets_collected": 32,
+        "hash_buffer_bytes": 4718592,
+        "hash_buffer_mb": 4.5,
+        "num_groups": 1,
+        "threads_per_group": 10,
+        "k_shifts": 5,
+        "oracle_enc_calls_by_key": [
+          2621442,
+          2621440,
+          0,
+          32
+        ],
+        "oracle_dec_calls_by_key": [
+          0,
+          32,
+          13107200,
+          13107200
+        ],
+        "oracle_total_calls": 31457346,
+        "oracle_log2_calls": 24.9069,
+        "candidate_tuples_checked": 312,
+        "collect_seconds": 0.4095,
+        "solve_seconds": 3.156,
+        "total_seconds": 3.5655
+      },
+      {
+        "trial": 3,
+        "secret_mk_hex": "315224e16c75cfa32d47d9dcd763d3a0",
+        "recovered_mk_hex": "315224e16c75cfa32d47d9dcd763d3a0",
+        "solved": 1,
+        "exact_128bit_match": true,
+        "structs_processed": 35,
+        "quartets_collected": 37,
+        "hash_buffer_bytes": 4718592,
+        "hash_buffer_mb": 4.5,
+        "num_groups": 1,
+        "threads_per_group": 10,
+        "k_shifts": 5,
+        "oracle_enc_calls_by_key": [
+          2293762,
+          2293760,
+          0,
+          37
+        ],
+        "oracle_dec_calls_by_key": [
+          0,
+          37,
+          11468800,
+          11468800
+        ],
+        "oracle_total_calls": 27525196,
+        "oracle_log2_calls": 24.7142,
+        "candidate_tuples_checked": 248,
+        "collect_seconds": 0.3522,
+        "solve_seconds": 4.5493,
+        "total_seconds": 4.9016
+      },
+      {
+        "trial": 4,
+        "secret_mk_hex": "b13b91886d68248317f7e05f583675f1",
+        "recovered_mk_hex": "b13b91886d68248317f7e05f583675f1",
+        "solved": 1,
+        "exact_128bit_match": true,
+        "structs_processed": 98,
+        "quartets_collected": 34,
+        "hash_buffer_bytes": 4718592,
+        "hash_buffer_mb": 4.5,
+        "num_groups": 1,
+        "threads_per_group": 10,
+        "k_shifts": 5,
+        "oracle_enc_calls_by_key": [
+          6422530,
+          6422528,
+          0,
+          34
+        ],
+        "oracle_dec_calls_by_key": [
+          0,
+          34,
+          32112640,
+          32112640
+        ],
+        "oracle_total_calls": 77070406,
+        "oracle_log2_calls": 26.1997,
+        "candidate_tuples_checked": 232,
+        "collect_seconds": 1.0918,
+        "solve_seconds": 3.0575,
+        "total_seconds": 4.1493
+      },
+      {
+        "trial": 5,
+        "secret_mk_hex": "c96d03006715882395c9cf04e7cfb3ac",
+        "recovered_mk_hex": "c96d03006715882395c9cf04e7cfb3ac",
+        "solved": 1,
+        "exact_128bit_match": true,
+        "structs_processed": 140,
+        "quartets_collected": 38,
+        "hash_buffer_bytes": 4718592,
+        "hash_buffer_mb": 4.5,
+        "num_groups": 1,
+        "threads_per_group": 10,
+        "k_shifts": 5,
+        "oracle_enc_calls_by_key": [
+          9175042,
+          9175040,
+          0,
+          70
+        ],
+        "oracle_dec_calls_by_key": [
+          0,
+          70,
+          45875200,
+          45875200
+        ],
+        "oracle_total_calls": 110100622,
+        "oracle_log2_calls": 26.7142,
+        "candidate_tuples_checked": 40,
+        "collect_seconds": 1.3745,
+        "solve_seconds": 33.2968,
+        "total_seconds": 34.6714
+      },
+      {
+        "trial": 6,
+        "secret_mk_hex": "49376769dc0f34a8e4cb6a83392f2e1e",
+        "recovered_mk_hex": "49376769dc0f34a8e4cb6a83392f2e1e",
+        "solved": 1,
+        "exact_128bit_match": true,
+        "structs_processed": 17,
+        "quartets_collected": 35,
+        "hash_buffer_bytes": 4718592,
+        "hash_buffer_mb": 4.5,
+        "num_groups": 1,
+        "threads_per_group": 10,
+        "k_shifts": 5,
+        "oracle_enc_calls_by_key": [
+          1114114,
+          1114112,
+          0,
+          35
+        ],
+        "oracle_dec_calls_by_key": [
+          0,
+          35,
+          5570560,
+          5570560
+        ],
+        "oracle_total_calls": 13369416,
+        "oracle_log2_calls": 23.6724,
+        "candidate_tuples_checked": 2,
+        "collect_seconds": 0.1773,
+        "solve_seconds": 0.7521,
+        "total_seconds": 0.9294
+      },
+      {
+        "trial": 7,
+        "secret_mk_hex": "49b47e2d5c061128f1fcd25f8816bc63",
+        "recovered_mk_hex": "49b47e2d5c061128f1fcd25f8816bc63",
+        "solved": 1,
+        "exact_128bit_match": true,
+        "structs_processed": 49,
+        "quartets_collected": 33,
+        "hash_buffer_bytes": 4718592,
+        "hash_buffer_mb": 4.5,
+        "num_groups": 1,
+        "threads_per_group": 10,
+        "k_shifts": 5,
+        "oracle_enc_calls_by_key": [
+          3211266,
+          3211264,
+          0,
+          33
+        ],
+        "oracle_dec_calls_by_key": [
+          0,
+          33,
+          16056320,
+          16056320
+        ],
+        "oracle_total_calls": 38535236,
+        "oracle_log2_calls": 25.1997,
+        "candidate_tuples_checked": 228,
+        "collect_seconds": 0.462,
+        "solve_seconds": 0.869,
+        "total_seconds": 1.331
+      },
+      {
+        "trial": 8,
+        "secret_mk_hex": "31a9bf406b726e03e3318cdbe805b8a1",
+        "recovered_mk_hex": "31a9bf406b726e03e3318cdbe805b8a1",
+        "solved": 1,
+        "exact_128bit_match": true,
+        "structs_processed": 68,
+        "quartets_collected": 32,
+        "hash_buffer_bytes": 4718592,
+        "hash_buffer_mb": 4.5,
+        "num_groups": 1,
+        "threads_per_group": 10,
+        "k_shifts": 5,
+        "oracle_enc_calls_by_key": [
+          4456450,
+          4456448,
+          0,
+          64
+        ],
+        "oracle_dec_calls_by_key": [
+          0,
+          64,
+          22282240,
+          22282240
+        ],
+        "oracle_total_calls": 53477506,
+        "oracle_log2_calls": 25.6724,
+        "candidate_tuples_checked": 38,
+        "collect_seconds": 0.6501,
+        "solve_seconds": 2.0084,
+        "total_seconds": 2.6585
+      },
+      {
+        "trial": 9,
+        "secret_mk_hex": "31dd3f60e97886087e668703268f476d",
+        "recovered_mk_hex": "31dd3f60e97886087e668703268f476d",
+        "solved": 1,
+        "exact_128bit_match": true,
+        "structs_processed": 142,
+        "quartets_collected": 31,
+        "hash_buffer_bytes": 4718592,
+        "hash_buffer_mb": 4.5,
+        "num_groups": 1,
+        "threads_per_group": 10,
+        "k_shifts": 5,
+        "oracle_enc_calls_by_key": [
+          9306114,
+          9306112,
+          0,
+          126
+        ],
+        "oracle_dec_calls_by_key": [
+          0,
+          126,
+          46530560,
+          46530560
+        ],
+        "oracle_total_calls": 111673598,
+        "oracle_log2_calls": 26.7347,
+        "candidate_tuples_checked": 4,
+        "collect_seconds": 1.3238,
+        "solve_seconds": 7.0927,
+        "total_seconds": 8.4165
+      }
+    ]
+  },
+  "m3_ultra_environment": {
+    "host": "anonymized-28core-arm64",
+    "machine": "arm64",
+    "ncpu": 28
+  },
+  "m3_ultra_standalone_c_rss_r20": {
+    "R": 20,
+    "solved": 1,
+    "exact": 1,
+    "hash_buffer_bytes": 5111808,
+    "standalone_c_peak_rss_bytes": 14598144,
+    "total_seconds": 24.851
+  },
+  "m3_ultra_standalone_c_rss_r16": {
+    "R": 16,
+    "solved": 1,
+    "exact": 1,
+    "hash_buffer_bytes": 4718592,
+    "standalone_c_peak_rss_bytes": 19251200,
+    "total_seconds": 11.3119
+  },
+  "m3_ultra_r20_5keys": {
+    "R": 20,
+    "interval": "[0, 20) with WK0 before r=0 and WK1 after r=19 (no final swap)",
+    "threads": 28,
+    "num_keys": 5,
+    "exact_matches": 5,
+    "target_quartets": 7,
+    "max_structs": 16000,
+    "hash_buffer_bytes": 5111808,
+    "hash_buffer_mb": 4.875,
+    "wall_total_seconds": 97.5086,
+    "mean_seconds_per_key": 19.5017,
+    "mean_oracle_total_calls": 1766536003.6,
+    "mean_oracle_log2_calls": 30.7183,
+    "trials": [
+      {
+        "trial": 0,
+        "secret_mk_hex": "b19f0543e77804faf212aa4db92622aa",
+        "recovered_mk_hex": "b19f0543e77804faf212aa4db92622aa",
+        "solved": 1,
+        "exact_128bit_match": true,
+        "structs_processed": 4020,
+        "quartets_collected": 7,
+        "hash_buffer_bytes": 5111808,
+        "hash_buffer_mb": 4.875,
+        "num_groups": 2,
+        "threads_per_group": 14,
+        "k_shifts": 3,
+        "oracle_enc_calls_by_key": [
+          263454722,
+          263454720,
+          0,
+          7
+        ],
+        "oracle_dec_calls_by_key": [
+          0,
+          7,
+          790364160,
+          790364160
+        ],
+        "oracle_total_calls": 2107637776,
+        "oracle_log2_calls": 30.973,
+        "candidate_tuples_checked": 508,
+        "collect_seconds": 14.6687,
+        "solve_seconds": 5.904,
+        "total_seconds": 20.5727
+      },
+      {
+        "trial": 1,
+        "secret_mk_hex": "4972e2946d39c47ac0f259b2a88ef0f2",
+        "recovered_mk_hex": "4972e2946d39c47ac0f259b2a88ef0f2",
+        "solved": 1,
+        "exact_128bit_match": true,
+        "structs_processed": 3661,
+        "quartets_collected": 7,
+        "hash_buffer_bytes": 5111808,
+        "hash_buffer_mb": 4.875,
+        "num_groups": 2,
+        "threads_per_group": 14,
+        "k_shifts": 3,
+        "oracle_enc_calls_by_key": [
+          239927298,
+          239927296,
+          0,
+          7
+        ],
+        "oracle_dec_calls_by_key": [
+          0,
+          7,
+          719781888,
+          719781888
+        ],
+        "oracle_total_calls": 1919418384,
+        "oracle_log2_calls": 30.838,
+        "candidate_tuples_checked": 678,
+        "collect_seconds": 12.8983,
+        "solve_seconds": 8.4561,
+        "total_seconds": 21.3544
+      },
+      {
+        "trial": 2,
+        "secret_mk_hex": "49328d89d7b5c37a8e86e84d99ef00ca",
+        "recovered_mk_hex": "49328d89d7b5c37a8e86e84d99ef00ca",
+        "solved": 1,
+        "exact_128bit_match": true,
+        "structs_processed": 967,
+        "quartets_collected": 7,
+        "hash_buffer_bytes": 5111808,
+        "hash_buffer_mb": 4.875,
+        "num_groups": 2,
+        "threads_per_group": 14,
+        "k_shifts": 3,
+        "oracle_enc_calls_by_key": [
+          63373314,
+          63373312,
+          0,
+          7
+        ],
+        "oracle_dec_calls_by_key": [
+          0,
+          7,
+          190119936,
+          190119936
+        ],
+        "oracle_total_calls": 506986512,
+        "oracle_log2_calls": 28.9174,
+        "candidate_tuples_checked": 1034,
+        "collect_seconds": 3.3,
+        "solve_seconds": 6.091,
+        "total_seconds": 9.391
+      },
+      {
+        "trial": 3,
+        "secret_mk_hex": "493d3822d95224fa7e75cfa86647d9e7",
+        "recovered_mk_hex": "493d3822d95224fa7e75cfa86647d9e7",
+        "solved": 1,
+        "exact_128bit_match": true,
+        "structs_processed": 5161,
+        "quartets_collected": 7,
+        "hash_buffer_bytes": 5111808,
+        "hash_buffer_mb": 4.875,
+        "num_groups": 2,
+        "threads_per_group": 14,
+        "k_shifts": 3,
+        "oracle_enc_calls_by_key": [
+          338231298,
+          338231296,
+          0,
+          7
+        ],
+        "oracle_dec_calls_by_key": [
+          0,
+          7,
+          1014693888,
+          1014693888
+        ],
+        "oracle_total_calls": 2705850384,
+        "oracle_log2_calls": 31.3334,
+        "candidate_tuples_checked": 894,
+        "collect_seconds": 18.0233,
+        "solve_seconds": 3.8942,
+        "total_seconds": 21.9175
+      },
+      {
+        "trial": 4,
+        "secret_mk_hex": "4921c2d657263b7a874e68243717f7e0",
+        "recovered_mk_hex": "4921c2d657263b7a874e68243717f7e0",
+        "solved": 1,
+        "exact_128bit_match": true,
+        "structs_processed": 3038,
+        "quartets_collected": 8,
+        "hash_buffer_bytes": 5111808,
+        "hash_buffer_mb": 4.875,
+        "num_groups": 2,
+        "threads_per_group": 14,
+        "k_shifts": 3,
+        "oracle_enc_calls_by_key": [
+          199098370,
+          199098368,
+          0,
+          8
+        ],
+        "oracle_dec_calls_by_key": [
+          0,
+          8,
+          597295104,
+          597295104
+        ],
+        "oracle_total_calls": 1592786962,
+        "oracle_log2_calls": 30.5689,
+        "candidate_tuples_checked": 4312,
+        "collect_seconds": 10.9637,
+        "solve_seconds": 13.3089,
+        "total_seconds": 24.2726
+      }
+    ]
+  },
+  "m3_ultra_r16_10keys": {
+    "R": 16,
+    "interval": "[0, 16) with WK0 before r=0 and WK1 after r=15 (no final swap)",
+    "threads": 28,
+    "num_keys": 10,
+    "exact_matches": 10,
+    "target_quartets": 31,
+    "max_structs": 1600,
+    "hash_buffer_bytes": 4718592,
+    "hash_buffer_mb": 4.5,
+    "wall_total_seconds": 37.1191,
+    "mean_seconds_per_key": 3.7119,
+    "mean_oracle_total_calls": 58903871.0,
+    "mean_oracle_log2_calls": 25.8119,
+    "trials": [
+      {
+        "trial": 0,
+        "secret_mk_hex": "b19f05a3e77804a3f212aa5db92622aa",
+        "recovered_mk_hex": "b19f05a3e77804a3f212aa5db92622aa",
+        "solved": 1,
+        "exact_128bit_match": true,
+        "structs_processed": 52,
+        "quartets_collected": 32,
+        "hash_buffer_bytes": 4718592,
+        "hash_buffer_mb": 4.5,
+        "num_groups": 1,
+        "threads_per_group": 28,
+        "k_shifts": 5,
+        "oracle_enc_calls_by_key": [
+          3407874,
+          3407872,
+          0,
+          32
+        ],
+        "oracle_dec_calls_by_key": [
+          0,
+          32,
+          17039360,
+          17039360
+        ],
+        "oracle_total_calls": 40894530,
+        "oracle_log2_calls": 25.2854,
+        "candidate_tuples_checked": 1022,
+        "collect_seconds": 0.3008,
+        "solve_seconds": 0.7459,
+        "total_seconds": 1.0466
+      },
+      {
+        "trial": 1,
+        "secret_mk_hex": "b194da206745c08359b2665e28f267db",
+        "recovered_mk_hex": "b194da206745c08359b2665e28f267db",
+        "solved": 1,
+        "exact_128bit_match": true,
+        "structs_processed": 29,
+        "quartets_collected": 35,
+        "hash_buffer_bytes": 4718592,
+        "hash_buffer_mb": 4.5,
+        "num_groups": 1,
+        "threads_per_group": 28,
+        "k_shifts": 5,
+        "oracle_enc_calls_by_key": [
+          1900546,
+          1900544,
+          0,
+          35
+        ],
+        "oracle_dec_calls_by_key": [
+          0,
+          35,
+          9502720,
+          9502720
+        ],
+        "oracle_total_calls": 22806600,
+        "oracle_log2_calls": 24.4429,
+        "candidate_tuples_checked": 178,
+        "collect_seconds": 0.1515,
+        "solve_seconds": 2.1494,
+        "total_seconds": 2.301
+      },
+      {
+        "trial": 2,
+        "secret_mk_hex": "c9b5c322da86e8088cef00dd39ee9d5d",
+        "recovered_mk_hex": "c9b5c322da86e8088cef00dd39ee9d5d",
+        "solved": 1,
+        "exact_128bit_match": true,
+        "structs_processed": 40,
+        "quartets_collected": 32,
+        "hash_buffer_bytes": 4718592,
+        "hash_buffer_mb": 4.5,
+        "num_groups": 1,
+        "threads_per_group": 28,
+        "k_shifts": 5,
+        "oracle_enc_calls_by_key": [
+          2621442,
+          2621440,
+          0,
+          32
+        ],
+        "oracle_dec_calls_by_key": [
+          0,
+          32,
+          13107200,
+          13107200
+        ],
+        "oracle_total_calls": 31457346,
+        "oracle_log2_calls": 24.9069,
+        "candidate_tuples_checked": 312,
+        "collect_seconds": 0.2077,
+        "solve_seconds": 1.7654,
+        "total_seconds": 1.9732
+      },
+      {
+        "trial": 3,
+        "secret_mk_hex": "315224e16c75cfa32d47d9dcd763d3a0",
+        "recovered_mk_hex": "315224e16c75cfa32d47d9dcd763d3a0",
+        "solved": 1,
+        "exact_128bit_match": true,
+        "structs_processed": 35,
+        "quartets_collected": 37,
+        "hash_buffer_bytes": 4718592,
+        "hash_buffer_mb": 4.5,
+        "num_groups": 1,
+        "threads_per_group": 28,
+        "k_shifts": 5,
+        "oracle_enc_calls_by_key": [
+          2293762,
+          2293760,
+          0,
+          37
+        ],
+        "oracle_dec_calls_by_key": [
+          0,
+          37,
+          11468800,
+          11468800
+        ],
+        "oracle_total_calls": 27525196,
+        "oracle_log2_calls": 24.7142,
+        "candidate_tuples_checked": 356,
+        "collect_seconds": 0.1814,
+        "solve_seconds": 1.1792,
+        "total_seconds": 1.3606
+      },
+      {
+        "trial": 4,
+        "secret_mk_hex": "b13b91886d68248317f7e05f583675f1",
+        "recovered_mk_hex": "b13b91886d68248317f7e05f583675f1",
+        "solved": 1,
+        "exact_128bit_match": true,
+        "structs_processed": 98,
+        "quartets_collected": 34,
+        "hash_buffer_bytes": 4718592,
+        "hash_buffer_mb": 4.5,
+        "num_groups": 1,
+        "threads_per_group": 28,
+        "k_shifts": 5,
+        "oracle_enc_calls_by_key": [
+          6422530,
+          6422528,
+          0,
+          34
+        ],
+        "oracle_dec_calls_by_key": [
+          0,
+          34,
+          32112640,
+          32112640
+        ],
+        "oracle_total_calls": 77070406,
+        "oracle_log2_calls": 26.1997,
+        "candidate_tuples_checked": 92,
+        "collect_seconds": 0.5348,
+        "solve_seconds": 1.8099,
+        "total_seconds": 2.3447
+      },
+      {
+        "trial": 5,
+        "secret_mk_hex": "c96d03006715882395c9cf04e7cfb3ac",
+        "recovered_mk_hex": "c96d03006715882395c9cf04e7cfb3ac",
+        "solved": 1,
+        "exact_128bit_match": true,
+        "structs_processed": 140,
+        "quartets_collected": 38,
+        "hash_buffer_bytes": 4718592,
+        "hash_buffer_mb": 4.5,
+        "num_groups": 1,
+        "threads_per_group": 28,
+        "k_shifts": 5,
+        "oracle_enc_calls_by_key": [
+          9175042,
+          9175040,
+          0,
+          70
+        ],
+        "oracle_dec_calls_by_key": [
+          0,
+          70,
+          45875200,
+          45875200
+        ],
+        "oracle_total_calls": 110100622,
+        "oracle_log2_calls": 26.7142,
+        "candidate_tuples_checked": 36,
+        "collect_seconds": 0.7327,
+        "solve_seconds": 16.0482,
+        "total_seconds": 16.7809
+      },
+      {
+        "trial": 6,
+        "secret_mk_hex": "49376769dc0f34a8e4cb6a83392f2e1e",
+        "recovered_mk_hex": "49376769dc0f34a8e4cb6a83392f2e1e",
+        "solved": 1,
+        "exact_128bit_match": true,
+        "structs_processed": 94,
+        "quartets_collected": 31,
+        "hash_buffer_bytes": 4718592,
+        "hash_buffer_mb": 4.5,
+        "num_groups": 1,
+        "threads_per_group": 28,
+        "k_shifts": 5,
+        "oracle_enc_calls_by_key": [
+          6160386,
+          6160384,
+          0,
+          97
+        ],
+        "oracle_dec_calls_by_key": [
+          0,
+          97,
+          30801920,
+          30801920
+        ],
+        "oracle_total_calls": 73924804,
+        "oracle_log2_calls": 26.1396,
+        "candidate_tuples_checked": 2,
+        "collect_seconds": 0.5094,
+        "solve_seconds": 2.9928,
+        "total_seconds": 3.5022
+      },
+      {
+        "trial": 7,
+        "secret_mk_hex": "49b47e2d5c061128f1fcd25f8816bc63",
+        "recovered_mk_hex": "49b47e2d5c061128f1fcd25f8816bc63",
+        "solved": 1,
+        "exact_128bit_match": true,
+        "structs_processed": 50,
+        "quartets_collected": 33,
+        "hash_buffer_bytes": 4718592,
+        "hash_buffer_mb": 4.5,
+        "num_groups": 1,
+        "threads_per_group": 28,
+        "k_shifts": 5,
+        "oracle_enc_calls_by_key": [
+          3276802,
+          3276800,
+          0,
+          33
+        ],
+        "oracle_dec_calls_by_key": [
+          0,
+          33,
+          16384000,
+          16384000
+        ],
+        "oracle_total_calls": 39321668,
+        "oracle_log2_calls": 25.2288,
+        "candidate_tuples_checked": 228,
+        "collect_seconds": 0.2709,
+        "solve_seconds": 0.626,
+        "total_seconds": 0.8969
+      },
+      {
+        "trial": 8,
+        "secret_mk_hex": "31a9bf406b726e03e3318cdbe805b8a1",
+        "recovered_mk_hex": "31a9bf406b726e03e3318cdbe805b8a1",
+        "solved": 1,
+        "exact_128bit_match": true,
+        "structs_processed": 69,
+        "quartets_collected": 32,
+        "hash_buffer_bytes": 4718592,
+        "hash_buffer_mb": 4.5,
+        "num_groups": 1,
+        "threads_per_group": 28,
+        "k_shifts": 5,
+        "oracle_enc_calls_by_key": [
+          4521986,
+          4521984,
+          0,
+          66
+        ],
+        "oracle_dec_calls_by_key": [
+          0,
+          66,
+          22609920,
+          22609920
+        ],
+        "oracle_total_calls": 54263942,
+        "oracle_log2_calls": 25.6935,
+        "candidate_tuples_checked": 38,
+        "collect_seconds": 0.35,
+        "solve_seconds": 1.4518,
+        "total_seconds": 1.8018
+      },
+      {
+        "trial": 9,
+        "secret_mk_hex": "31dd3f60e97886087e668703268f476d",
+        "recovered_mk_hex": "31dd3f60e97886087e668703268f476d",
+        "solved": 1,
+        "exact_128bit_match": true,
+        "structs_processed": 142,
+        "quartets_collected": 31,
+        "hash_buffer_bytes": 4718592,
+        "hash_buffer_mb": 4.5,
+        "num_groups": 1,
+        "threads_per_group": 28,
+        "k_shifts": 5,
+        "oracle_enc_calls_by_key": [
+          9306114,
+          9306112,
+          0,
+          125
+        ],
+        "oracle_dec_calls_by_key": [
+          0,
+          125,
+          46530560,
+          46530560
+        ],
+        "oracle_total_calls": 111673596,
+        "oracle_log2_calls": 26.7347,
+        "candidate_tuples_checked": 4,
+        "collect_seconds": 0.7527,
+        "solve_seconds": 4.3579,
+        "total_seconds": 5.1106
+      }
+    ]
+  }
+}
