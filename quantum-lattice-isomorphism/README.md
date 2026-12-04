@@ -1,7 +1,7 @@
 # Quantum Cryptanalysis of Lattice Isomorphism
 
 **Authors:** Raullen Chai and Xinxin Fan (MachineFi Labs)  
-**Manuscript:** [`paper/main.pdf`](paper/main.pdf) · [`paper/main.tex`](paper/main.tex) · [`paper/eprint_submission_metadata.md`](paper/eprint_submission_metadata.md)
+**Manuscript:** [`paper/main.pdf`](paper/main.pdf)
 
 Self-contained publication package, live empirical benchmarks, blind public-$Q$-only quantum statevector simulations, and 44-significant-digit outward-rounded interval certificates for **"Quantum Cryptanalysis of Lattice Isomorphism."**
 
@@ -35,10 +35,7 @@ quantum-lattice-isomorphism/
 ├── README.md
 ├── run_quick_verify.py                          # One-command offline verification suite (~8s)
 ├── paper/
-│   ├── main.tex                                 # 36-page 11pt US Letter manuscript source
-│   ├── main.pdf                                 # Compiled PDF (0 LaTeX warnings / bad boxes)
-│   ├── README.md                                # Build & precision-hierarchy guide
-│   ├── eprint_submission_metadata.md            # Ready-to-paste IACR ePrint metadata
+│   ├── main.pdf                                 # Compiled 36-page manuscript PDF
 │   └── experiments/
 │       ├── run_empirical_benchmarks.py          # Live Gram-LLL preconditioning on 19 scrambled keys
 │       ├── empirical_results.json               # Full 19-trial execution ledger (Table 7)

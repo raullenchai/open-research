@@ -93,9 +93,7 @@ tii-mceliece-gpu/
 │   ├── words_235_np425.txt.gz     # 40,353 verified weight-33 codewords (TII-235)
 │   └── words_185_np447.txt.gz     # 43,117 verified weight-35 codewords (TII-185)
 ├── paper/
-│   ├── main.tex                   # IACR ePrint manuscript (with TikZ figures)
-│   ├── main.pdf                   # Compiled PDF
-│   └── eprint_submission.txt      # Ready-to-paste IACR ePrint form metadata
+│   └── main.pdf                   # Compiled PDF
 ├── src/
 │   ├── minwords_gpu_v4.cu         # L2-sized cooperative CUDA Stern ISD (mt <= 145, Apache-2.0)
 │   ├── minwords_gpu_v5.cu         # Truncated 16B range pre-filter extension (mt <= 192, Apache-2.0)

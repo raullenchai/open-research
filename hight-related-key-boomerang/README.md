@@ -2,7 +2,7 @@
 
 **Raullen Chai, Xinxin Fan — MachineFi Labs**
 
-[Paper (PDF)](paper/main.pdf) · [LaTeX source](paper/main.tex) · [Offline verifier](run_quick_verify.py)
+[Paper (PDF)](paper/main.pdf) · [Offline verifier](run_quick_verify.py)
 
 Disjoint three-byte periodic relays support related-key boomerang attacks on all 32 rounds of HIGHT, including whitening, over explicitly defined weak-key classes. This package contains the paper, reference implementation, verification suites, native recovery solvers, and archived experimental results.
 
@@ -77,8 +77,6 @@ src/                   Reference cipher, algebraic checks, CP-SAT searches,
 results/               13 archived JSON experiment logs
 run_quick_verify.py    Six standard-library verification suites
 ```
-
-Build the paper from `paper/` with `tectonic main.tex` (a TeX bundle may need to be downloaded on first use).
 
 ## License
 
