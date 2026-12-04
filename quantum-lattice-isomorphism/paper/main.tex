@@ -4,6 +4,18 @@
 \hypersetup{colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black,pdftitle={Quantum Cryptanalysis of Lattice Isomorphism},pdfauthor={Raullen Chai, Xinxin Fan}}
 \usetikzlibrary{arrows.meta,positioning,calc}
 \setlength{\emergencystretch}{2em}
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{16pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+\setcounter{topnumber}{5}
+\setcounter{bottomnumber}{5}
+\setcounter{totalnumber}{6}
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\bottomfraction}{0.95}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.85}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}{Lemma}[section]
 \newtheorem{proposition}{Proposition}[section]
@@ -769,13 +781,12 @@ Most importantly, none of these LIP-specific shortcuts transfer to deployed post
 
 \FloatBarrier
 \section*{Appendices}
-The three appendices collect material deferred from the main storyline for readability: Appendix~\ref{app:sweeps} holds nine supporting parameter-sweep and storage tables referenced from Sections~\ref{sec:engine}--\ref{sec:family}; Appendix~\ref{app:ledgers} preserves the full 13/13 crossover ledger, four-decimal reference costs, and 35-digit outward-rounded interval enclosures; and Appendix~\ref{app:provenance} provides verification details, upstream Lean SHA-256 pins, and the complete deferred proofs of Theorems~\ref{thm:endpoint}, \ref{thm:qr}, \ref{thm:mmatrix}, \ref{thm:hps}, \ref{thm:split}, and~\ref{thm:module} (while Theorems~\ref{thm:space} and~\ref{thm:barrier} are proved in the main text).
 
 \appendix
 \section{Extended Parameter Sweeps and Storage Ledgers}\label{app:sweeps}
 This appendix collects nine supporting tables behind the main cost and security comparisons in Sections~\ref{sec:engine} and~\ref{sec:family}. Tables~\ref{tab:kara}--\ref{tab:caps} document the reversible Karatsuba operation counts, flat versus graded logical qubit widths, and QRAM-cap sensitivities for simple lattices. Tables~\ref{tab:requirements}--\ref{tab:literal} give minimum dimensions for NIST Categories~1, 3, and~5, BLS26 evaluation-key storage in gigabytes, and comparisons against literal Corollary~39.8 parameterizations. Finally, Tables~\ref{tab:roots}--\ref{tab:modulecaps} record exact root-system kernels, genus discriminant shifts, and module-lattice QRAM caps.
 
-\begin{table}[ht]\centering\small\setlength{\tabcolsep}{3pt}
+\begin{table}[!htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
 \caption{Exact integer values of the Karatsuba operation recurrence~\eqref{eq:kara} across bit-widths $w$.}\label{tab:kara}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}\toprule
 $w$&$K_0$&$K_1$&$K_2$&$K_3$\\\midrule
@@ -786,7 +797,7 @@ $w$&$K_0$&$K_1$&$K_2$&$K_3$\\\midrule
 512&1572864&1191936&915456&721920\\\bottomrule
 \end{tabular*}\end{table}
 
-\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{table}[!htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
 \caption{Flat and graded coherent recovery qubits at formal $c=8$, WC, Class.\ sieve (0 QRAM); saved bits are the base-two logarithm of the total-width ratio. Enumeration workspace is excluded.}\label{tab:graded}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}\toprule
 $m$ & $\kappa$ & Flat & Graded & Saved bits\\\midrule
@@ -799,7 +810,7 @@ $m$ & $\kappa$ & Flat & Graded & Saved bits\\\midrule
 \bottomrule\end{tabular*}
 \end{table}
 
-\begin{table}[ht]\centering\small\setlength{\tabcolsep}{3pt}
+\begin{table}[!htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
 \caption{Modeled $\log_2$ $\mathrm{Clifford}+T$ gate counts across five QRAM-cap regimes under GSA and formal calibration $c=8$. Caps constrain QRAM bits rather than logical qubits.}\label{tab:caps}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}\toprule
 QRAM cap &1024&2048&4096&8192&16384\\\midrule
@@ -810,7 +821,7 @@ $2^{256}$&234.3&339.4&601.0&1178.1&2244.1\\
 Unlimited&234.3&339.4&485.0&701.6&1047.5\\\bottomrule
 \end{tabular*}\end{table}
 
-\begin{table}[ht]\centering\small\setlength{\tabcolsep}{3pt}
+\begin{table}[!htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
 \caption{Minimum ambient dimensions $m_{\rm req}$ passing both word-RAM and gate thresholds ($128/144$, $192/208$, $256/272$) versus the AGPS20 baseline $m_{\rm SOTA}$, with exact quadratic dimension ratios $(m_{\rm req}/m_{\rm SOTA})^2$.}\label{tab:requirements}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrl@{}}\toprule
 Category &Geometry&$c$&$m_{\rm req}$&$m_{\rm SOTA}$&Quadratic bloat\\\midrule
@@ -824,7 +835,7 @@ Category &Geometry&$c$&$m_{\rm req}$&$m_{\rm SOTA}$&Quadratic bloat\\\midrule
 5&WC&4&1268&967&$1607824/935089$\\\bottomrule
 \end{tabular*}\end{table}
 
-\begin{table}[ht]\centering\small\setlength{\tabcolsep}{3pt}
+\begin{table}[!htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
 \caption{Modeled BLS26 evaluation-key storage in decimal GB across multiplicative depths $L$. Preconditioned hybrid gate exponents depend only on $m$ (Table~\ref{tab:survivalgrid}).}\label{tab:keys}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrr@{}}\toprule
 $m$&$L=2$&$L=4$&$L=8$&$L=16$&$L=64$\\\midrule
@@ -835,7 +846,7 @@ $m$&$L=2$&$L=4$&$L=8$&$L=16$&$L=64$\\\midrule
 16384&54.50&214.22&849.38&3382.49&53939.49\\\bottomrule
 \end{tabular*}\end{table}
 
-\begin{table}[ht]\centering\small\setlength{\tabcolsep}{3pt}
+\begin{table}[!htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
 \caption{Comparison of literal Corollary~39.8 preparation parameterizations ($R=96^2 m^2$, auxiliary rank $r=8m$) against the WC preconditioned hybrid ($c=8$). Only the two $\mathrm{Clifford}+T$ columns are directly subtracted.}\label{tab:literal}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}\toprule
 $m$&Commutant word&Generic literal CT&WC CT&Difference\\\midrule
@@ -846,7 +857,7 @@ $m$&Commutant word&Generic literal CT&WC CT&Difference\\\midrule
 16384&752.8&1315.8&1106.8&209.05\\\bottomrule
 \end{tabular*}\end{table}
 
-\begin{table}[ht]\centering\small\setlength{\tabcolsep}{3pt}
+\begin{table}[!htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
 \caption{Exact finite root-system and level-two congruence-kernel certificates. Equal root counts ($E_8^{\perp 2}$ versus $D_{16}^+$) do not imply equal congruence kernels.}\label{tab:roots}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}\toprule
 Lattice&Dimension&Roots&Component ranks&$|K_2|$\\\midrule
@@ -856,7 +867,7 @@ $E_8^{\perp3}$&24&720&8,8,8&8\\
 $D_{16}^+$&16&480&16&2\\\bottomrule
 \end{tabular*}\end{table}
 
-\begin{table}[htbp]\centering\small\setlength{\tabcolsep}{3pt}
+\begin{table}[!htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
 \caption{Genus discriminants and modulus shifts. The shift is geometric, before the modulus ceiling. For $K_{12}$, the stated normalization supplies the exponent; no determinant certificate is tabulated here.}\label{tab:genus}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}\toprule
 Lattice&$\mathrm{BW}_{16}$&$D_4$&$D_6$&$E_6$&$K_{12}$&$A_3$\\\midrule
@@ -865,7 +876,7 @@ $\alpha$&2&2&2&3&3&4\\
 $\frac12\log_2\alpha$&0.50&0.50&0.50&0.79&0.79&1.00\\\bottomrule
 \end{tabular*}\end{table}
 
-\begin{table}[htbp]\centering\small\setlength{\tabcolsep}{3pt}
+\begin{table}[!htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
 \caption{Standard non-class-state module comparison costs under QRAM caps. Entries are base-two gate exponents.}\label{tab:modulecaps}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrr@{}}\toprule
 Memory&QRAM cap&$p=503$&$p=1019$&$p=2039$\\\midrule
@@ -880,7 +891,7 @@ Unrestricted&Unlimited&149.4&286.2&556.5\\\bottomrule
 \section{Four-Decimal Ledgers and Interval Enclosures}\label{app:ledgers}
 This appendix provides the high-precision numerical records behind the rounded integer and one-decimal tables in the main body. Table~\ref{tab:intervals} lists all thirteen certified first-crossover thresholds across simple, zero-QRAM, and safe-prime module families. Tables~\ref{tab:precision} and~\ref{tab:precision-bw-module} preserve every four-decimal reference exponent from the evaluation suites (whereas the cross-parameter synthesis and zero-QRAM summary grids are displayed at one decimal place in Tables~\ref{tab:zero} and~\ref{tab:survivalgrid} and archived at two decimals in~\cite{reports}). Table~\ref{tab:enclosures} reports five independently recomputed 35-significant-digit outward-rounded witness enclosures alongside their exact sieve comparators.
 
-\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{table}[!htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
 \caption{Complete 13/13 directed-interval crossover ledger. All are Core-SVP. Summed uses summed copies, Upper the stated upper budget, and Commutant the rank-$4p$ associative commutant.}\label{tab:intervals}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rllll@{}}\toprule
 Threshold & Geometry & Oracle / copy model & Calibration & Engine\\\midrule
@@ -899,7 +910,7 @@ $p=887$&WC&AGPS20 Upper&8&Karatsuba\\
 $p=983$&WC&AGPS20 Commutant&8&Karatsuba\\\bottomrule
 \end{tabular*}\end{table}
 
-\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{table}[!htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
 \caption{Four-decimal reference costs for simple LIP, BLS26, and literal Corollary~39.8 controls ($\log_2$ modeled cost exponents; WC denotes worst-case geometry; cross-parameter synthesis and zero-QRAM summary grids are displayed at one decimal place in Tables~\ref{tab:zero} and~\ref{tab:survivalgrid} and archived at two decimals in~\cite{reports}).}\label{tab:precision}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}\toprule
 Family&Model&Rank&Value 1&Value 2&Value 3&Value 4\\\midrule
@@ -922,7 +933,7 @@ Literal&Schoolbook&16384&752.7987&1315.8232&1106.7742&209.0491\\
 \bottomrule\end{tabular*}
 \end{table}
 
-\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{table}[!htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
 \caption{Four-decimal reference costs for Barnes--Wall ($\alpha=2$) and safe-prime Module-LIP ($\log_2$ modeled cost exponents; WC denotes worst-case geometry).}\label{tab:precision-bw-module}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}\toprule
 Family&Model&Rank&Value 1&Value 2&Value 3&Value 4\\\midrule
@@ -951,7 +962,7 @@ Module&WC&1019&255.5433&263.2023&283.2673&286.1700\\
 \bottomrule\end{tabular*}
 \end{table}
 
-\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{table}[!htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
 \caption{Five independently recomputed 35-significant-digit outward-rounded witness enclosures from the 44-digit interval engine, paired with exact AGPS20 sieve comparators.}\label{tab:enclosures}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrlr@{}}\toprule
 Witness&Endpoint&Integer&Fractional digits (32 places)&Comparator\\\midrule

@@ -6,8 +6,8 @@ This directory contains the self-contained **IACR Cryptology ePrint Archive** ma
 
 ## Files
 
-- [`main.tex`](main.tex): Self-contained `11pt` US Letter article (`37` pages) with eight main sections, explicit `Appendices` (`A`–`C`), eight theorems, three TikZ figures (`fig:pareto`, `fig:pipeline`, `fig:roadmap`), twenty-one tables (`Tables 1–8` in the main body, `Tables 9–21` in Appendices A–B), and thirty verified bibliography entries.
-- [`main.pdf`](main.pdf): Compiled 37-page PDF (`0` LaTeX warnings, `0` overfull/underfull boxes).
+- [`main.tex`](main.tex): Self-contained `11pt` US Letter article (`36` pages) with eight main sections, explicit `Appendices` (`A`–`C`), eight theorems, three TikZ figures (`fig:pareto`, `fig:pipeline`, `fig:roadmap`), twenty-one tables (`Tables 1–8` in the main body, `Tables 9–21` in Appendices A–B), and thirty verified bibliography entries.
+- [`main.pdf`](main.pdf): Compiled 36-page PDF (`0` LaTeX warnings, `0` overfull/underfull boxes).
 - [`eprint_submission_metadata.md`](eprint_submission_metadata.md): Ready-to-paste Title, Categories, Keywords, Public Artifact URL, and macro-free MathJax Abstract for <https://eprint.iacr.org/submit>.
 - [`experiments/run_bkz_512_benchmarks.py`](experiments/run_bkz_512_benchmarks.py), [`experiments/bkz_exact_helper.cpp`](experiments/bkz_exact_helper.cpp), & [`experiments/bkz_512_results.json`](experiments/bkz_512_results.json): Cryptographic-scale `fplll 5.5.0` blind preconditioning on 14 scrambled LIP public keys up to `BLIP-512` ($m=512$) and safe-prime $p=227$ ($m=454$) plus 18 unstructured Goldstein–Mayer unit-covolume lattices ($72$ LLL/BKZ-20/40/60 stages up to $m=512$ verified against GSA and Theorem 3 WC bounds; Section 7.1, Table 7).
 - [`experiments/run_empirical_benchmarks.py`](experiments/run_empirical_benchmarks.py) & [`experiments/empirical_results.json`](experiments/empirical_results.json): Exact-integer Gram-LLL preconditioning controls on 19 scrambled LIP public keys at $m\le 64$ across all four preconditioned LIP families (Section 7.1).
