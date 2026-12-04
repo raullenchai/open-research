@@ -1,0 +1,359 @@
+{
+  "pillar1": {
+    "verdict": "VERIFIED_WITH_CAVEATS"
+  },
+  "pillar2": {
+    "analytical_R_m_proof": "PARTIAL_CONDITIONAL_CONCENTRATION_ONLY",
+    "lean4_compiled_c8_artifact": "REFERENCE_ONLY_NO_KERNEL_REPLAY",
+    "requested_theorem": "REFUTED",
+    "status": "REFUTED_AS_STATED_WITH_PARTIAL_PROOFS",
+    "verdict": "VERIFIED_WITH_CAVEATS"
+  },
+  "pillar3": {
+    "endpoints": {
+      "Z_grid_points": 80,
+      "corrected_uniform_m_ge_1024_bits": [
+        "0.0056410273600756375447230815097975378962703544729429",
+        "0.0056410273600756375447230815097975378962703544736621"
+      ],
+      "counterexample": {
+        "N_const": "1776",
+        "N_var": "3759",
+        "corrected_bound": "33/14",
+        "mu": 16,
+        "mu_var": 21,
+        "ratio": "1253/592",
+        "requested_bound": "33/16",
+        "requested_holds": false
+      },
+      "exact_gap": "2/37",
+      "odd_prime_grid_points": 56
+    },
+    "exact_lattices": {
+      "lattices": [
+        {
+          "Q_prime_integral_SPD": true,
+          "alpha": 2,
+          "alpha_times_Q_prime_inv_eq_Q": true,
+          "det_Q": 256,
+          "det_Q_prime": 256,
+          "exponent_minimal": true,
+          "isometry_residual": "0",
+          "jacobi_floor_Q_ratios": [
+            256,
+            512,
+            1024,
+            2048,
+            1024,
+            2048,
+            1024,
+            512,
+            576,
+            1024,
+            448,
+            192,
+            80,
+            32,
+            12,
+            4,
+            1
+          ],
+          "jacobi_floor_Qp_ratios": [
+            256,
+            1024,
+            1024,
+            1024,
+            1024,
+            1024,
+            1024,
+            1024,
+            256,
+            256,
+            256,
+            256,
+            64,
+            64,
+            16,
+            4,
+            1
+          ],
+          "m": 16,
+          "min_diag_Q": 4,
+          "name": "BW_16"
+        },
+        {
+          "Q_prime_integral_SPD": true,
+          "alpha": 2,
+          "alpha_times_Q_prime_inv_eq_Q": true,
+          "det_Q": 4,
+          "det_Q_prime": 4,
+          "exponent_minimal": true,
+          "isometry_residual": "0",
+          "jacobi_floor_Q_ratios": [
+            4,
+            4,
+            3,
+            2,
+            1
+          ],
+          "jacobi_floor_Qp_ratios": [
+            4,
+            4,
+            4,
+            2,
+            1
+          ],
+          "m": 4,
+          "min_diag_Q": 2,
+          "name": "D_4"
+        },
+        {
+          "Q_prime_integral_SPD": true,
+          "alpha": 2,
+          "alpha_times_Q_prime_inv_eq_Q": true,
+          "det_Q": 4,
+          "det_Q_prime": 16,
+          "exponent_minimal": true,
+          "isometry_residual": "0",
+          "jacobi_floor_Q_ratios": [
+            16,
+            16,
+            12,
+            8,
+            5,
+            3,
+            1
+          ],
+          "jacobi_floor_Qp_ratios": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            2,
+            1
+          ],
+          "m": 6,
+          "min_diag_Q": 2,
+          "name": "D_6"
+        },
+        {
+          "Q_prime_integral_SPD": true,
+          "alpha": 3,
+          "alpha_times_Q_prime_inv_eq_Q": true,
+          "det_Q": 3,
+          "det_Q_prime": 243,
+          "exponent_minimal": true,
+          "isometry_residual": "0",
+          "jacobi_floor_Q_ratios": [
+            243,
+            162,
+            81,
+            36,
+            15,
+            6,
+            1
+          ],
+          "jacobi_floor_Qp_ratios": [
+            3,
+            4,
+            5,
+            6,
+            4,
+            2,
+            1
+          ],
+          "m": 6,
+          "min_diag_Q": 2,
+          "name": "E_6"
+        },
+        {
+          "Q_prime_integral_SPD": true,
+          "alpha": 4,
+          "alpha_times_Q_prime_inv_eq_Q": true,
+          "det_Q": 4,
+          "det_Q_prime": 16,
+          "exponent_minimal": true,
+          "isometry_residual": "0",
+          "jacobi_floor_Q_ratios": [
+            16,
+            8,
+            3,
+            1
+          ],
+          "jacobi_floor_Qp_ratios": [
+            4,
+            3,
+            2,
+            1
+          ],
+          "m": 3,
+          "min_diag_Q": 2,
+          "name": "A_3"
+        }
+      ],
+      "negative_control": {
+        "check_S3": -2,
+        "inverse_entry": "1/4",
+        "jacobi_ratio_k3": "1/4"
+      }
+    },
+    "interval_method": "Exact rational endpoint operations with directed 50-digit rounding; Decimal correctly rounded ln/exp/sqrt expanded by adjacent neighbors; exact Machin pi and factorial Gamma.",
+    "precision": 50,
+    "witnesses": [
+      {
+        "beta": 607,
+        "c": 8,
+        "comparator": [
+          "202.96",
+          "202.96"
+        ],
+        "counts": {
+          "N": "28123999541167725559950805682902352112232928",
+          "d": 232,
+          "nu": "11714376",
+          "w": 219
+        },
+        "coverage_validated": true,
+        "exclusion_rows": 11,
+        "family": "Z_m",
+        "hybrid": [
+          "202.95401508559721212165155427614879028229162917627",
+          "202.95401508559721212165155427614879028229162917632"
+        ],
+        "kappa": 9,
+        "star": 704
+      },
+      {
+        "beta": 725,
+        "c": 8,
+        "comparator": [
+          "224.955",
+          "224.955"
+        ],
+        "counts": {
+          "N": "51807053949465902222030225904822175448331533781960",
+          "d": 262,
+          "nu": "15187627",
+          "w": 241
+        },
+        "coverage_validated": true,
+        "exclusion_rows": 13,
+        "family": "Z_m",
+        "hybrid": [
+          "224.73060053286474362788204574990011942812364491675",
+          "224.73060053286474362788204574990011942812364491680"
+        ],
+        "kappa": 10,
+        "star": 787
+      },
+      {
+        "beta": 589,
+        "c": 8,
+        "comparator": [
+          "826.77",
+          "826.77"
+        ],
+        "counts": {
+          "N": "117743248380941913585526548298545579822591999510972453261237606996819644855282087271042866874956643957756908322374290147767587024644385575922664253777420724995618059074039614367993604591717237016189610218537587249429413024884840",
+          "d": 1083,
+          "nu": "328729946",
+          "w": 862
+        },
+        "coverage_validated": true,
+        "exclusion_rows": 21,
+        "family": "Z_m",
+        "hybrid": [
+          "826.72748634411638847872822789311880482855992944230",
+          "826.72748634411638847872822789311880482855992944257"
+        ],
+        "kappa": 35,
+        "star": 3058
+      },
+      {
+        "beta": 704,
+        "c": 8,
+        "comparator": [
+          "206.67",
+          "206.67"
+        ],
+        "counts": {
+          "N": "5483813809106081830378190373858444611900",
+          "d": 217,
+          "nu": "19932859",
+          "w": 213
+        },
+        "coverage_validated": true,
+        "exclusion_rows": 16,
+        "family": "safe_prime",
+        "hybrid": [
+          "202.96185928020072470833659561664084717629107505593",
+          "202.96185928020072470833659561664084717629107505601"
+        ],
+        "kappa": 14,
+        "star": 719
+      },
+      {
+        "beta": 962,
+        "c": 8,
+        "comparator": [
+          "276.63",
+          "276.63"
+        ],
+        "counts": {
+          "N": "3318760073834549886710107043240158643056237554037815517982646336",
+          "d": 327,
+          "nu": "44822496",
+          "w": 297
+        },
+        "coverage_validated": true,
+        "exclusion_rows": 20,
+        "family": "safe_prime",
+        "hybrid": [
+          "275.43107310750043798458260803578434488374231513338",
+          "275.43107310750043798458260803578434488374231513344"
+        ],
+        "kappa": 17,
+        "star": 983
+      }
+    ]
+  },
+  "pillar4": {
+    "BGV_present": false,
+    "IIP_64_65": "PROCEED_DO_NOT_DELAY",
+    "demonstrated_loss_bits": {
+      "BFV-128_IND_CPA": 0,
+      "CKKS-128_IND_CPA": 0,
+      "FN-DSA-1024": 0,
+      "FN-DSA-512": 0,
+      "FrodoKEM-1344": 0,
+      "FrodoKEM-640": 0,
+      "FrodoKEM-976": 0,
+      "ML-DSA-44": 0,
+      "ML-DSA-65": 0,
+      "ML-DSA-87": 0,
+      "ML-KEM-1024": 0,
+      "ML-KEM-512": 0,
+      "ML-KEM-768": 0,
+      "NTRU-HPS2048509": 0,
+      "TFHE-128_IND_CPA": 0
+    },
+    "ledgers": {},
+    "name_mapping": {
+      "Falcon-1024": "FN-DSA-1024",
+      "Falcon-512": "FN-DSA-512"
+    },
+    "target_count": 15,
+    "topic16_schemes": [
+      "ML-KEM-512",
+      "ML-KEM-768",
+      "ML-KEM-1024",
+      "ML-DSA-44",
+      "ML-DSA-65",
+      "ML-DSA-87",
+      "Falcon-512",
+      "Falcon-1024"
+    ],
+    "topic16_self_tests_passed": true
+  }
+}
