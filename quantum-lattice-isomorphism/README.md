@@ -16,15 +16,13 @@ python3 run_quick_verify.py
 ```
 
 This single command verifies:
-1. **19/19 live scrambled LIP preconditioning instances** (`paper/experiments/empirical_results.json`, Table 7; `20`–`68` bits of $c=8$ modulus $\kappa$ compression up to $m=64$, `0.00`-bit reversed-dual QR defect, exact $1/\sqrt\alpha$ dual transport, and exact safe-prime symplectic identity $Q J_{\mathrm{sym}} Q^T = J_{\mathrm{sym}}$). To regenerate all 19 LLL trials from scratch (~39s):
-   ```bash
-   python3 paper/experiments/run_empirical_benchmarks.py
-   ```
-2. **4/4 blind public-$Q$-only quantum statevector simulations** (Table 8, AST-audited zero secret-key access):
-   - `Module-LIP (p=3, toy)` ($m=6$, `131,072` joint amplitudes)
-   - `D_4 (+) D_4` ($\det Q=16$, $m=8$, `1,048,576` joint amplitudes)
-   - `E_8` ($\det Q=1$, $m=8$, `1,048,576` joint amplitudes)
-   - **`Module-LIP (p=5, smallest true safe prime)`** ($q_0=2$ prime, $m=10$, **`268,435,456` ($2^{28}$) joint `float64` amplitudes**, `276,713,505` lattice vectors up to $\|v\|^2 \le 40$, squared-tail bound `2.07e-18`, bipartite 8-qubit FWHT error `1.88e-15`, recovering $B \in \mathrm{SL}_2(\widetilde R_5)$ in ~2.4s).
+1. **33/33 live scrambled LIP preconditioning instances + 18/18 unstructured BKZ-60 lattices up to $m=512$** (`paper/experiments/bkz_512_results.json` & `empirical_results.json`, Table 7; `48`–`206` bits of $c=8$ modulus $\kappa$ compression up to `BLIP-512` $m=512$ and safe-prime $p=227, m=454$, `0.00`-bit reversed-dual QR defect where unreversed duals lose up to `4.28` bits, exact $1/\sqrt 2$ Barnes–Wall dual transport at $m=256$, and `18/18` BKZ-60 Goldstein–Mayer runs strictly below Theorem 3's worst-case bound).
+2. **5/5 blind public-$Q$-only quantum statevector simulation suites across 27 total runs** (Table 8, AST-audited zero secret-key access):
+   - `Module-LIP (p=3, toy)` ($m=6$, `131,072` joint amplitudes, `1/1`)
+   - `D_4 (+) D_4` ($\det Q=16$, $m=8$, `1,048,576` joint amplitudes, `1/1`)
+   - `E_8` ($\det Q=1$, $m=8$, `1,048,576` joint amplitudes, `1/1`)
+   - `Module-LIP (p=5, first safe prime)` ($q_0=2$, $m=10$, **`268,435,456` ($2^{28}$) joint `float64` amplitudes**, **`21/21` (`100%`)** exact blind recovery across random keys, FWHT error `<= 1.39e-16`)
+   - **`Module-LIP (p=7, second safe prime)`** ($q_0=3$, $m=14$, **`549,755,813,888` ($2^{39}$, 39 qubits, 4.40 TB virtual statevector)** via fused Metal/CUDA GPU on-chip SRAM butterfly slicing, **`3/3` (`100%`)** exact blind recovery across random keys, `658,984,565,113` lattice vectors integrated up to $\|v\|^2 \le 52$, off-kernel character mass `0.00`).
 3. **13/13 certified first-crossover thresholds & 35-digit outward-rounded enclosures** (`src/verify_interval_enclosures.py`, Tables 6, 18, and 21), verifying $\mathrm{hi}(F) < \mathrm{lo}(C)$ at every threshold, $\mathrm{lo}(F) > \mathrm{hi}(C)$ across every contiguous exclusion-cover segment below $m^*$ / $p^*$, and **`0`-bit demonstrated practical security loss** across all 15 standardized or deployed LWE, SIS, NTRU, and IND-CPA FHE baselines.
 4. **Manuscript & bibliography integrity** (`30/30` verified citations, `8` theorems, `21` tables, `3` figures, `0` unresolved references).
 

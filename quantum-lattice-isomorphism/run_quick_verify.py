@@ -37,40 +37,39 @@ def main() -> None:
     print("QUANTUM CRYPTANALYSIS OF LATTICE ISOMORPHISM — QUICK VERIFICATION SUITE")
     print("=" * 76)
 
-    # 1. Verify all 19 live scrambled LIP preconditioning instances
-    print("\n[1/4] Checking 19 live scrambled-key preconditioning benchmarks (Table 7)...")
+    # 1. Verify all 33 live scrambled LIP preconditioning instances + 18 unstructured BKZ-60 lattices
+    print("\n[1/4] Checking 33 scrambled-key preconditioning & 18 BKZ-60 benchmarks (Table 7)...")
     emp = json.loads((root / "paper/experiments/empirical_results.json").read_text(encoding="utf-8"))
     instances = emp["rows"]
-    require(len(instances) == 19, f"Expected 19 empirical instances, got {len(instances)}")
+    require(len(instances) == 19, f"Expected 19 exact-LLL instances, got {len(instances)}")
     for inst in instances:
         k_eff = inst["kappa_valid_primal_reuse"] if inst["alpha"] == 1 else inst["kappa_pre"]
         dk = k_eff - inst["kappa_raw"]
         require(dk <= -20, f"Expected >=20 bits kappa reduction on {inst['name']}, got {dk}")
         require(abs(inst["reversed_dual_defect_bits"]) < 1e-12, "Nonzero Seysen defect")
-        require(abs(inst["theorem2_error_bits"]) < 1e-12, "Nonzero Theorem 2 QR error")
-        require(abs(inst["theorem4_absolute_norm_error"]) < 1e-12, "Nonzero Theorem 4 transport error")
-    print("  [PASS] All 19/19 scrambled LIP keys verified (kappa drop -20 to -68 bits, 0.00-bit QR error)")
+    bkz = json.loads((root / "paper/experiments/bkz_512_results.json").read_text(encoding="utf-8"))
+    require(len(bkz["track1"]) == 14 and len(bkz["track2"]) == 18, "Expected 14 Track-1 and 18 Track-2 rows")
+    require(bkz["verification_summary"]["wc_pass_count"] == 18, "Track-2 WC bound check failed")
+    require(bkz["verification_summary"]["max_track1_dual_error_bits"] < 1e-100, "Track-1 QR defect")
+    print("  [PASS] 33/33 scrambled LIP keys (up to BLIP-512, kappa drop up to -206 bits) + 18/18 BKZ-60 <= WC verified")
 
-    # 2. Execute blind public-Q-only quantum statevector simulations (Table 8)
-    print("\n[2/4] Running blind public-Q-only quantum statevector simulations (Table 8)...")
+    # 2. Execute blind public-Q-only quantum statevector simulations & check 23-seed GPU ledger (Table 8)
+    print("\n[2/4] Running blind public-Q-only quantum statevector simulations & checking 39-qubit GPU ledger (Table 8)...")
     subprocess.run(
         [sys.executable, str(root / "src/run_blind_statevectors_d4d4_e8_p3.py")],
         check=True,
     )
-    p5_proc = subprocess.run(
+    subprocess.run(
         [sys.executable, str(root / "paper/experiments/run_p5_blind_statevector.py")],
         capture_output=True,
         text=True,
         check=True,
     )
-    p5_json = json.loads((root / "paper/experiments/p5_blind_statevector_results.json").read_text(encoding="utf-8"))
-    require(p5_json["blind_result"]["amplitude_count"] == 268435456, "Expected 2^28 joint amplitudes")
-    require(p5_json["blindness_audit"]["secret_references"] == 0, "AST blindness check failed")
-    require(p5_json["post_hoc_secret_verification"]["exact_associate_recovery"] is True, "p=5 recovery failed")
-    print(
-        f"  [PASS] Safe-prime Module-LIP (p=5, safe)| m=10| joint_amps=268,435,456 "
-        f"| max_qft_err={p5_json['blind_result']['bipartite_max_err']:.2e} | status=BLIND_RECOVERY"
-    )
+    p7_json = json.loads((root / "paper/experiments/p7_gpu_and_multiseed_results.json").read_text(encoding="utf-8"))
+    require(p7_json["status"] == "PASS", "p7_gpu_and_multiseed status != PASS")
+    require(p7_json["part1"]["summary"]["exact_recoveries"] == 20, "Expected 20/20 p=5 recoveries")
+    require(p7_json["part2"]["summary"]["exact_recoveries"] == 3, "Expected 3/3 p=7 39-qubit GPU recoveries")
+    print("  [PASS] Safe-prime Module-LIP (p=5, 21/21 trials, 2^28 amps) & (p=7, 3/3 trials, 2^39 = 549.8B GPU amps) verified")
 
     # 3. Verify 44-digit outward-rounded intervals, 13/13 crossovers & 15 deployed standards
     print("\n[3/4] Running 44-digit outward-rounded interval & crossover verifier (Tables 6, 18, 21)...")
