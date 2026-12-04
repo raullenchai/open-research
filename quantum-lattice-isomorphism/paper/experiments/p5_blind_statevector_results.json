@@ -34,10 +34,10 @@
     "tail_squared_norm_bound": 2.071458231856057e-18,
     "tangent_dimension": 8,
     "timings_sec": {
-      "bipartite_qft": 2.19,
+      "bipartite_qft": 2.08,
       "lift_and_split": 0.008,
-      "state_prep": 0.183,
-      "total": 2.427
+      "state_prep": 0.188,
+      "total": 2.322
     }
   },
   "blindness_audit": {
