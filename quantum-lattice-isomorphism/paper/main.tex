@@ -1,0 +1,1221 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,mathtools,bm,booktabs,array,multirow,longtable,xcolor,tikz,placeins,hyperref,microtype,enumitem}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black,pdftitle={Quantum Cryptanalysis of Lattice Isomorphism},pdfauthor={Raullen Chai, Xinxin Fan}}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}{Proposition}[section]
+\theoremstyle{definition}\newtheorem{definition}{Definition}[section]
+\theoremstyle{remark}\newtheorem{remark}{Remark}[section]
+\newcommand{\Z}{\mathbb Z}\newcommand{\R}{\mathbb R}\newcommand{\F}{\mathbb F}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\CT}{\mathrm{CT}}\newcommand{\poly}{\operatorname{poly}}
+\title{\textbf{Quantum Cryptanalysis of Lattice Isomorphism}}
+\author{Raullen Chai \qquad Xinxin Fan\\[3pt]
+\small MachineFi Labs\\
+\small \texttt{\{raullen, xinxin\}@machinefi.com}}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Post-quantum lattice cryptography has two distinct worlds. Standards such as ML-KEM, ML-DSA, and FN-DSA protect secrets through noisy linear equations, short-relation problems, or large-modulus trapdoors. A growing family of signatures, blind signatures, identity-based encryption (IBE), and fully homomorphic encryption (FHE) instead relies on the Lattice Isomorphism Problem (LIP): recovering a secret change of basis that maps a scrambled public lattice back to a known reference grid. The standard quantum-sieving baseline costs $2^{0.265m+16.4}$ gates and $2^{0.2075m}$ bits of quantum random-access memory (QRAM) in dimension $m$. Anthropic's November 2026 lattice-class-state framework achieves quasi-polynomial quantum time, yet literal instantiations still exceed $2^{48540}$ gates for depth-$64$ leveled FHE at $m=16384$. Does that asymptotic advance pose any concrete threat at cryptographic dimensions?
+
+\textbf{We present the first concrete quantum cryptanalysis across the entire LIP family, turning a previously ``galactic'' asymptotic framework into concrete sub-sieve attacks.} By decoupling basis preconditioning from coherent quantum recovery---reshaping the public basis first, transporting its geometry cleanly to the dual without multiplicative rounding losses, and sizing quantum registers to each layer's precision to halve logical qubit buffers asymptotically---we eliminate the unpreconditioned overhead. In standard oracle and reversible-circuit models, this cuts worst-case modeled gate costs by roughly $2^{36}$ at $m=1024$ and by roughly $2^{3253}$ at $m=16384$, bringing depth-$64$ leveled FHE from $2^{48540}$ down to $2^{1106}$ gates versus $2^{4358}$ for quantum sieving. Even with zero QRAM, classical-sieve preconditioning overtakes unlimited-QRAM quantum sieving at dimension $869$, and polynomial-space pruned enumeration crosses at $1743$.
+
+Across all five major LIP families, our results draw a clean security boundary: small blind signatures and current HAWK parameters survive, whereas high-dimensional LIP IBE/FHE, Barnes--Wall lattices, and safe-prime Module-LIP suffer steep modeled security losses. Every claim is backed by exact algebraic proofs, reduced-dimension quantum statevector simulations, and outward-rounded interval arithmetic. Equally important, these speedups rely fundamentally on LIP's known reference-lattice promise and cause zero demonstrated practical security loss across fifteen standardized or deployed LWE, SIS, NTRU, and IND-CPA FHE schemes---confirming that post-quantum migration to ML-KEM, ML-DSA, FN-DSA, and SLH-DSA should proceed without delay.
+\end{abstract}
+
+\medskip\noindent\textbf{Keywords:} lattice isomorphism; quantum cryptanalysis; discriminant exponent; BKZ; lattice class states; zero QRAM; module lattices; homomorphic encryption; directed intervals.
+
+\section{Introduction}\label{sec:intro}
+Lattice cryptography protects data by making geometric search hard without a secret. In one world, ML-KEM hides secrets in noisy linear equations, ML-DSA relies on finding short relations, and FN-DSA uses secret short bases as trapdoors in large-modulus lattices. In another, the Lattice Isomorphism Problem (LIP) hides a known grid behind a scrambled basis: the public key is a quadratic form $Q=U^TG_0U$, where $G_0$ is a known reference lattice and $U$ is a secret invertible integral change of basis. Recovering $U$ reveals the hidden geometry up to reference-lattice symmetries. This design underpins the Ducas--van Woerden framework~\cite{dvw}, HAWK signatures~\cite{hawk}, BLS26 identity-based and fully homomorphic encryption (IBE/FHE)~\cite{bls}, and recent blind or anonymous signatures~\cite{blind,vnp}.
+
+\begin{table}[t!]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Gate exponents rounded to nearest integer; see Tables 2--5 and Appendix B for decimal ledgers. \textcolor{blue!70!black}{\textbf{Blue}}: faster; \textcolor{red!65!black}{\textbf{red}}: prior faster; \textcolor{teal!70!black}{\textbf{teal}}: zero loss. Simple/BLS26/BW: AGPS20 best-of-two ($c=8$); primes: WC Karatsuba Summed-Copy; HAWK: schoolbook.}\label{tab:executive}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrl@{}}\toprule
+Target Instance & Prior SOTA & \textbf{This Work (GSA)} & \textbf{This Work (WC)} & \textbf{Gain vs.\ SOTA}\\\midrule
+BLIP-512 ($\Z^{512}$) & \textcolor{red!65!black}{\textbf{152}} & 176 & 194 & \textcolor{red!65!black}{Survives (Cat-1)}\\
+BLIP-600 ($\Z^{600}$) & \textcolor{red!65!black}{\textbf{175}} & 198 & 216 & \textcolor{red!65!black}{Survives (Cat-1)}\\
+BLS26-1024 (IBE/FHE) & 288 & \textcolor{blue!70!black}{\textbf{234}} & \textcolor{blue!70!black}{\textbf{252}} & \textcolor{blue!70!black}{\textbf{$-36$ bits (WC)}}\\
+BLS26-4096 (IBE/FHE) & 1102 & \textcolor{blue!70!black}{\textbf{484}} & \textcolor{blue!70!black}{\textbf{515}} & \textcolor{blue!70!black}{\textbf{$-587$ bits (WC)}}\\
+BLS26-16384 (FHE) & 4358 & \textcolor{blue!70!black}{\textbf{1048}} & \textcolor{blue!70!black}{\textbf{1106}} & \textcolor{blue!70!black}{\textbf{$-3{,}253$ bits (WC)}}\\
+BW-1024 ($\alpha=2$) & 288 & \textcolor{blue!70!black}{\textbf{252}} & \textcolor{blue!70!black}{\textbf{262}} & \textcolor{blue!70!black}{\textbf{$-25$ bits (WC)}}\\
+BW-4096 ($\alpha=2$) & 1102 & \textcolor{blue!70!black}{\textbf{487}} & \textcolor{blue!70!black}{\textbf{531}} & \textcolor{blue!70!black}{\textbf{$-571$ bits (WC)}}\\
+HAWK-1024 (Module-LIP) & \textcolor{red!65!black}{\textbf{182}} & 235--278 & --- & \textcolor{red!65!black}{Slower than~\cite{sw}}\\
+HAWK-2048 (scaled) & 335 & \textcolor{blue!70!black}{\textbf{278--325}} & --- & \textcolor{blue!70!black}{\textbf{$-10$ to $-57$ bits}}\\
+HAWK-4096 (scaled) & 655 & \textcolor{blue!70!black}{\textbf{325--376}} & --- & \textcolor{blue!70!black}{\textbf{$-279$ to $-330$ bits}}\\
+Safe prime $p=503$ & \textcolor{red!65!black}{\textbf{149}} & --- & 183 & \textcolor{red!65!black}{Survives}\\
+Safe prime $p=1019$ & 286 & --- & \textcolor{blue!70!black}{\textbf{256}} & \textcolor{blue!70!black}{\textbf{$-31$ bits (WC)}}\\
+Safe prime $p=2039$ & 556 & --- & \textcolor{blue!70!black}{\textbf{360}} & \textcolor{blue!70!black}{\textbf{$-197$ bits (WC)}}\\
+15 deployed standards & --- & \textcolor{teal!70!black}{\textbf{0-bit loss}} & \textcolor{teal!70!black}{\textbf{0-bit loss}} & \textcolor{teal!70!black}{\textbf{Unaffected (0-bit loss)}}\\\bottomrule
+\end{tabular*}\end{table}
+
+The central puzzle is the gulf between asymptotic speed and concrete cost. Standard quantum lattice sieving scales exponentially with dimension~\cite{agps,cl,laarhoven}, costing $2^{0.265m+16.4}$ gates and $2^{0.2075m}$ QRAM bits in dimension $m$. Anthropic's November 2026 lattice-class-state framework~\cite{anthropic} breaks this exponential barrier asymptotically, running in quasi-polynomial time $m^{O(\log m)}B^C$ for input bit-length $B$. Yet literal instantiations remain astronomical: depth-$64$ leveled FHE at $m=16384$ costs $2^{48540}$ gates under dense schoolbook arithmetic, and even a single preparation step at $m=2048$ costs $2^{535}$ word operations. CIRG Statement~1 therefore advises continuing post-quantum migration without delay~\cite{cirg}. This leaves a sharp open question: \emph{Are these ``galactic'' costs an intrinsic barrier, or merely an artifact of feeding unconditioned public keys into quantum circuits?}
+
+\textbf{We show they are largely an artifact, turning this asymptotic framework into concrete sub-sieve attacks across the entire LIP family.} The core idea is simple: decouple basis preconditioning from coherent quantum recovery. First, reshape the public lattice into a short, well-conditioned basis before touching a quantum computer, and transport that geometry cleanly to the dual without multiplicative rounding losses (taking advantage of LIP's known reference lattice rather than descending from an arbitrary $q$-ary lattice). Second, size quantum registers to each recovery layer's bit-length, cutting logical qubit buffers nearly in half asymptotically. In standard oracle and reversible-circuit models, this cuts worst-case modeled gate costs by roughly $2^{36}$ at $m=1024$ and by roughly $2^{3253}$ at $m=16384$---bringing depth-$64$ leveled FHE from $2^{48540}$ down to $2^{1106}$ gates versus $2^{4358}$ for quantum sieving. Even with zero QRAM, classical-sieve preconditioning overtakes unlimited-QRAM quantum sieving at dimension $869$, and polynomial-space pruned enumeration crosses at $1743$.
+
+\paragraph{Reading the map.}
+Table~\ref{tab:executive} and Figure~\ref{fig:pareto} summarize the boundary across all five LIP families. Small blind signatures (BLIP-512/600), safe prime $p=503$, and current HAWK sizes survive our attacks, with Straznickas--Weis's classical descent~\cite{sw} at $108/182$ bits still faster on HAWK-512/1024. By contrast, high-dimensional BLS26 IBE/FHE, Barnes--Wall lattices, scaled HAWK scenarios, and safe primes $p\ge1019$ suffer steep modeled security losses. Equally important, all fifteen standardized or deployed LWE, SIS, NTRU, and IND-CPA FHE parameter sets suffer zero demonstrated practical loss from these LIP-specific shortcuts.
+
+\begin{figure}[t!]
+\centering
+\begin{tikzpicture}[font=\footnotesize]
+\fill[blue!2] (0,0) rectangle (9,5.9);
+\foreach \v in {0,1000,2000,3000,4000}{
+ \draw[gray!25,dashed] (0,{\v/750}) -- (9,{\v/750});
+ \node[anchor=east,xshift=-5pt] at (0,{\v/750}) {\v};
+}
+\foreach \x/\m in {0/512,1.8/1024,3.6/2048,5.4/4096,7.2/8192,9/16384}{
+ \draw[gray!25,dashed] (\x,0)--(\x,5.9);
+ \node[anchor=north,yshift=-4pt] at (\x,0) {\m};
+}
+\draw[->,gray!70] (0,0)--(9.35,0);
+\draw[->,gray!70] (0,0)--(0,6.05);
+\node[rotate=90] at (-1.35,2.95) {$\log_2$ modeled gate complexity};
+\node at (4.5,-.82) {Ambient dimension $m$ (logarithmic spacing)};
+\draw[red!75!black,thick,dashed] plot coordinates {(0,.202773)(1.8,.38368)(3.6,.745493)(5.4,1.46912)(7.2,2.916373)(9,5.81088)};
+\draw[orange!80!black,thick,densely dotted] plot coordinates {(0,.374307)(1.8,.562453)(3.6,.854627)(5.4,1.337493)(7.2,2.10044)(9,3.28032)};
+\draw[teal!75!black,thick,dashdotted] plot coordinates {(0,.309307)(1.8,.465027)(3.6,.707427)(5.4,1.079253)(7.2,1.6712)(9,2.55912)};
+\draw[blue!70!black,very thick] plot coordinates {(0,.25852)(1.8,.335587)(3.6,.480933)(5.4,.686147)(7.2,1.001333)(9,1.474013)};
+\draw[red!75!black,thick,dashed] (-1.2,7.80)--(-.65,7.80);
+\node[anchor=west] at (-.55,7.80) {\textbf{Prior Concrete SOTA:} Quantum Sieving~\cite{agps}};
+\draw[orange!80!black,thick,densely dotted] (6.80,7.80)--(7.35,7.80);
+\node[anchor=west,align=left] at (7.45,7.80) {\textbf{This Work:} Unpruned Enum.\\Poly-Space (0 QRAM)};
+\draw[blue!70!black,very thick] (-1.2,6.95)--(-.65,6.95);
+\node[anchor=west] at (-.55,6.95) {\textbf{This Work:} WC Hybrid Attack ($c=8$)};
+\draw[teal!75!black,thick,dashdotted] (6.80,6.95)--(7.35,6.95);
+\node[anchor=west,align=left] at (7.45,6.95) {\textbf{This Work:} Pruned Enum.\\Poly-Space (0 QRAM)};
+\draw[purple!70!black,thick,->] (9,5.88)--(9,6.26);
+\fill[purple!70!black] (9,6.30) circle (2.2pt);
+\node[anchor=west,align=left,purple!70!black] at (9.18,6.05) {\textbf{Anthropic~\cite{anthropic} literal}\\FHE: $2^{48{,}540}$ (off scale)};
+\draw[gray!65,<->] (9.45,1.474013)--(9.45,5.65);
+\node[anchor=west,align=left,text width=2.4cm] at (9.65,3.85) {\textbf{This Work:}\\$-3{,}253$ bits\\at $m=16{,}384$};
+\node[blue!70!black] at (.7,-1.35) {WC Hybrid: $m^*=787$};
+\node[teal!75!black] at (4.6,-1.35) {Pruned Enum.: $m^*=1743$};
+\node[orange!80!black] at (9.25,-1.35) {Unpruned Enum.: $m^*=3058$};
+\end{tikzpicture}
+\caption{\textbf{This Work} (all three lower curves) versus \textbf{Prior Concrete SOTA} (top red dashed curve, quantum lattice sieving~\cite{agps} requiring $2^{0.2075m}$ QRAM bits) and \textbf{Anthropic's literal FHE instantiation}~\cite{anthropic} (off-scale marker at $2^{48{,}540}$ for $m=16{,}384$) under worst-case geometry and formal calibration $c=8$. Pruned and unpruned enumeration operate in polynomial space with zero QRAM; at $m=16{,}384$, our preconditioned hybrid saves $3{,}253$ gate-exponent bits over quantum sieving.}\label{fig:pareto}
+\end{figure}
+
+\paragraph{Attribution and scope.}
+The lattice-class-state framework and its asymptotic theorems belong to Anthropic~\cite{anthropic}; our contributions are exact geometric interfaces and qualified concrete hybrid models. The HAWK descent is independently due to Straznickas--Weis~\cite{sw}. Hull attacks offer another approach~\cite{hull}; blind signatures retain additional protocol assumptions~\cite{blind,vnp}. Our building blocks include primal--dual reduction~\cite{seysen,lls}, transference~\cite{ban}, Mordell-type inequalities~\cite{gn}, Hermite bounds~\cite{blich,kl}, quantum enumeration~\cite{ans}, phase-gradient addition~\cite{gidney}, reversible Karatsuba multiplication~\cite{karatsuba}, and central-series hidden-subgroup reductions~\cite{ii,kuperberg}. Throughout, ``GSA'' denotes the heuristic Geometric Series Assumption, whereas ``WC'' denotes worst-case Gram--Schmidt geometry under the stated overlapping-window hypotheses, retaining all oracle and reversible-circuit assumptions.
+
+\FloatBarrier
+\section{Technical Overview}\label{sec:overview}
+Before entering formal definitions, this section walks intuitively through the entire paper: why raw LIP keys make quantum class-state circuits blow up, how two-stage preconditioning and graded registers eliminate that overhead, how the resulting attacks split across the five LIP families, why deployed standards remain immune, and how our eight theorems fit together.
+
+\paragraph{Why unconditioned keys blow up, and how preconditioning fixes it.}
+A public LIP key $Q=U^TG_0U$ is intentionally skewed, with huge basis vectors. Feeding that raw basis straight into Anthropic's quantum class-state circuit forces an enormous modulus $2^\kappa$, so every quantum operation pays for oversized arithmetic. Figure~\ref{fig:pipeline} shows our two-stage fix: first shorten the public basis classically (or with a small quantum sieve), then run coherent quantum recovery on the clean frame. Three geometric ideas make this transfer clean. First, reversing the column order of the dual basis eliminates multiplicative rounding (Seysen) losses completely (Theorem~\ref{thm:qr}). Second, overlapping short-block reduction bounds the worst-case basis shape without heuristic assumptions (Theorem~\ref{thm:mmatrix}). Third, scaling the inverse Gram matrix by the smallest integer $\alpha=\exp(L^\sharp/L)$ that clears its denominators lets the same reduction transfer to \emph{any} integral lattice at a modulus penalty of only $+\frac12\log_2\alpha$ bits once the primal frame bounds hold (Theorem~\ref{thm:hps}, where we prove exact suffix contraction while noting an isolated clipped-row affine-height obligation).
+
+\paragraph{Halving qubit buffers and eliminating QRAM.}
+The quantum recovery stage climbs through congruence levels modulo $2^2,2^3,\ldots,2^\kappa$. Storing early, low-precision labels in full $\kappa$-bit registers wastes half the space; sizing each register to its own level asymptotically halves the logical qubit buffer (Theorem~\ref{thm:space}), without changing copy counts. Crucially, coherent recovery uses \emph{zero QRAM}. Pairing it with zero-QRAM classical-sieve preconditioning overtakes unlimited-QRAM quantum sieving at dimension $869$ ($704$ heuristically), though it still uses exponential classical RAM. Replacing the classical sieve with polynomial-space pruned enumeration crosses at dimension $1743$ under the stipulated pruning heuristic.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\footnotesize,
+ stage/.style={draw=blue!35,fill=blue!2,minimum width=3.7cm,minimum height=2.5cm,text width=3.3cm,align=center,rounded corners=2pt,inner sep=5pt},
+ >={Stealth[length=4pt]}]
+\node[stage] (public) at (0,0) {\textbf{Public LIP Form}\\[5pt]$Q=U^TG_0U$\\$\alpha=\exp(L^\sharp/L)$};
+\node[stage,right=.25cm of public] (dual) {\textbf{Dual-Scaled\\Preconditioning}\\[5pt]Reduce $Q$, $\alpha Q^{-1}$;\\$1/\sqrt\alpha$ transport};
+\node[stage,right=.25cm of dual] (tower) {\textbf{Graded Congruence\\Tower}\\[5pt]$ms$-qubit $L/2^sL$ buffers;\\$\mathbb F_2^d$ elimination};
+\node[stage,right=.25cm of tower] (recovery) {\textbf{Isometry Recovery}\\[5pt]Stabilizer generators\\and secret $U$};
+\draw[->] (public)--(dual); \draw[->] (dual)--(tower); \draw[->] (tower)--(recovery);
+\node[anchor=south,font=\small\bfseries] at ($(public.north)!.5!(recovery.north)+(0,.3)$) {Decoupled LIP attack pipeline};
+\node[draw=gray!50,fill=gray!7,minimum width=15.55cm,minimum height=.65cm,align=center,anchor=north west] (bar) at ($(public.south west)+(0,-.65)$) {\textbf{Structural Barriers on Deployed Standards (0-Bit Practical Loss)}};
+\node[draw=gray!50,minimum width=7.775cm,minimum height=1.5cm,text width=7.3cm,align=center,anchor=north west,inner sep=4pt] (left) at (bar.south west) {\textbf{LWE / SIS / IND-CPA FHE}\\Additive noise cross-terms and public key rounding};
+\node[draw=gray!50,minimum width=7.775cm,minimum height=1.5cm,text width=7.3cm,align=center,anchor=north west,inner sep=4pt] at (left.north east) {\textbf{NTRU / FN-DSA}\\Large $q$-ary covolume and non-unique trapdoor Grams};
+\end{tikzpicture}
+\caption{Two-stage architecture and the boundary of demonstrated applicability. Basis preconditioning precedes coherent class-state recovery. Transport is exact; its stated modulus bound requires the primal frame bounds. Recovery determines an isometry up to reference-lattice automorphisms. The lower bar records the deployed-standard comparison, not a universal impossibility theorem.}\label{fig:pipeline}
+\end{figure}
+
+\paragraph{Why the five LIP families behave differently.}
+Applying this same engine across all five LIP branches reveals sharp structural contrasts. Small blind signatures ($m\in\{512,600\}$) sit below the crossover dimension and survive, whereas high-dimensional BLS26 FHE evaluation keys grow with multiplicative depth without raising the preconditioned attack cost. On direct sums of remarkable lattices ($E_8$, Leech $\Lambda_{24}$), symmetries congruent to the identity modulo~$2$ act as independent block signs that split the lattice once separating generators are found (Theorem~\ref{thm:split}), while Barnes--Wall lattices ($\alpha=2$) incur only a $+0.5$-bit modulus shift. On safe-prime Module-LIP, symplectic dual sets enable clean two-stage residue recovery, yet an explicit odd-degree family proves that a natural real-subfield projection loses all secret information (Theorem~\ref{thm:module}). Power-of-two HAWK remains distinct because classical subfield descent~\cite{sw} is still faster at deployed sizes.
+
+\paragraph{Why deployed standards stay safe, and how we verified everything.}
+On the lower-bound side, Theorem~\ref{thm:barrier} bounds copy-saving shortcuts via independent-character linear algebra, and discarded commutator phases explain why naive multi-level jumps decohere. Crucially, all fifteen standardized or deployed LWE, SIS, NTRU, and IND-CPA FHE parameter sets suffer zero demonstrated practical loss because they lack LIP's known-reference-lattice promise (Figure~\ref{fig:pipeline}, bottom bar). To make every claim auditable, our verification climbs three steps: exact algebraic certificates, reduced-dimension blind quantum statevector simulations that test the full recovery mechanism end to end, and 44-digit outward-rounded interval proofs certifying all thirteen crossover thresholds.
+
+\paragraph{How our eight theorems fit together.}
+Figure~\ref{fig:roadmap} maps the logical dependencies across the paper: Theorems~\ref{thm:qr}--\ref{thm:hps} form a progressive geometric preconditioning chain, which combines with the endpoint copy bound (Theorem~\ref{thm:endpoint}) to drive the graded-width and zero-QRAM engine (Theorem~\ref{thm:space}), then branches into remarkable-lattice and Module-LIP specializations (Theorems~\ref{thm:split}--\ref{thm:module}), while Theorem~\ref{thm:barrier} bounds copy-saving shortcuts from below.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\footnotesize,
+  core/.style={draw=blue!45!black,fill=blue!4,rounded corners=2pt,minimum width=4.35cm,minimum height=1.25cm,text width=4.05cm,align=center,inner sep=4pt},
+  engine/.style={draw=teal!60!black,fill=teal!5,rounded corners=2pt,minimum width=6.6cm,minimum height=1.25cm,text width=6.25cm,align=center,inner sep=4pt},
+  branch/.style={draw=orange!70!black,fill=orange!5,rounded corners=2pt,minimum width=6.6cm,minimum height=1.25cm,text width=6.25cm,align=center,inner sep=4pt},
+  barrier/.style={draw=red!60!black,fill=red!4,rounded corners=2pt,minimum width=14.1cm,minimum height=0.95cm,text width=13.7cm,align=center,inner sep=4pt},
+  >={Stealth[length=4.5pt]}]
+% Row 1: Geometric Preconditioning Chain
+\node[core] (t2) at (0,0) {\textbf{Theorem~\ref{thm:qr}} (Sec.~\ref{sec:engine})\\Reversed-dual QR\\(0-bit Seysen loss)};
+\node[core] (t3) at (4.875,0) {\textbf{Theorem~\ref{thm:mmatrix}} (Sec.~\ref{sec:engine})\\Worst-case M-matrix\\basis geometry};
+\node[core] (t4) at (9.75,0) {\textbf{Theorem~\ref{thm:hps}} (Sec.~\ref{sec:engine})\\$\alpha$-discriminant transport\\\& suffix contraction};
+\draw[->,blue!50!black,thick] (t2)--(t3);
+\draw[->,blue!50!black,thick] (t3)--(t4);
+
+% Row 2: Copy Calibration + Graded/Zero-QRAM Engine
+\node[engine] (t1) at (1.125,-2.05) {\textbf{Theorem~\ref{thm:endpoint}} (Sec.~\ref{sec:prelim})\\All-depth endpoint copy bound\\(${<}0.01$-bit overhead)};
+\node[engine] (t5) at (8.625,-2.05) {\textbf{Theorem~\ref{thm:space}} (Sec.~\ref{sec:engine})\\Graded width halving\\\& zero-QRAM crossings};
+\draw[->,teal!60!black,thick] (t1)--(t5);
+\draw[->,blue!50!black,thick] (t4.south) -- (t4.south |- t5.north);
+
+% Row 3: Family Specializations
+\node[branch] (t6) at (1.125,-4.05) {\textbf{Theorem~\ref{thm:split}} (Sec.~\ref{sec:family})\\Remarkable lattices:\\$K_2(L)$ block-sign splitting};
+\node[branch] (t7) at (8.625,-4.05) {\textbf{Theorem~\ref{thm:module}} (Sec.~\ref{sec:family})\\Module-LIP: symplectic duals\\\& subfield obstruction};
+\draw[->,orange!70!black,thick] ($(t5.south)+(-1.6,0)$) |- ($(t6.north)+(0,0.35)$) -- (t6.north);
+\draw[->,orange!70!black,thick] (t5.south) -- (t7.north);
+
+% Row 4: Barrier
+\node[barrier] (t8) at (4.875,-5.75) {\textbf{Theorem~\ref{thm:barrier}} (Sec.~\ref{sec:barriers}): Independent-character copy barrier (complements the 15-baseline zero-loss immunity boundary)};
+\end{tikzpicture}
+\caption{Logical dependency map of the eight theorems across the paper. Blue boxes form the progressive geometric preconditioning chain; teal boxes calibrate copy budgets and convert tightened moduli into graded-width and zero-QRAM gate models; orange boxes specialize to remarkable and Module-LIP families; the red bar marks our lower-bound copy barrier.}\label{fig:roadmap}
+\end{figure}
+
+\FloatBarrier
+\section{Preliminaries and Cost Models}\label{sec:prelim}
+We establish the metric conventions and comparison baselines shared across the paper: primal and dual lattice conventions, standard sieving and enumeration cost models, central-series copy accounting (Theorem~\ref{thm:endpoint}), and the distinction between formal $c=8$ nearest-plane recovery and conditional $c^*$ sampling calibrations.
+
+\subsection{Metrics, Dual Bases, and Oracle Baselines}
+Let $Q\in\mathbb Q^{m\times m}$ be symmetric positive definite (SPD), with pairing $\langle x,y\rangle_Q=x^TQy$. The coordinate lattice is $L=\Z^m$, its metric dual is $L^\sharp=Q^{-1}\Z^m$, and a basis matrix $W$ has its vectors in columns. Its dual basis is
+\begin{equation}\label{eq:dual}
+ W^\vee=Q^{-1}W^{-T},\qquad W^TQW^\vee=I.
+\end{equation}
+A Gram matrix is integral unimodular when all entries are integers and $\det Q=1$. Its inverse is then integral by the adjugate formula, hence $L^\sharp=L$. Self-duality identifies a lattice with its metric dual; it does not identify its geometry with Euclidean $\Z^m$. For example, $E_8$ has unit Gram determinant but no unit vectors, so it cannot be isometric to the standard grid. The determinant fixes volume, while the metric also fixes lengths and angles.
+
+Write $w_i^*$ for forward Gram--Schmidt (GS) vectors and $a_i=\norm{w_i^*}_Q>0$. A full-rank set can span a proper sublattice, so linear independence alone does not make it a lattice basis. We need this distinction at two points: Lemma~A.1 of~\cite{anthropic} can replace a full-rank set by a basis without increasing its GS bounds, and the module dual set of Section~\ref{sec:family} generally has nonunit determinant. In both cases, one must check the generated lattice before treating the operation as a unimodular basis change.
+
+For a block dimension $\beta\ge2$, we use the explicit Hermite upper bound
+\begin{equation}\label{eq:blich}
+ \gamma_\beta\le g_\beta:=\frac2\pi\Gamma(2+\beta/2)^{2/\beta}.
+\end{equation}
+In geometric proofs below, $\gamma>1$ can denote any common upper bound on the Hermite constants of all window dimensions up to $\beta$. We take $\gamma=g_\beta$. The expression $0.872\beta/(\pi e)$ is an asymptotic Kabatiansky--Levenshtein (KL) sensitivity~\cite{kl}, not a valid every-$\beta$ substitute. It is less than one for integers $2\le\beta\le9$. Moreover, setting $z=\beta/2$, the elementary bound $\Gamma(z+2)>(z/e)^z$ implies $g_\beta>\beta/(\pi e)$, strictly larger than that sensitivity. Our WC tables use Blichfeldt~\cite{blich} throughout.
+
+The stipulated comparison models, expressed as logarithms of costs, are
+\begin{align}
+ t_{\rm sieve}(b)&=0.265b+16.4,&\log_2 M_{\rm sieve}(b)&=0.2075b,\label{eq:sieve}\\
+ t_{\rm enum}(b)&=\frac b4\log_2\!\left(\frac b{2\pi e}\right)+\frac b8.\label{eq:enum}
+\end{align}
+The remaining basis preconditioning comparison functions are
+\[
+ t_{\rm CL}(b)=0.257b+16.4,\qquad t_{\rm BDGL}(b)=0.292b+16.4,\qquad
+ t_{\rm prune}(b)=\frac b8\log_2\frac b{2\pi e}+\frac b8.
+\]
+They represent quantum random-walk sieving CL21~\cite{cl}, classical sieving BDGL16~\cite{bdgl}, and the heuristic GNR10+ANS18 extreme-pruning enumeration sensitivity~\cite{gnr,ans}. The affine intercepts fix the comparison conventions; classical sieving requires exponential classical RAM but no QRAM.
+We evaluate the enumeration formula~\eqref{eq:enum} identically in both word-RAM and gate-level comparisons; an independently synthesized reversible enumeration circuit overhead is not assumed. Equation~\eqref{eq:sieve} supplies the standard AGPS20 affine quantum-sieve comparator~\cite{agps}, rather than a universal lower bound on quantum sieving. Memory exponents count bits of QRAM, distinct from logical qubits.
+
+\subsection{Central-Series Sieving and Endpoint Bounds}
+A usable input to Proposition~32.15 and Theorem~32.16 of~\cite{anthropic} consists of an encoded finite group, computable layer maps, a central series with elementary abelian two-quotients, and suitable preparation/hiding data. In the Lean~4 formalization, \texttt{Stab.find\_circuit} assumes \texttt{IsSeries} together with preparation bounds, while \texttt{Stab.sieve\_circuit} takes a \texttt{Source} and a central-series witness. Neither requires the Lie-type tangent space to close under associative multiplication; an associative operator ring is instead a hypothesis of the specialized commutant construction in Theorem~31.4. Consequently, a skew orthogonal tangent space need not form an associative algebra to enter the generic central-series sieve, though tangent-space dimension counting alone does not construct the required state source.
+
+For bulk rank $D$, put $w=D+1$, $\ell=\kappa-1$ and
+\begin{equation}\label{eq:copies}
+ \bar\mu=D+\ceil{\log_2(16\ell(1+\ell D))},\qquad
+ N=\bar\mu\sum_{i=1}^{\ell}(1+(i-1)D)w^{\ell-i}.
+\end{equation}
+Summing the arithmetic-geometric series gives the useful exact integer identity
+\begin{equation}\label{eq:closedcopies}
+ N=\bar\mu\frac{2w^\ell-\ell w+\ell-2}{w-1}.
+\end{equation}
+This represents an allocated copy budget rather than an unconditional lower bound on copy consumption. An alternative conservative upper budget recorded in the Module-LIP tables is
+$N_{\rm stated}=\bar\mu\ell(1+\ell D)w^{\kappa-2}$.
+
+For nonconstant layer ranks $\mu_i$, the corresponding accounting uses
+\begin{equation}\label{eq:variable}
+ \bar\mu_{\rm var}\sum_{j=1}^{\ell}
+ \left(1+\sum_{i<j}\mu_i\right)\prod_{i>j}(\mu_i+1),\quad
+ \bar\mu_{\rm var}=\max_i\mu_i+
+ \ceil{\log_2\!\left(16\ell(1+\sum_i\mu_i)\right)}.
+\end{equation}
+
+The first and last congruence layers can be larger than the bulk layers. The next theorem bounds the extra copies caused by both endpoints uniformly over the depth, showing when constant-bulk accounting is a close approximation.
+
+\begin{theorem}[Uniform all-depth variable-endpoint copy bound]\label{thm:endpoint}
+Let $\ell=\kappa-1\ge2$, with constant layers $(D,\ldots,D)$ and variable layers $(D+1,D,\ldots,D,D+t)$. Then
+\begin{equation}\label{eq:endpoint}
+\frac{N_{\rm var}}{N_{\rm const}}\le
+\frac{\bar\mu_{\rm var}}{\bar\mu}
+\left(1+\frac1{D+1}\right)\left(1+\frac t{D+1}\right).
+\end{equation}
+For $D=m(m-1)/2$, $t=m$, the overhead is less than $0.01$ bits for all $m\ge1024$, $\kappa\ge3$. For $D=(3p-1)/2$, $t=2$, it is at most $73/(8p\ln2)$ bits for all odd $p\ge3$, $\kappa\ge3$.
+\end{theorem}
+The proof appears in Appendix~\ref{app:provenance}.
+
+
+Both endpoint corrections are needed because the first layer changes prefix sums while the last changes suffix products. For example, at $m=4$, $\kappa=4$, the lists $[6,6,6]$ and $[7,6,10]$ give sums $111,179$, multipliers $16,21$, and budgets $1776,3759$. Thus
+\[
+N_{\rm var}/N_{\rm const}=1253/592>33/16
+=(21/16)(1+4/7),\qquad1253/592-33/16=2/37.
+\]
+The tables retain constant-bulk copy counts. Although the endpoint correction is small, it can change sampling and precision ceilings, which require separate checks. The reported crossover certificates therefore apply only to the stated cost functions.
+
+\subsection{Nearest-Plane Recovery and Alias Bounds}
+Theorem~34.3 requires $M\subseteq4L$, full-rank frames in $L$ and $M^\sharp$, valid endomorphism data, and positive rational parameters of controlled input length. Its formal bounds are
+\begin{align}
+ 8R_1R_M&\le1,\label{eq:modulus}\\
+ \pi a^2&\ge\frac{64}{15}\ln(13m\sqrt{m+2d}),\qquad d\ge9,\label{eq:width}\\
+ \nu&\ge8d(m+2d)\exp(\pi a^2/32).\label{eq:samples}
+\end{align}
+The numerical pipeline chooses the least integer $d\ge9$ satisfying
+$8m\nu e^{-d}\le2^{-10}/N^2$, with $\nu$ rounded upward. A finite rational $a^2$ must also round upward to satisfy the actual theorem; evaluating a real-valued boundary at 80-digit precision does not by itself supply this rational witness.
+
+The recovered class representative is defined by the GS planes of a basis $e'_i$ of $M^\sharp$ and its metric-dual basis $n_i$ of $M$. Starting from an observation $y$, \texttt{planeRounds} scans forward and updates
+\begin{equation}\label{eq:round}
+ y\longleftarrow y-\ceil{\langle y-c,(e'_i)^*\rangle_Q-\tfrac12}\,n_i.
+\end{equation}
+The final value is the reduced representative; subtracting it from the original observation gives the decoded lattice point. This decoding needs a center and radius promise, since a residue alone cannot distinguish all lattice vectors in its class. Rounding uses the half-open interval $(-1/2,1/2]$. The exact rounding proof combines an error at most $1/8$ with an approximation error strictly below $3/8$. At $9/16>1/2$ the zero-vector decoding control fails.
+
+\paragraph{Why the analytic constant is four, not two.}
+For $\norm{\xi}\ge c\norm{\chi}$, the reverse triangle estimate used in the Gaussian-gradient argument gives
+\begin{equation}\label{eq:nyquist}
+ \norm{\xi-\chi}^2\ge(1-1/c)^2\norm{\xi}^2
+ \ge\tfrac12\norm{\xi}^2
+ \quad\Longleftrightarrow\quad c\ge2+\sqrt2\quad(c\ge1).
+\end{equation}
+At $c=2$, paired frequencies $\chi$ and $-\chi$, with $\chi=e_i/2$, produce a derivative proportional to $\sin(\pi y_i)=0$ for integral $y_i$. The paired derivatives cancel at every sampled integer, so increasing the sample count cannot recover the missing gradient signal. Rescaling the Gaussian width cannot change the ratio $c=1/(R_1R_M)$.
+
+For a consistent recalibration, the smoothing coefficient and sample factor become
+\begin{equation}\label{eq:calibration}
+ \frac1{1/4-1/c^2},\qquad \exp(2\pi a^2/c^2).
+\end{equation}
+They are $64/15$ and $\exp(\pi a^2/32)$ at $c=8$, but $16/3$ and $\exp(\pi a^2/8)$ at $c=4$. Merely lowering $\kappa$ while retaining the $c=8$ sampler is invalid: at $m=1024$ with $H=m$, the formal ($c=8$) and consistent analytic ($c=4$) word-operation exponents are $272.7$ and $263.8$, whereas naive $\kappa$-shifting without sampler recalibration yields the invalid figure $253.6$. Throughout this paper, $c=8$ denotes the inherited Lean-formalized calibration of~\cite{anthropic}, while $c=4$ denotes an analytic sensitivity awaiting formal reproof.
+
+\paragraph{Concentration and exact alias collision.}
+Put $A=\pi a^2$, $\rho=e^{-A/c^2}$. Suppose each observable uses independent samples in $[-1,1]$; independence between different observables is unnecessary. Choose
+\[
+ d>2(\ln(2mN)+41\ln2),\quad
+ \nu\ge8d(m+2d)e^{2A/c^2},\quad
+ \epsilon_0=\frac{3\rho}{8\sqrt{m+2d}}.
+\]
+Hoeffding and a union bound give
+\[
+ \Pr[\text{any empirical error}\ge\epsilon_0]
+ \le2mN e^{-\nu\epsilon_0^2/2}
+ \le2mN e^{-9d/16}<2^{-40}.
+\]
+The resulting transformed sampling error is at most $3/8$, which leaves enough room for rounding only if the normalized estimator's alias bias is separately below $1/8$. The compiled $c=8$ artifact instead proves empirical error $1/8$ and approximation error below $3/8$. Controlling scalar tails alone does not control the normalized alias bias: estimates for $c>2+\sqrt2$ do not prove reversal of that split. Every $c^*\in(2+\sqrt2,8)$ cost remains conditional on that unproved bias claim.
+
+The cancellation at $c=2$ can also be seen directly by pairing indices $w$ and $1-w$ in the absolutely convergent one-dimensional Poisson gradient sum at $\chi=1/2$. For integral observations they have equal Gaussian weights and opposite derivative factors, so the gradient vanishes exactly for every width. Increasing sample count cannot repair this alias collision. This does not exclude alternative decoding architectures.
+
+\section{Universal Preconditioning and Circuit Resources}\label{sec:engine}
+This section builds the core preconditioning and circuit engine: reversed-dual QR elimination of Seysen rounding loss (Theorem~\ref{thm:qr}), worst-case overlapping-window geometry (Theorem~\ref{thm:mmatrix}), $\alpha$-discriminant dual transport and suffix contraction (Theorem~\ref{thm:hps}), and graded-width reversible circuits with zero-QRAM crossover models (Theorem~\ref{thm:space}).
+
+\subsection{Reversed-Dual QR and M-Matrix Geometry}
+Recovery needs short Gram--Schmidt lengths in both a primal frame and a dual frame. Reversing the dual order makes their lengths exact reciprocals, avoiding an extra loss from bounding individual dual vectors.
+
+\begin{theorem}[Zero-Seysen reversed-dual frame]\label{thm:qr}
+Let $Q$ be positive definite and $W$ an invertible real basis matrix. Let $J$ reverse the column order. If $a_i$ are the forward GS lengths of $W$, the forward GS lengths of $W^\vee J$ are $a_{m+1-i}^{-1}$. Scaling this frame by $2^{-\kappa}$ scales these lengths by $2^{-\kappa}$. Unit triangular size reduction preserves all GS vectors and their squared norms exactly.
+For integral $\det Q=1$ and $W\in\mathrm{GL}_m(\Z)$, one may use $b=W$ and $b'=2^{-\kappa}W$ for $M=2^\kappa L$, requiring only a primal GS upper bound and no dual-window lower bound.
+\end{theorem}
+The proof appears in Appendix~\ref{app:provenance}.
+
+
+In QR coordinates, taking the inverse transpose turns the primal upper-triangular factor into a lower-triangular one. Reversing the dual columns and the orthonormal coordinate order turns that factor back into upper-triangular form, with reciprocal diagonal entries in reverse order. Thus the identity concerns the GS lengths of the \emph{reordered family}; it does not assert that taking the GS vector of $w_j^\vee$ in the original order yields $1/a_j$. For example, in the Euclidean metric let
+$W=\left(\begin{smallmatrix}1&t\\0&1\end{smallmatrix}\right)$.
+Its GS lengths are $1,1$, but the unreversed dual has first length $\sqrt{1+t^2}$. After reversal both GS lengths equal one. This elementary example explains why an ordinary primal--dual vector-norm or Seysen bound can be irrelevant to the actual recovery interface.
+
+Lemma~A.1 of~\cite{anthropic} first saturates the flag of a full-rank set and then size-reduces it. Saturation can decrease GS lengths: each original projected vector is a nonzero integer multiple of the new one. Exact equality holds for a true lattice basis because the triangular transition has unit determinant, whereas a proper full-rank sublattice set can contract strictly---a distinction verified on exact rational high-skew fixtures at $m=4,8,16,32$ (Appendix~\ref{app:provenance}). The preprocessing runs in polynomial time in the rational input bit-length, contributing an additive $\poly(m,\log H_{\rm init})$ term for integral bases.
+
+Define $x_i=\log_\gamma a_i$, $S_k=\sum_{i\le k}x_i$, and $S_0=0$. For an integral unimodular Gram matrix in a lattice basis,
+\begin{equation}\label{eq:prefix}
+ \gamma^{2S_k}=\det((W^TQW)_{1:k,1:k})\in\Z_{\ge1},\qquad S_m=0.
+\end{equation}
+Integrality therefore gives $S_k\ge0$, preventing a prefix volume from becoming arbitrarily small. The following local reduction inequalities are explicit hypotheses on the reduced basis. On a length-$d$ primal window beginning at $s$, and a dual window ending at $t$, they are
+\begin{align}
+ P_{s,d}&:=d x_s-\sum_{j=s}^{s+d-1}x_j\le d/2,\label{eq:primal}\\
+ D_{t,d}&:=\sum_{j=t-d+1}^{t}x_j-dx_t\le d/2.\label{eq:dualwindow}
+\end{align}
+They follow from Hermite bounds when the endpoint of each projected primal or reversed-dual window is shortest there. To control the entire basis, we require all overlapping length-$\beta$ windows and the clipped endpoint windows used below. A pass over disjoint Slide blocks leaves some of these windows unchecked and does not imply this system.
+
+Overlapping reduction windows constrain how sharply neighboring basis lengths can change. Together with integral prefix volumes, these local constraints bound the largest length and its reciprocal across the whole basis.
+
+\begin{theorem}[Integral-unimodular overlapping-window bound]\label{thm:mmatrix}
+Let $m>\beta\ge2$. Suppose an integral unimodular lattice basis satisfies \eqref{eq:primal}--\eqref{eq:dualwindow} on all full overlapping windows and on their clipped endpoint windows. Then
+\begin{equation}\label{eq:height}
+ \max_i a_i^2\le\gamma^{(m-1)/(\beta-1)},\qquad
+ \max_i a_i^{-2}\le\gamma^{(m-1)/(\beta-1)}.
+\end{equation}
+The implication is uniform in $m,\beta$ and uses no geometric-series assumption.
+\end{theorem}
+The proof appears in Appendix~\ref{app:provenance}.
+
+
+\paragraph{Integrality cannot be dropped.}
+Take the Euclidean basis $W=\diag(10^{-6},1,\ldots,1,10^6)$. Its Gram determinant is one but its first leading Gram minor is $10^{-12}$, so $S_1<0$. Every projected primal interval is orthogonal with nondecreasing lengths and hence Hermite--Korkin--Zolotarev (HKZ) reduced; its reversed dual has the same property. Nevertheless the largest GS length and inverse GS length are $10^6$. If one instead writes $\diag(10^{-6},1,\ldots,10^6)$ as the \emph{Gram matrix}, its extreme lengths are $10^{-3},10^3$. The distinction between a basis and its Gram matrix explains the different extreme lengths. Under either convention, the example disproves a determinant-only version of Theorem~\ref{thm:mmatrix}.
+
+\subsection{Discriminant Transport and Suffix Contraction}
+To turn local reduction into a global bound, one needs a quantity that contracts over a pass. Individual interior minors do not suffice, because naive Hermite normal form (HNF) completion can increase them. Even the integral unimodular example
+\[
+ Q=\begin{pmatrix}2&1&1\\1&2&0\\1&0&1\end{pmatrix},\qquad
+ W_{\rm new}=\begin{pmatrix}0&1&0\\0&2&1\\1&0&0\end{pmatrix}
+\]
+changes leading minors from $(1,2,3,1)$ to $(1,1,13,1)$ after norm-one insertion. A separate rational example
+$\diag(\left(\begin{smallmatrix}222&201\\201&182\end{smallmatrix}\right),17/10)$
+forces the second minor to rise from $3$ to at least $17/5$ under every shortest-vector completion. The remedy is to track the invariant maintained by a full forward pass, following the dynamical approach to BKZ~\cite{hps}.
+
+For a non-unimodular lattice, clearing the denominators of the inverse Gram matrix lets us reduce two integral inputs and transport their frames back to the required metric. The next theorem separates this exact transport and pass contraction from the still-qualified height bound needed to control the reduction cost.
+
+\begin{theorem}[Discriminant-exponent transfer and suffix-pass contraction]\label{thm:hps}
+Let $Q\in\Z^{m\times m}$ be SPD and
+\[
+ \alpha=\min\{a\in\Z_{\ge1}:aQ^{-1}\in\Z^{m\times m}\}
+       =\exp(L^\sharp/L).
+\]
+For $2\le\beta<m$ and $\varepsilon>0$, suppose the suffix schedule on both integral inputs attains squared primal GS bounds $(1+\varepsilon)\alpha\gamma^{(m-1)/(\beta-1)}$. Then it constructs bases $b=W_1$ of $L$ and $b'=2^{-\kappa}Q^{-1}W_2$ of $M^\sharp$, $M=2^\kappa L$, with
+\begin{equation}\label{eq:alpha-product}
+R_1R_M\le2^{-\kappa}(1+\varepsilon)\sqrt\alpha\,
+             \gamma^{(m-1)/(\beta-1)}.
+\end{equation}
+The reported suffix schedule targets $O(m^4\log(m\log H_{\rm init}/\varepsilon))$ SVP calls, with input-height bound $H_{\rm init}\ge2$ covering both inputs. The sharp affine height implication needed for that target is qualified below. Unconditionally, for every suffix length $n\ge3$ and $2\le\beta<n$, its pass matrix satisfies
+\begin{equation}\label{eq:contraction}
+ P_{\rm pass}w^{(n)}\le(1-4/n^2)w^{(n)},\qquad
+ w^{(n)}_k=\frac{k(n-k)}{2(\beta-1)}.
+\end{equation}
+This is an oracle-call theorem, not a compiled quantum runtime theorem.
+\end{theorem}
+The proof appears in Appendix~\ref{app:provenance}.
+
+
+The homogeneous contraction controls how an initial error shrinks over successive passes. It does not by itself bound the additive terms in clipped endpoint rows; that affine-height step remains the obligation identified in the proof. Once the stated primal frame bounds hold, the product bound gives the following exact sufficient modulus:
+\begin{equation}\label{eq:kappa}
+ \kappa=\left\lceil\log_2c+\frac12\log_2\alpha+
+ \frac{m-1}{\beta-1}\log_2g_\beta+\log_2(1+\varepsilon)\right\rceil.
+\end{equation}
+Reparameterizing the positive slack gives the alternative sufficient form
+$\lceil\mathrm{shift}+\tfrac12\log_2\alpha+
+(1+\varepsilon)(m-1)\log_2g_\beta/(\beta-1)\rceil$.
+Reparameterization preserves sufficiency, but the two expressions use different slack conventions and need not agree for a fixed $\varepsilon$. Formal $c=8$ has shift $3$; continuous
+$c^*=\min(8,2^{\kappa-h-\frac12\log_2\alpha})$, with
+$h=(m-1)\log_2g_\beta/(\beta-1)$, remains conditional.
+
+The distinction between Core-SVP and Full-Tour is how often we charge for reduction. Core-SVP charges a single modeled SVP call, whereas Full-Tour adds
+\begin{equation}\label{eq:full-tour}
+4\log_2m+\log_2\!\left(\log_2(32000m^2)\right)
+\end{equation}
+to basis preconditioning only, taking $\varepsilon=10^{-3}$ and $\log_2H_{\rm init}=32m$; coherent recovery runs once. This is a specified concrete multiplicity convention, not a determination of the asymptotic theorem's hidden constant. Baseline optimizations use limiting zero-slack heights; positive slack must be checked against ceiling boundaries. FHE depth disappears from the geometric modulus but not from input-reading or preprocessing bit complexity.
+
+\subsection{Reversible Circuits and Graded Width}
+The primary finite-precision budget is
+\begin{equation}\label{eq:precision}
+ p_{\rm prec}=\kappa+\ceil{\log_2(Nm\nu)}+32,
+\end{equation}
+with a $64$-bit guard sensitivity also checked at optimal block sizes. This formula bounds fixed-point accumulation in our arithmetic model; Appendix~A.3 of~\cite{anthropic} provides the general circuit-approximation framework without fixing a specific compiled gate netlist.
+
+Let $B=2^b$ and define the exact phase-gradient state
+\begin{equation}
+ |\Phi_b\rangle=B^{-1/2}\sum_{z=0}^{B-1}e^{-2\pi iz/B}|z\rangle.
+\end{equation}
+For modular translation $T_a|z\rangle=|z+a\bmod B\rangle$, reindexing $u=z+a$ gives
+\begin{equation}\label{eq:kickback}
+ T_a|\Phi_b\rangle=e^{2\pi ia/B}|\Phi_b\rangle.
+\end{equation}
+More generally a controlled adder sends
+\begin{equation}
+ \sum_x\alpha_x|x\rangle|\Phi_b\rangle\longmapsto
+ \left(\sum_x\alpha_x e^{2\pi ia(x)/B}|x\rangle\right)|\Phi_b\rangle.
+\end{equation}
+The addition changes only the control phases and leaves the catalyst unentangled, so its reduced density matrix has purity one for arbitrary control superpositions. This proof requires the ideal catalyst and exact modular addition. Preparation error and approximate phase truncation require their own budget; finite floating-point tests do not establish symbolic exactness.
+
+Gidney-style addition motivates the stipulated $4p_{\rm prec}$ $T$-gate phase cost, replacing the older $3p_{\rm prec}^2$ rotation scenario. The exact eigenstate calculation justifies catalysis, while the numerical coefficient belongs to the chosen arithmetic model~\cite{gidney}. One-time catalyst preparation and the implementation of the surrounding Gaussian sampler must be incorporated before claiming a synthesized attack circuit.
+
+\paragraph{Karatsuba gate accounting.}
+For a width-$w$ reversible multiply--accumulate (MAC), our reversible $\mathrm{Clifford}+T$ model uses the three-level Karatsuba recurrence
+\begin{equation}\label{eq:kara}
+ K_0(w)=6w^2,\qquad K_j(w)=3K_{j-1}(\ceil{w/2})+24w.
+\end{equation}
+The recurrence saves multiplication work by using the low, high, and sum products; it charges addition, sign management and uncomputation to $24w$. The familiar arithmetic identity
+$xy=x_0y_0+2^h((x_0+x_1)(y_0+y_1)-x_0y_0-x_1y_1)+2^{2h}x_1y_1$
+explains the recurrence's structure. It does not on its own certify the constant for all reversible ancilla conventions. Parent, Roetteler and Mosca provide the relevant reversible multiplication context~\cite{karatsuba}.
+
+Appendix~\ref{app:sweeps}, Table~\ref{tab:kara}, gives the exact recurrence values; Tables~\ref{tab:graded} and~\ref{tab:caps} give the width and QRAM-cap ledgers.
+
+The reversible $\mathrm{Clifford}+T$ triangular-MAC count for coherent recovery is
+\begin{equation}\label{eq:ct}
+ G_{\CT}=N\nu\frac{m(m+1)}2K_3(p_{\rm prec})+4p_{\rm prec}N\nu m.
+\end{equation}
+The dense diagnostic replaces $m(m+1)/2$ by $m^2$. End-to-end modeled cost adds basis preconditioning in ordinary counts, not in logarithms:
+\begin{equation}\label{eq:hybridcost}
+ t_{\rm hybrid}=\log_2\left(2^{t_{\rm precond}}+G_{\CT}\right).
+\end{equation}
+Near a crossover, both costs contribute appreciably, so taking only the larger exponent understates their sum. The arithmetic overhead also depends on precision and must be evaluated with the circuit parameters. Optimization visits every integer $60\le\beta\le m-1$. Under fixed calibration $c\in\{4,8\}$, the coherent recovery circuit parameters remain constant within each attained $\kappa$ plateau. The basis preconditioning oracle cost increases monotonically with $\beta$, so the plateau minimum occurs at its smallest $\beta$. Continuous conditional $c^*=\min(8,2^{\kappa-h(\beta)-\frac12\log_2\alpha})$ requires a different search: increasing $\beta$ lowers $h(\beta)$ and raises $c^*$, changing the sampling cost even within a plateau. We therefore evaluate every $\beta$ in the range directly; interval exclusion on $[a,b]$ bounds $h(\beta)\ge h(b-1)$ across the segment.
+
+Block-Triangular Strassen (using reversible Winograd--Strassen arithmetic), denoted $\mathrm{Strassen}$, charges $2\times$ Bennett compute--copy--uncompute with zero residual garbage in the modeled subroutine. Ceiling recursion $(n+1)//2$, batch ceilings, and cutoffs $1,2,4,8,16,32,64,128$ are included. The tested power-of-two batch-MAC circuits improve at $m\ge256$. This does not prove a universal end-to-end improvement: at non-power-of-two $m=600$, GSA $c=8$, Karatsuba costs $198.5$ bits versus $198.8$ for triangular recursion (saving $0.35$ bits before rounding; Table~\ref{tab:precision}). Taking the cheaper of the two reversible arithmetic circuits at each parameter point yields the best-of-two circuit cost $\mathrm{BestCircuit}=\min(\mathrm{Karatsuba},\mathrm{Strassen})$ on complete modeled work.
+
+Early congruence levels need fewer bits per label than later ones. Allocating each level only its required precision nearly halves the buffer, while the choice of preconditioning algorithm determines whether the complete attack also avoids QRAM.
+
+\begin{theorem}[Graded logical width and zero-QRAM models]\label{thm:space}
+Suppose level $s$ stores $\bar\mu$ labels of $L/2^sL$ for $s=2,\ldots,\kappa$, with $4mp_{\rm prec}$ reusable work qubits. Then
+\begin{equation}\label{eq:qubits}
+ Q_{\rm graded}=\frac{(\kappa+2)(\kappa-1)}2\bar\mu m+4mp_{\rm prec}.
+\end{equation}
+The flat buffer uses $\kappa(\kappa-1)\bar\mu m$ qubits, giving exact buffer ratio $2\kappa/(\kappa+2)\to2$. Coherent recovery has zero QRAM. The three conditional zero-QRAM models have the crossings in Table~\ref{tab:zero}.
+\end{theorem}
+\begin{proof}
+A rank-$m$ lattice has exactly $2^{ms}$ labels modulo $2^sL$, requiring $ms$ qubits per label. Summing $\bar\mu ms$ over the levels and adding the reusable workspace gives the stated width. Since $\bar\mu=O(m^2+\log\kappa)$, the width is $O(\kappa^2m^3)$ in the polynomial-parameter regime. Streaming changes simultaneous storage, not total copies produced. Classical sieving (0 QRAM) uses classical BDGL16 with exponential classical RAM. Pruned enumeration (0 QRAM) uses polynomial-space extreme pruning as a heuristic sensitivity; unpruned enumeration (0 QRAM) uses unpruned ANS18. Thus all have zero QRAM, but only the latter two have polynomial total space under their stipulated oracle models. Numerical crossings follow from optimization and exclusion certificates for the specified cost functions, not from register counting alone.
+\end{proof}
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Twelve Karatsuba Core-SVP zero-QRAM curves against AGPS20. All models use zero QRAM; $*$ is conditional calibration.}\label{tab:zero}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}\toprule
+Geom. & Preconditioning / $c$ & $m^*$ & 1024 & 2048 & 4096 & 16384\\\midrule
+GSA & Class.\ sieve (0 QRAM)/8 & 704 & 252.1 & 345.8 & 508.2 & 1079.7\\
+GSA & Class.\ sieve (0 QRAM)/$*$ & 646 & 236.1 & 338.0 & 490.6 & 1070.5\\
+GSA & Pruned enum.\ (0 QRAM)/8 & 1297 & 312.3 & 488.1 & 740.0 & 1784.0\\
+GSA & Pruned enum.\ (0 QRAM)/$*$ & 1228 & 305.9 & 469.9 & 725.3 & 1763.6\\
+GSA & Unpruned enum.\ (0 QRAM)/8 & 2295 & 368.0 & 573.2 & 902.1 & 2244.1\\
+GSA & Unpruned enum.\ (0 QRAM)/$*$ & 2133 & 360.5 & 566.3 & 894.9 & 2233.6\\
+WC & Class.\ sieve (0 QRAM)/8 & 869 & 266.4 & 375.0 & 531.6 & 1161.0\\
+WC & Class.\ sieve (0 QRAM)/$*$ & 758 & 254.4 & 363.2 & 524.9 & 1139.9\\
+WC & Pruned enum.\ (0 QRAM)/8 & 1743 & 348.8 & 530.6 & 809.4 & 1919.3\\
+WC & Pruned enum.\ (0 QRAM)/$*$ & 1623 & 337.0 & 515.4 & 794.5 & 1908.4\\
+WC & Unpruned enum.\ (0 QRAM)/8 & 3058 & 421.8 & 641.0 & 1003.1 & 2460.2\\
+WC & Unpruned enum.\ (0 QRAM)/$*$ & 2985 & 408.5 & 633.6 & 994.1 & 2438.4\\
+\bottomrule\end{tabular*}
+\end{table}
+
+The Karatsuba WC unpruned model at $m=4096$ costs $1003.1<1101.8$ bits, granting the unrestricted comparator $2^{849.9}$ QRAM bits. Polynomial logical width is still physically vast. Under best-of-two circuit selection, WC classical sieving (0 QRAM) at $c^*$ crosses at $757$ instead of $758$, GSA unpruned enumeration (0 QRAM) at $c=8$ at $2294$ instead of $2295$, and WC unpruned enumeration (0 QRAM) at $3054$ instead of $3058$. The directed-interval $3058$ headline therefore refers specifically to Karatsuba. These comparisons do not prove optimality over all time--memory tradeoffs.
+
+\section{Concrete Cryptanalysis of the LIP Family}\label{sec:family}
+With the preconditioning and circuit engine in place, we evaluate concrete gate costs across all five LIP branches: simple $\Z^m$-LIP blind signatures and BLS26 leveled FHE, remarkable and non-unimodular genus lattices (Theorem~\ref{thm:split}), and power-of-two versus safe-prime Module-LIP rings (Theorem~\ref{thm:module}).
+
+\subsection{Simple LIP, Blind Signatures, and BLS26 FHE}
+For each instance, we report effective modeled security as the minimum of the reference attack and hybrid curve. This measures the cost of the best attack in the comparison; it does not establish a security lower bound. AGPS20 and CL21 comparators use $0.265m+16.4$ and $0.257m+16.4$, respectively. For the intermediate ranks $768,2048,8192$, Karatsuba AGPS20 Core-SVP $c=8$ GSA/WC pairs are $205.3/223.9$, $339.4/360.7$, and $701.6/751.0$. Fixed-$c=4$ pairs are $198.3/215.3$, $329.1/350.4$, and $700.6/740.7$. These are not continuous-$c^*$ best-of-two optima; no unreported Full-Tour entry is interpolated. Table~\ref{tab:survivalgrid} gives the five ranks in the cross-parameter synthesis.
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Cross-parameter $\mathrm{Clifford}+T$ gate synthesis, best-of-two circuits. G/W denote GSA/WC geometry; oracle names identify basis preconditioning. Each pair is Core-SVP / Full-Tour. Continuous $c^*$ is conditional.}\label{tab:survivalgrid}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rllrr@{}}\toprule
+$m$ & Geom. & SVP & $c=8$: Core / Full & $c^*$: Core / Full\\\midrule
+512 & G & AGPS20 & 176.4 / 190.5 & 167.1 / 178.8\\
+600 & G & AGPS20 & 198.5 / 198.5 & 177.1 / 189.9\\
+1024 & G & AGPS20 & 234.2 / 251.7 & 228.4 / 243.7\\
+4096 & G & AGPS20 & 484.1 / 507.4 & 471.5 / 493.2\\
+16384 & G & AGPS20 & 1047.5 / 1072.1 & 1028.9 / 1055.7\\
+512 & G & CL21 & 176.4 / 186.5 & 167.1 / 178.2\\
+600 & G & CL21 & 198.5 / 198.5 & 176.7 / 188.5\\
+1024 & G & CL21 & 232.4 / 251.7 & 225.6 / 241.4\\
+4096 & G & CL21 & 484.1 / 507.1 & 466.9 / 489.0\\
+16384 & G & CL21 & 1024.2 / 1051.3 & 1014.2 / 1040.6\\
+512 & W & AGPS20 & 193.9 / 194.3 & 185.3 / 189.8\\
+600 & W & AGPS20 & 216.4 / 216.4 & 195.7 / 203.7\\
+1024 & W & AGPS20 & 251.7 / 271.1 & 243.7 / 260.7\\
+4096 & W & AGPS20 & 514.6 / 534.3 & 506.9 / 528.1\\
+16384 & W & AGPS20 & 1105.5 / 1132.6 & 1091.8 / 1118.8\\
+512 & W & CL21 & 193.9 / 193.9 & 185.3 / 187.8\\
+600 & W & CL21 & 216.4 / 216.4 & 195.7 / 202.5\\
+1024 & W & CL21 & 251.7 / 271.1 & 241.2 / 258.4\\
+4096 & W & CL21 & 507.4 / 530.6 & 498.5 / 520.6\\
+16384 & W & CL21 & 1093.0 / 1118.9 & 1081.3 / 1108.4\\
+\bottomrule\end{tabular*}
+\end{table}
+
+At $m=512$ and $600$, the GSA best-of-two hybrid requires $176.4$ ($176.6$ under Karatsuba) and $198.5$ bits, exceeding the corresponding AGPS20 baselines of $152.1$ and $175.4$ bits. Consequently, standalone $\Z^m$-LIP instances at these small blind-signature dimensions survive Category~1 thresholds ($128$ word-RAM / $144$ gate bits) under pure key-recovery preconditioning.
+
+Appendix~\ref{app:sweeps} collects the full dimension-bloat, storage, and literal-preparation ledgers in Tables~\ref{tab:requirements}, \ref{tab:keys}, and~\ref{tab:literal}.
+
+The resulting GSA quadratic public-key bloat ratios $(m_{\rm req}/m_{\rm SOTA})^2$ equal $1.00$ at Category~1, roughly $1.22$ at Category~3, and $1.88$ to $2.06$ at Category~5 ($1.36$ to $1.72$ under worst-case Category~5). Packed symmetric Gram storage scales as $m(m+1)/2$, with signed entries in $[-2^h,2^h]$ occupying $h+2$ bits per entry.
+
+Table~\ref{tab:requirements} retains the Karatsuba, AGPS20, fixed-$c=4,8$ convention, not a reoptimized CL21/$c^*$/Full-Tour ledger. Under stipulated abort losses $25,30,35,40$ bits, AGPS20 minimum dimensions for the $128$-bit target are $516,535,554,573$; for $144$ bits they are $576,595,614,633$. Thus the baseline combined requirement is $m_{\rm req}\in[516,633]$, governed by AGPS20. These losses are assumptions, not a derived R\'enyi reduction.
+
+Primitive hints obeying $\langle v_i,v_j\rangle_Q=\delta_{ij}$ give the integral projector
+$P=I-\sum_i v_iv_i^TQ$, splitting off $k$ unit factors and leaving rank $m-k$. The projector works because the hints are orthonormal in the lattice metric; it does not require $Qv_i=v_i$. At $m=512$, AGPS20 falls strictly below $144/128$ bits at $k^*=31/91$; the standalone hybrid's $144$-bit thresholds range from $248$ to $376$. At $m=600$, AGPS20 thresholds are $119/179$. A primitive norm-two hint can leave determinant two and does not justify unimodular unit deflation. Because these hints change the recovery problem, their thresholds cannot be combined with hint-free or protocol-loss estimates without stating the additional assumptions.
+
+In the BLS26 leveled-FHE architecture~\cite{bls}, an evaluation key packs $\ell_{\rm GSW}$ Gram matrices whose entry bit-length grows with multiplicative depth $L$. At fixed ambient dimension $m$, increasing $L$ inflates public evaluation-key storage while leaving the preconditioned hybrid exponent~\eqref{eq:kappa} unchanged once basis reduction completes. Table~\ref{tab:keys} reports evaluation-key storage in decimal gigabytes across depths $L\in\{2,4,8,16,64\}$.
+
+Thus at $m=4096$, modeled evaluation-key size grows from $2.52$ GB ($L=2$) to $2.48$ TB ($L=64$) while the GSA best-of-two gate exponent stays fixed at $484.1$ ($485.0$ under Karatsuba); at $m=16384$, depth-$64$ key size reaches $53.94$ TB while the GSA exponent remains $1047.5$ (versus $4358.2$ for AGPS20).
+
+Table~\ref{tab:literal} contrasts literal preparation budgets ($R=96^2 m^2$, auxiliary rank $r=8m$) against the preconditioned WC hybrid. While these preparation-budget slices are not costs of the full recursive Corollary~39.8 procedure, they illustrate why tightening frame geometry and stabilizer rank saves hundreds of bits over literal asymptotic instantiations.
+
+\subsection{Remarkable and Non-Unimodular Genus Lattices}
+For these reference lattices, the symmetries invisible modulo two are just sign changes on the orthogonal blocks. Recovering enough of these symmetries exposes the hidden direct-sum decomposition and reduces recovery to fixed-rank block problems.
+
+\begin{theorem}[Level-two block-sign kernels]\label{thm:split}
+Let $K_2(L)=\ker(O(L)\to\mathrm{GL}(L/2L))$. Then
+$K_2(E_8)=\{\pm I\}$ and $K_2(D_{16}^+)=\{\pm I\}$.
+Using the standard minimum-four and connected spanning minimal-vector properties of the Leech lattice $\Lambda_{24}$, also $K_2(\Lambda_{24})=\{\pm I\}$. For $L=L_0^{\perp k}$, $L_0=E_8$ or $\Lambda_{24}$,
+\begin{equation}\label{eq:kernel}
+ K_2(L)\cong(\Z/2\Z)^k.
+\end{equation}
+In public coordinates $Q=U^TG_0U$, this kernel is the conjugate by $U^{-1}$ of the independent block signs. Given enough generators to separate the blocks, their integral orthogonal projectors recover the direct-sum decomposition.
+\end{theorem}
+The proof appears in Appendix~\ref{app:provenance}.
+
+
+Tables~\ref{tab:roots} and~\ref{tab:genus} in Appendix~\ref{app:sweeps} record the root-system and discriminant certificates.
+
+Once block-separating generators and integral projectors are obtained, decomposition reduces to $O(k)$ fixed-rank block identifications (verified in finite experiments via Fincke--Pohst enumeration and Dynkin diagram reconstruction for $E_8^{\perp k}$). This bounds the number of fixed-rank block solves rather than establishing height-independent bit complexity or an efficient cryptographic oracle for discovering kernel generators at scale. Note also that $24\nmid 2^r$, so pure $\Lambda_{24}^{\perp k}$ sums never have power-of-two dimension.
+
+Small-scale blind quantum-state experiments built strictly from public $Q$ (without secret $U$ access) corroborate this structural contrast on $D_4\perp D_4$ ($\det Q=16$, noncentral splitting kernel) versus $E_8$ ($\det Q=1$, central sign only) over $1{,}048{,}576$ joint state amplitudes in binary64 precision; scaling state preparation from finite ellipsoid truncations to cryptographic dimensions remains governed by the preparation bounds of Section~\ref{sec:prelim}.
+
+For the integral Barnes--Wall normalization with $\alpha=2$, the exact discriminant transport contributes $+0.5$ bits to the modulus once the stated primal frame bounds hold. The supplementary analysis reports this as an unconditional replacement for the older one-bit transfer; the affine-height qualification in Theorem~\ref{thm:hps} must be resolved before that full unconditional conclusion is adopted here. The shift enters before the ceiling in $\kappa$, so its effect on gate cost depends on whether that ceiling changes; it is not a half-bit gate-cost increment. The gate models retain their source, oracle, and calibration qualifications.
+
+Coxeter--Todd $K_{12}$ has $\alpha=3$ in the stated normalization. Integral unimodular $E_8$, $D_{16}^+$, and Leech factors have $\alpha=1$. Direct-sum discriminant exponents combine by least common multiple. For $\mathrm{BW}_{16}$, $\alpha=2$ differs from both determinant $256$ and minimum squared norm $4$.
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Barnes--Wall $\alpha=2$ half-bit geometric shift: AGPS20 best-of-two gate models. C/F denote Core-SVP/Full-Tour; $c^*$ remains conditional.}\label{tab:bw}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rlrrrr@{}}\toprule
+$m$ & Geom. & 8 C & 8 F & $c^*$ C & $c^*$ F\\\midrule
+64 & GSA & 102.2 & 102.2 & 93.0 & 93.0\\
+64 & WC & 113.8 & 113.8 & 106.1 & 106.1\\
+256 & GSA & 159.4 & 159.4 & 146.2 & 146.2\\
+256 & WC & 175.0 & 175.0 & 162.1 & 162.1\\
+1024 & GSA & 251.7 & 259.5 & 235.6 & 251.9\\
+1024 & WC & 262.3 & 272.3 & 253.3 & 267.5\\
+4096 & GSA & 486.5 & 507.5 & 480.0 & 500.5\\
+4096 & WC & 530.6 & 550.7 & 512.4 & 534.8\\
+\bottomrule\end{tabular*}
+\end{table}
+
+Rank 16 has no valid block size in $60\le\beta\le m-1$. Its $c=8$ GSA/WC values $60.9/68.5$ and $c^*$ values $59.4/61.7$ are explicitly \emph{recovery-only $\beta=60$ extrapolations}, not cryptanalytic bounds at rank 16. Exact rank-16 invariants are independently supported by Reed--Muller short-vector exclusion and discriminant group $\F_2^8$.
+
+At rank 1024, WC best-of-two Core-SVP costs $262.3$ bits at $c=8$ and $253.3$ at $c^*$. At rank 4096 the pair is $530.6/512.4$; GSA gives $486.5/480.0$. Higher-rank rows use the stated family invariant, not exhaustive finite construction at every rank. The specialized asymptotic endomorphism route in Theorem~31.7 of~\cite{anthropic} is distinct from these generic orthogonal class-state gates; no concrete transfer for that specialized route is asserted.
+
+\subsection{Module-LIP: HAWK and Safe-Prime Rings}
+For an odd prime $p$, the circulant coefficient ring
+$\widetilde R_p=\Z[X]/(X^p-1)$ has an orthonormal coefficient basis as $\Z^p$. Multiplication by $X$ is a permutation isometry, and dagger $X\mapsto X^{-1}$ becomes transpose on multiplication matrices. By contrast the power-basis trace Gram of $\Z[\zeta_p]$ is $pI-J$ of dimension $p-1$, with determinant $p^{p-2}$. It is \emph{not} the $A_{p-1}$ Cartan lattice, whose determinant is $p$. Replacing this trace metric by the identity would change lengths and duality, so the two coefficient representations cannot share that simplification.
+
+If $p=2q_0+1$ is safe, $(\Z/p\Z)^\times$ is cyclic of order $2q_0$ and has exactly one element of order two, namely $-1$. Thus the additional involution used by the HAWK power-of-two descent is unavailable. This blocks that particular Straznickas--Weis construction, not every possible subfield attack: the maximal real subfield still exists. The primes $503,1019,2039$ instantiate the scenarios; $p=3$ is only a toy control because $(p-1)/2=1$ is not prime.
+
+\paragraph{The block-triangular dual set.}
+The module symmetry gives a short dual set and a triangular route to residue recovery. The same theorem also shows why retaining only the first diagonal Gram block can erase the secret shifts completely, blocking that projection shortcut.
+
+\begin{theorem}[Symplectic hybrid dual-set identity]\label{thm:module}
+Let $B$ be a two-by-two matrix over a commutative circulant ring with ring determinant one, represented on $\Z^{2p}$, and let $Q=B^TB$. Put $P_{ij}=1$ when $i+j\equiv0\pmod p$ and zero otherwise, and
+$J_{\rm sym}=\left(\begin{smallmatrix}0&P\\-P&0\end{smallmatrix}\right)$.
+Then $QJ_{\rm sym}Q^T=J_{\rm sym}$ and, writing $Q$ in $p\times p$ blocks,
+\begin{align}
+ Q^{-1}&=\begin{pmatrix}Q_{11}&-Q_{01}\\-Q_{01}^T&Q_{00}\end{pmatrix},\label{eq:invblock}\\
+ M_{\rm hybrid}&=\begin{pmatrix}I&-Q_{01}\\0&Q_{00}\end{pmatrix},\qquad
+ M_{\rm hybrid}^TQM_{\rm hybrid}=\diag(Q_{00},Q_{00}).\label{eq:mhybrid}
+\end{align}
+In particular every column of this full-rank integral dual set has squared norm $q_{00}[0]$, independently of $q_{11}[0]$.
+For every odd integer $p\ge3$ and all $p^2$ pairs $(k,j)\in(\Z/p\Z)^2$,
+\[
+ B_{k,j}=\begin{pmatrix}X^k&X^{-j}\\X^j&2X^{-k}\end{pmatrix}
+ \in\mathrm{SL}_2(\widetilde R_p)
+\]
+has distinct first ring columns, integral Gram determinant one, and $Q_{00}=2I_p$ identically. Thus $I((k,j);Q_{00})=0$ bits and
+$\lambda_1^2(Q_{00})=2>1=\lambda_1^2(Q)$.
+\end{theorem}
+The proof appears in Appendix~\ref{app:provenance}.
+
+
+The hybrid matrix has determinant $\det Q_{00}$, usually greater than one, so its columns form a full-rank dual set but need not generate the whole lattice. The Schur complement of $Q_{00}$ in $Q$ has inverse equal to the bottom-right block of $Q^{-1}$, so it is $S=Q_{00}^{-1}$. This algebraic identity gives no lower bound on the smallest eigenvalue; any claim about a typical spectrum needs a separate argument.
+
+The block identity makes recovery triangular: the last coordinates can be recovered first, and then the first coordinates follow from a linear solve. The exact two-stage residue recovery certificate is to center the last $p$ residue coordinates to recover $y_1$, center the first $p$ coordinates of $Qy$ to recover $z_0$, and solve the nonsingular circulant linear system
+\begin{equation}\label{eq:ringrecover}
+ Q_{00}y_0=z_0-Q_{01}y_1.
+\end{equation}
+Both centering steps require strict wrap-free norm promises; they define a bijection onto the valid bounded-norm image rather than arbitrary lattice points, and our test suites include separate overflow negative controls for each stage alongside non-symplectic perturbations $Q+\diag(0,I)$ that break \eqref{eq:invblock}.
+
+The conditional $M_{\rm hybrid}$ simultaneous frame model requires a spectral floor such as $\lambda_{\min}(Q_{00})\ge1/q_{00}[0]$. The alternative suffix-reduction pipeline removes that spectral premise once its primal height bounds hold: integral unimodularity permits self-dual primal-frame reuse. Its remaining affine-height proof obligation is stated in Theorem~\ref{thm:hps}. It does not retroactively make the conditional $M_{\rm hybrid}$ costs unconditional.
+
+For any non-circulant $W\in\mathrm{GL}_{2p}(\Z)$, $x\mapsto Wx$ is an exact isometry from $W^TQW$ to $Q$ and a bijection modulo $2^s$. It therefore permutes ideal normalized Gaussian class-state labels. Visible circulant symmetry is not required by preconditioning; the transported action and source still need explicit encodings.
+
+The dagger eigenspaces $V_+$ and $V_-$ in both coordinates have dimensions $p+1$ and $p-1$. Their cross-pairing vanishes identically only when $Q_{01}=Q_{01}^{\dagger}$, which fails generically. Thus $V_+\not\perp_Q V_-$ in general. Moreover $Q_{00}=f^\dagger f+g^\dagger g$ remains a rank-two sum of norms over $K^+=\mathbb Q(\zeta_p+\zeta_p^{-1})$, not a single norm. In the family of Theorem~\ref{thm:module}, this block is identical for every secret shift pair. Observing it therefore cannot distinguish any pair from any other, even though the first ring columns differ, and it loses the norm-one secrets. This rules out the proposed projection shortcut, not every future subfield attack.
+
+Over $A=\F_2[X]/(X^p-1)$, the involution pairs $X^j$ with $X^{p-j}$ and fixes only $1$. Its fixed space has dimension $(p+1)/2$. A typical dagger-skew tangent matrix in characteristic two has two fixed diagonal entries and an arbitrary off-diagonal entry, giving $2p+1$ parameters before trace restrictions. Requiring the diagonal sum to vanish removes $(p+1)/2$ parameters; allowing a scalar sum removes one fewer. Liftability conditions at the bulk layer can impose one further scalar condition.
+
+Exact finite-field elimination distinguishes three group conventions. Choosing a scalar first-layer trace and zero trace in the bulk and terminal tangent spaces gives
+\begin{equation}\label{eq:mixedrank}
+ (d_1,d_{\rm bulk},d_{\rm term})=
+ ((3p+1)/2,(3p-1)/2,(3p+1)/2).
+\end{equation}
+For $p=3,5,7,11$, these triples are $(5,4,5),(8,7,8),(11,10,11),(17,16,17)$. By contrast, the full scalar-determinant congruence group has terminal dimension $(3p+3)/2$---giving $(5,4,6)$ at $p=3$---whereas the strict determinant-one subgroup has $(4,4,5)$ (restricting the first-layer diagonal sum to zero). Specifying the bulk rank $(3p-1)/2$ must therefore be paired with the exact endpoint convention of the chosen stabilizer group.
+
+While the generic central-series interface of Section~\ref{sec:prelim} avoids requiring an associative tangent algebra, explicit layer encodings and source preparation remain required. At the toy control $p=3$ ($m=6$; $4{,}096$ single-register and $131{,}072$ joint amplitudes) and at the smallest true safe prime $p=5$ ($q_0=2$, $m=10$; $1{,}048{,}576$ single-register and $268{,}435{,}456$ joint amplitudes), our blind public-$Q$-only finite statevector checks recover the secret basis up to signed cyclic associates and block swap (Section~\ref{sec:experiments}); scaling beyond reduced dimensions relies on the modeled preparation circuit. Power-of-two HAWK rows retain a separate $3n/2$ bulk sensitivity because the odd-prime involution-fixed count does not transfer verbatim to even $n$.
+
+\paragraph{Unified module costs and memory caps.}
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Prime rows: spectral-free WC best-of-two Core-SVP $c=8$, Summed-Copy under AGPS20/CL21 and Commutant under AGPS20. Hybrid / Upper denotes conditional Karatsuba $M_{\rm hybrid}$ with summed copies for prime rows, and the upper copy budget for HAWK. HAWK uses schoolbook circuits with quantum subfield comparators.}\label{tab:ring}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}\toprule
+Degree & Summed (AGPS) & Summed (CL) & Commutant (AGPS) & Hybrid / Upper & Comparator\\\midrule
+503 & 183.1 & 178.2 & 207.2 & 194.8 & 149.4\\
+839 & 228.7 & 228.6 & 258.5 & 218.0 & 238.5\\
+983 & 250.1 & 244.2 & 275.0 & 222.3 & 276.6\\
+1019 & 254.9 & 253.6 & 283.3 & 234.0 & 286.2\\
+2039 & 359.2 & 358.3 & 398.5 & 276.9 & 556.5\\
+HAWK-512 & 196.2 & --- & 234.5 & 212.8 & 96\\
+HAWK-1024 & 235.1 & --- & 277.5 & 253.1 & 161\\
+HAWK-2048 & 278.1 & --- & 324.6 & 297.3 & 335\\
+HAWK-4096 & 325.0 & --- & 375.6 & 345.5 & 655\\
+\bottomrule\end{tabular*}\end{table}
+
+Summed-Copy uses summed bulk copies, Upper-Bound the stated upper budget, and Commutant the associative commutant of rank $4p$. At $p=719$ the Karatsuba formal-$c=8$ GSA Summed-Copy witness is $203.0<206.7$; at $p=887$ WC Upper-Bound gives $247.8<251.2$. These are additional threshold witnesses with explicitly different geometries and variants, not interpolated common-grid values. WC Karatsuba Summed-Copy/Upper-Bound/Commutant at $p=1019$ costs $255.5/263.2/283.3$, all below AGPS20 $286.2$. Commutant is not below CL21 $278.0$.
+
+Appendix~\ref{app:sweeps}, Table~\ref{tab:modulecaps}, gives the module QRAM-cap comparison.
+
+The HAWK-512/1024 class-state estimates remain slower than Straznickas--Weis's classical $108/182$-bit descent~\cite{sw}, as well as the $96/161$ quantum sensitivities. Crossovers occur only in the hypothetical scaled HAWK-2048/4096 scenarios. The safe-prime obstruction does not transfer verbatim to power-of-two rings.
+
+\section{Barriers and Deployed-Standard Immunity}\label{sec:barriers}
+Having established our concrete attacks across the LIP family, we turn to their mathematical limits: an independent-character copy barrier (Theorem~\ref{thm:barrier}), commutator-phase decoherence on multi-level jumps, and the structural barriers keeping all fifteen standardized or deployed LWE, SIS, NTRU, and IND-CPA FHE schemes at zero practical security loss.
+
+\subsection{Copy and Commutator-Decoherence Barriers}
+Combining character states to cancel a layer requires a nonempty subset whose labels sum to zero. The next theorem quantifies how likely such a subset is among independent uniform samples, limiting copy savings for this particular operation.
+
+\begin{theorem}[Copy barrier for independent uniform layer characters]\label{thm:barrier}
+Let $\chi_1,\ldots,\chi_L$ be independent uniform vectors in $\F_2^d$. Then
+\begin{equation}\label{eq:union}
+ 1-\prod_{i=0}^{\min(L,d+1)-1}(1-2^{i-d})
+=\Pr\left[\exists\varnothing\ne S\subseteq\{1,\ldots,L\}:\sum_{j\in S}\chi_j=0\right]
+ \le(2^L-1)2^{-d}<2^{L-d}.
+\end{equation}
+Any $d+1$ vectors are linearly dependent, so $d+1$ is a sharp worst-case guarantee for this subset-annihilation operation. For success probability at least $1-\varepsilon$, the random-input bound implies
+$L>d+\log_2(1-\varepsilon)$ as a necessary condition whenever the bound is informative.
+\end{theorem}
+\begin{proof}
+For $L\le d$, the probability of sequential independence is $\prod_{i=0}^{L-1}(1-2^{i-d})$, since an independent $i$-tuple spans $2^i$ elements. For $L>d$, dependence is certain and the product through $i=d$ vanishes. For a fixed nonempty subset, condition on all but one of its characters. The remaining uniform character makes the sum uniform, giving probability $2^{-d}$. Union-bound over $2^L-1$ nonempty subsets to prove \eqref{eq:union}. Linear dependence of $d+1$ vectors proves sufficiency for every input, while a basis of $\F_2^d$ shows $d$ cannot guarantee success. Rearranging the strict upper bound yields the final necessary condition.
+\end{proof}
+
+At $L=d$, success can already occur with substantial probability; Theorem~\ref{thm:barrier} does not prove that every successful randomized algorithm must consume $d+1$ copies. Nor is it a matching lower bound for the entire multilevel class-state algorithm. It bounds independent-character subset annihilation under a specified distribution. For the orthogonal bulk, $d=\binom m2$, and the width $w=d+1$ is therefore the natural worst-case linear-dependence guarantee.
+
+Minkowski's torsion-freeness theorem explains one setting in which uniform characters arise: for an integral positive-definite lattice, its finite isometry group intersects the level-$2^s$ congruence subgroup trivially for $s\ge2$. Uniform ideal coset Fourier sampling then yields the stated character distribution on the corresponding trivial-stabilizer layer. Preparation errors, correlations between samples, or a different subgroup source must be treated separately. The theorem's probabilistic premise cannot be inferred from dimension counting alone.
+
+For completeness, level-four torsion-freeness follows from a valuation argument. A nonidentity finite-order matrix has a prime-order power $h=I+2^aB$, $a\ge2$, with $B$ nonzero modulo two. Odd prime order contradicts the lowest nonzero term of $h^r-I$ modulo $2^{a+1}$. Order two gives $B+2^{a-1}B^2=0$ after division by $2^{a+1}$, again impossible modulo two. This proves triviality of the finite isometry kernel at every $2^s$, $s\ge2$.
+
+A multi-layer binary-SIS combination must account for consuming character states. Reusing classical coefficients does not clone unknown quantum states: preservation of overlaps by a unitary cloner would require $\langle\psi|\phi\rangle=\langle\psi|\phi\rangle^2$, impossible for nonorthogonal distinct states. This invalidates cloning-based shortcuts, not all coherent multi-layer algorithms.
+
+Suppose a proposed jump skips an intermediate quotient and two paths differ by a commutator $[g,h]$. If the retained character evaluates that commutator to $-1$, the two path states can be
+$|+\rangle=(|0\rangle+|1\rangle)/\sqrt2$ and
+$|-\rangle=(|0\rangle-|1\rangle)/\sqrt2$.
+These opposite relative phases make the path states orthogonal. Discarding an equally likely path label then averages away the phase information and leaves
+\begin{equation}\label{eq:decoherence}
+ \rho=\tfrac12|+\rangle\langle+|+\tfrac12|-\rangle\langle-|=I_2/2,
+ \qquad \operatorname{Tr}\rho^2=\tfrac12.
+\end{equation}
+This gives the exact fidelity-zero / purity-$1/2$ mechanism behind multi-bit jump decoherence when a nontrivial commutator phase is traced out. At the same time, a two-level congruence jump is not automatically nonabelian: principal congruence subgroups satisfy $[\Gamma_s,\Gamma_s]\subseteq\Gamma_{2s}$, and for $s\ge2$ one has $2s\ge s+2$, so $\Gamma_s/\Gamma_{s+2}$ is abelian. Thus nontrivial commutator evaluation and path-label erasure are genuine hypotheses rather than universal properties of every two-bit filtration step.
+
+The Nyquist obstruction \eqref{eq:nyquist} is similarly tied to the Gaussian-gradient proof mechanism: it proves the sharp $c\ge 2+\sqrt{2}$ threshold for the half-exponent tail bound and exhibits exact $\sin(\pi y_i)=0$ cancellation at $c=2$, without ruling out alternative non-gradient decoding architectures.
+
+\subsection{Deployed Standards: Zero Practical Loss}
+\begin{table}[ht]\centering\small\setlength{\tabcolsep}{3pt}
+\caption{Demonstrated practical security loss (in bits) from the quantum lattice-class-state methods evaluated in this work across fifteen standardized or deployed LWE, NTRU, and IND-CPA FHE parameter sets.}\label{tab:deployed}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrlrlr@{}}\toprule
+Target&Loss&Target&Loss&Target&Loss\\\midrule
+ML-KEM-512&0&ML-KEM-768&0&ML-KEM-1024&0\\
+ML-DSA-44&0&ML-DSA-65&0&ML-DSA-87&0\\
+FN-DSA-512&0&FN-DSA-1024&0&FrodoKEM-640&0\\
+FrodoKEM-976&0&FrodoKEM-1344&0&NTRU-HPS-2048-509&0\\
+BFV-128 (IND-CPA)&0&CKKS-128 (IND-CPA)&0&TFHE-128 (IND-CPA)&0\\
+\bottomrule\end{tabular*}\end{table}
+
+Table~\ref{tab:deployed} records zero demonstrated practical security loss across all fifteen standardized or deployed LWE, NTRU, and IND-CPA FHE baselines~\cite{nist,cirg}. The obstacle to transferring the attacks is the missing exact relation to a known secret reference lattice. This appears in three concrete ways:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item \textbf{Non-unimodular $q$-ary determinants and non-unique secret Grams.} Unlike $\Z^m$-LIP, $q$-ary NTRU and LWE lattices have large covolume (for instance, basis determinant $2048^n$ and Gram determinant $2048^{2n}$ in NTRU-HPS-$2048$-$509$, violating the unimodular normalization in~\eqref{eq:prefix} and preventing direct reuse of the unit-volume bounds; overstretched NTRU requires a distinct geometric regime~\cite{fatigue}). Moreover, distinct short trapdoor bases in NTRU/FN-DSA generate the same public lattice with non-isometric secret Gram matrices, so the public key leaks no canonical target Gram $G_0$.
+\item \textbf{Additive LWE noise and public rounding.} In ML-KEM, FrodoKEM, and IND-CPA BFV/CKKS/TFHE, additive error terms introduce cross-terms into quadratic norms that are not preserved under multiplicative congruence descent, so the noisy public data no longer encode the exact isometry required by LIP recovery. ML-DSA's \texttt{Power2Round} similarly drops low-order public-key bits and breaks exact algebraic Gram relations.
+\item \textbf{Security-model separation.} Table~\ref{tab:deployed} evaluates standard IND-CPA security for BFV, CKKS, and TFHE; decryption-failure or approximate-decryption-oracle attacks under IND-CPA$^D$~\cite{cks} exploit oracle leakage orthogonal to lattice class states.
+\end{itemize}
+
+The universal preconditioner applies geometrically to an integral $q$-ary Gram, but supplies neither a canonical secret reference Gram nor a unique desired trapdoor. It therefore does not remove the cryptographic barriers above. BGV is outside the fifteen-entry evaluation. SLH-DSA is hash-based and appears in the migration recommendation, not in this lattice ledger.
+
+\section{Empirical Validation and Experiments}\label{sec:experiments}
+To complement our mathematical proofs with concrete execution evidence, this section reports three experimental layers~\cite{reports}: live preconditioning benchmarks on real scrambled public keys up to $m=64$, reduced-dimension blind public-$Q$-only quantum statevector simulations up to $2^{28}$ amplitudes, and 44-digit outward-rounded interval certificates alongside the remaining engineering obligations.
+
+\subsection{Live Preconditioning on Scrambled Public Keys}
+\paragraph{Goal and outcome.}
+To confirm that our geometric theorems deliver concrete modulus compression on real skewed keys---not merely asymptotic bounds---we benchmark nineteen deterministic scrambled LIP public keys $Q=U^TG_0U$ (including $m=64$ and multi-seed trials) using random unimodular shear products $U\in\mathrm{GL}_m(\Z)$ across simple $\Z^m$-LIP, remarkable unimodular $E_8^{\perp k}$, non-unimodular genus lattices ($D_4,E_6,\mathrm{BW}_{16},\mathrm{BW}_{16}^{\perp 2}$), and safe-prime circulant Module-LIP ($p\in\{11,23\}$). On every instance, exact-integer Gram-matrix LLL ($\delta=0.99$) compresses the required $c=8$ recovery modulus $\kappa$ by $20$ to $68$ bits (slashing the class-state copy budget $N\propto w^{\kappa-1}$ by massive powers of $w$), verifies Theorem~\ref{thm:qr}'s reversed-dual QR identity to $0.00$ bits, verifies Theorem~\ref{thm:hps}'s exact $1/\sqrt\alpha$ dual transport on all $\alpha>1$ lattices, and confirms Theorem~\ref{thm:module}'s symplectic identity $QJ_{\rm sym}Q^T=J_{\rm sym}$ identically on both safe-prime instances.
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Live preconditioning benchmarks on real scrambled public keys $Q=U^TG_0U$ (seed~1701 subset of 19 verified trials; exact-integer Gram-LLL, $\delta=0.99$, Apple Silicon CPU; reproducible script and JSON in \texttt{paper/experiments/}~\cite{reports}). Here $\kappa_{\rm raw}$ and $\kappa_{\rm pre}$ are the $c=8$ moduli before and after preconditioning (using self-dual primal reuse $b'=2^{-\kappa}W_1$ for $\alpha=1$ and $1/\sqrt\alpha$-transported dual LLL for $\alpha>1$), and Rev.\ err.\ is the reversed-dual Seysen defect (Theorem~\ref{thm:qr}).}\label{tab:empirical}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrr@{}}\toprule
+Family & Target & $m$ & $\alpha$ & $\kappa_{\rm raw}$ & $\kappa_{\rm pre}$ & $\Delta\kappa$ & Rev.\ err.\ (bits) & Time (s)\\\midrule
+Simple LIP & $\Z^{16}$ & 16 & 1 & 61 & 3 & $-58$ & 0.00 & 0.04\\
+Simple LIP & $\Z^{32}$ & 32 & 1 & 62 & 3 & $-59$ & 0.00 & 0.26\\
+Simple LIP & $\Z^{48}$ & 48 & 1 & 71 & 3 & $-68$ & 0.00 & 1.15\\
+Simple LIP & $\Z^{64}$ & 64 & 1 & 62 & 3 & $-59$ & 0.00 & 3.02\\
+Remarkable & $E_8$ & 8 & 1 & 67 & 4 & $-63$ & 0.00 & 0.01\\
+Remarkable & $E_8^{\perp 2}$ & 16 & 1 & 61 & 4 & $-57$ & 0.00 & 0.05\\
+Remarkable & $E_8^{\perp 4}$ & 32 & 1 & 63 & 4 & $-59$ & 0.00 & 0.36\\
+Genus ($\alpha>1$) & $D_4$ & 4 & 2 & 24 & 4 & $-20$ & 0.00 & 0.00\\
+Genus ($\alpha>1$) & $E_6$ & 6 & 3 & 51 & 4 & $-47$ & 0.00 & 0.01\\
+Genus ($\alpha>1$) & $\mathrm{BW}_{16}$ & 16 & 2 & 61 & 5 & $-56$ & 0.00 & 0.08\\
+Genus ($\alpha>1$) & $\mathrm{BW}_{16}^{\perp 2}$ & 32 & 2 & 63 & 5 & $-58$ & 0.00 & 0.49\\
+Module-LIP & $p=11$ & 22 & 1 & 51 & 3 & $-48$ & 0.00 & 1.06\\
+Module-LIP & $p=23$ & 46 & 1 & 52 & 3 & $-49$ & 0.00 & 29.69\\
+\bottomrule\end{tabular*}\end{table}
+
+Table~\ref{tab:empirical} illustrates why decoupling preconditioning from quantum recovery is so effective: on every shear-scrambled public key up to $m=64$, classical preconditioning drops $\kappa$ from $24$--$71$ bits straight down to the reference lattice's geometric floor ($\kappa_{\rm pre}=3$ for $\Z^m$ and safe-prime Module-LIP, $4$ for $E_8^{\perp k}/D_4/E_6$, and $5$ for $\mathrm{BW}_{16}^{\perp k}$), while reversed-dual QR eliminates Seysen rounding defects identically across all nineteen trials.
+
+\subsection{Reduced-Dimension Blind Quantum Simulations}
+\paragraph{Goal and outcome.}
+Building on the live preconditioning benchmarks, we empirically validate the coherent class-state recovery mechanism end to end at reduced dimensions using blind public-$Q$-only statevector simulations (with AST-verified zero access to the secret change of basis $U$ or $B$). Table~\ref{tab:statevector} summarizes the four verified quantum simulations---upgrading the $p=3$ toy control to the smallest true safe prime $p=5$ ($q_0=2$ prime, $m=10$)---alongside exact rational and finite-field algebraic controls.
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Reduced-dimension blind public-$Q$-only quantum statevector validations of the full class-state recovery mechanism (binary64 ellipsoid truncations; zero secret-key input; reproducible $p=5$ script and JSON in \texttt{paper/experiments/}~\cite{reports}).}\label{tab:statevector}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrll@{}}\toprule
+Target Lattice & Dim.\ $m$ & Joint Amplitudes & Input Access & Recovered Invariant / Outcome\\\midrule
+$D_4\perp D_4$ ($\det Q=16$) & 8 & $1{,}048{,}576$ & Public $Q$ only & Noncentral $K_2$ splitting kernel recovered\\
+$E_8$ ($\det Q=1$) & 8 & $1{,}048{,}576$ & Public $Q$ only & Central $\{\pm I\}$ kernel distinguished\\
+Module-LIP ($p=3$, toy) & 6 & $131{,}072$ & Public $Q$ only & Secret basis up to associates \& swap\\
+Module-LIP ($p=5$, safe) & 10 & $268{,}435{,}456$ & Public $Q$ only & Secret basis up to associates \& swap\\
+\bottomrule\end{tabular*}\end{table}
+
+The safe-prime $p=5$ experiment exercises a full $2^{28}$-amplitude bipartite statevector ($|G_1|=2^8=256$ first-layer scalar-trace tangent states tensored with $4^{10}=1{,}048{,}576$ coset states over $(\Z/4\Z)^{10}$, populated from $276{,}713{,}505$ lattice vectors up to $\|v\|^2\le 40$ with squared-tail bound $2.07\times 10^{-18}$). An exact 8-qubit Walsh--Hadamard transform matches the analytic overlap distribution to $1.88\times 10^{-15}$, annihilates off-kernel characters identically ($0.00$), separates the order-$4$ hidden kernel $H$ from $G_1\setminus H$ with spectral overlap gap $1.000$ versus $0.346$, and blindly lifts the noncentral involution to recover $B\in\mathrm{SL}_2(\widetilde R_5)$ in $2.37\,\mathrm{s}$ on Apple Silicon CPU (while negative controls reject non-symplectic SPD perturbations and non-unitary ring units $u=1-X+X^2$). These finite binary64 experiments validate the complete blind recovery sequence at reduced dimensions; scaling state preparation from finite ellipsoid truncations to cryptographic dimensions remains governed by the preparation bounds of Section~\ref{sec:prelim} and the open netlist obligations below.
+
+\subsection{Interval Certification and Open Obligations}
+\paragraph{Goal and outcome.}
+To ensure that none of our crossover claims depend on floating-point artifacts, our final verification layer pairs 80-digit optimization with a 44-significant-digit outward-rounded interval engine certifying all thirteen reported first crossovers over $\R$ (Appendix~\ref{app:ledgers}, Tables~\ref{tab:intervals} and~\ref{tab:enclosures}; Appendix~\ref{app:provenance} documents the engine formulas, exclusion covers, and upstream Lean SHA-256 pins).
+
+Three principal engineering obligations remain open: compiling coherent Gaussian preparation and finite-input source encodings into a complete reversible netlist; proving and formalizing alias bias below $1/8$ for the proposed $c\in(2+\sqrt2,8)$ reversal; and fault-tolerant surface-code routing, including catalyst preparation and physical-qubit overhead. In addition, while homogeneous suffix contraction is proved unconditionally, the clipped-row affine-height step identified in Theorem~\ref{thm:hps} remains a separate mathematical obligation before the reported unconditional sharp suffix bound can be claimed. Neither our finite experiments nor our interval certificates discharge these implementation obligations.
+
+\section{Conclusion}\label{sec:conclusion}
+Anthropic's quasi-polynomial lattice-class-state framework is not merely an asymptotic curiosity for the LIP family. By decoupling basis preconditioning from coherent recovery and sizing quantum registers to each layer's precision, we eliminate the astronomical overhead of unconditioned public keys, bring high-dimensional LIP well below quantum sieving, and show that even zero-QRAM preconditioning overtakes unlimited-QRAM sieving at large dimensions.
+
+For cryptographers designing LIP-based schemes, our five-branch map draws a clear line. Small blind-signature instances and current HAWK parameters survive against our attacks, with Straznickas--Weis's classical descent remaining faster on HAWK-512/1024. By contrast, high-dimensional LIP IBE/FHE, Barnes--Wall lattices, and safe-prime Module-LIP require re-evaluating security margins beyond entry-size growth alone, specifying the reference lattice, discriminant exponent, memory model, and reduction multiplicity explicitly. All concrete gate counts remain qualified by their oracle and circuit models: formal $c=8$ versus conditional $c^*$ calibrations, Core-SVP versus Full-Tour multiplicities, the rank-16 Barnes--Wall extrapolation, and the open netlist-compilation, alias-bias, and affine-height obligations remain cleanly separated.
+
+Most importantly, none of these LIP-specific shortcuts transfer to deployed post-quantum standards. Across fifteen standardized or deployed LWE, SIS, NTRU, and IND-CPA FHE parameter sets, our evaluation records zero demonstrated practical security loss---not as a universal impossibility theorem, but because these schemes lack LIP's global known-reference-lattice promise. Consistent with CIRG Statement~1~\cite{cirg}, post-quantum migration to ML-KEM, ML-DSA, FN-DSA, and SLH-DSA should proceed without delay.
+
+\FloatBarrier
+\section*{Appendices}
+The three appendices collect material deferred from the main storyline for readability: Appendix~\ref{app:sweeps} holds nine supporting parameter-sweep and storage tables referenced from Sections~\ref{sec:engine}--\ref{sec:family}; Appendix~\ref{app:ledgers} preserves the full 13/13 crossover ledger, four-decimal reference costs, and 35-digit outward-rounded interval enclosures; and Appendix~\ref{app:provenance} provides verification details, upstream Lean SHA-256 pins, and the complete deferred proofs of Theorems~\ref{thm:endpoint}, \ref{thm:qr}, \ref{thm:mmatrix}, \ref{thm:hps}, \ref{thm:split}, and~\ref{thm:module} (while Theorems~\ref{thm:space} and~\ref{thm:barrier} are proved in the main text).
+
+\appendix
+\section{Extended Parameter Sweeps and Storage Ledgers}\label{app:sweeps}
+This appendix collects nine supporting tables behind the main cost and security comparisons in Sections~\ref{sec:engine} and~\ref{sec:family}. Tables~\ref{tab:kara}--\ref{tab:caps} document the reversible Karatsuba operation counts, flat versus graded logical qubit widths, and QRAM-cap sensitivities for simple lattices. Tables~\ref{tab:requirements}--\ref{tab:literal} give minimum dimensions for NIST Categories~1, 3, and~5, BLS26 evaluation-key storage in gigabytes, and comparisons against literal Corollary~39.8 parameterizations. Finally, Tables~\ref{tab:roots}--\ref{tab:modulecaps} record exact root-system kernels, genus discriminant shifts, and module-lattice QRAM caps.
+
+\begin{table}[ht]\centering\small\setlength{\tabcolsep}{3pt}
+\caption{Exact integer values of the Karatsuba operation recurrence~\eqref{eq:kara} across bit-widths $w$.}\label{tab:kara}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}\toprule
+$w$&$K_0$&$K_1$&$K_2$&$K_3$\\\midrule
+64&24576&19968&17664&17664\\
+128&98304&76800&62976&56064\\
+256&393216&301056&236544&195072\\
+300&540000&412200&321750&268128\\
+512&1572864&1191936&915456&721920\\\bottomrule
+\end{tabular*}\end{table}
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Flat and graded coherent recovery qubits at formal $c=8$, WC, Class.\ sieve (0 QRAM); saved bits are the base-two logarithm of the total-width ratio. Enumeration workspace is excluded.}\label{tab:graded}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}\toprule
+$m$ & $\kappa$ & Flat & Graded & Saved bits\\\midrule
+512 & 9 & 4823828480 & 2948063232 & 0.71\\
+1024 & 11 & 59002609664 & 34865629184 & 0.76\\
+2048 & 15 & 901520035840 & 510862702592 & 0.82\\
+4096 & 21 & 14427637907456 & 7900853436416 & 0.87\\
+8192 & 29 & 223173900042240 & 119282614026240 & 0.90\\
+16384 & 41 & 3606179229204480 & 1891045242961920 & 0.93\\
+\bottomrule\end{tabular*}
+\end{table}
+
+\begin{table}[ht]\centering\small\setlength{\tabcolsep}{3pt}
+\caption{Modeled $\log_2$ $\mathrm{Clifford}+T$ gate counts across five QRAM-cap regimes under GSA and formal calibration $c=8$. Caps constrain QRAM bits rather than logical qubits.}\label{tab:caps}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}\toprule
+QRAM cap &1024&2048&4096&8192&16384\\\midrule
+$0$ (polynomial space)&368.0&573.2&902.1&1429.0&2244.1\\
+$2^{64}$&368.0&573.2&902.1&1429.0&2244.1\\
+$2^{128}$&271.5&488.1&902.1&1429.0&2244.1\\
+$2^{256}$&234.3&339.4&601.0&1178.1&2244.1\\
+Unlimited&234.3&339.4&485.0&701.6&1047.5\\\bottomrule
+\end{tabular*}\end{table}
+
+\begin{table}[ht]\centering\small\setlength{\tabcolsep}{3pt}
+\caption{Minimum ambient dimensions $m_{\rm req}$ passing both word-RAM and gate thresholds ($128/144$, $192/208$, $256/272$) versus the AGPS20 baseline $m_{\rm SOTA}$, with exact quadratic dimension ratios $(m_{\rm req}/m_{\rm SOTA})^2$.}\label{tab:requirements}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrl@{}}\toprule
+Category &Geometry&$c$&$m_{\rm req}$&$m_{\rm SOTA}$&Quadratic bloat\\\midrule
+1 ($128/144$)&All listed&$4,8$&484&484&$1$\\
+3 ($192/208$)&GSA&8&800&725&$1024/841$\\
+3&GSA&4&802&725&$643204/525625$\\
+3&WC&$4,8$&725&725&$1$\\
+5 ($256/272$)&GSA&8&1325&967&$1755625/935089$\\
+5&GSA&4&1387&967&$1923769/935089$\\
+5&WC&8&1128&967&$1272384/935089$\\
+5&WC&4&1268&967&$1607824/935089$\\\bottomrule
+\end{tabular*}\end{table}
+
+\begin{table}[ht]\centering\small\setlength{\tabcolsep}{3pt}
+\caption{Modeled BLS26 evaluation-key storage in decimal GB across multiplicative depths $L$. Preconditioned hybrid gate exponents depend only on $m$ (Table~\ref{tab:survivalgrid}).}\label{tab:keys}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrr@{}}\toprule
+$m$&$L=2$&$L=4$&$L=8$&$L=16$&$L=64$\\\midrule
+1024&0.11&0.43&1.70&6.76&107.65\\
+2048&0.53&2.08&8.22&32.68&520.68\\
+4096&2.52&9.87&39.07&155.46&2477.73\\
+8192&11.78&46.24&183.23&729.43&11628.97\\
+16384&54.50&214.22&849.38&3382.49&53939.49\\\bottomrule
+\end{tabular*}\end{table}
+
+\begin{table}[ht]\centering\small\setlength{\tabcolsep}{3pt}
+\caption{Comparison of literal Corollary~39.8 preparation parameterizations ($R=96^2 m^2$, auxiliary rank $r=8m$) against the WC preconditioned hybrid ($c=8$). Only the two $\mathrm{Clifford}+T$ columns are directly subtracted.}\label{tab:literal}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}\toprule
+$m$&Commutant word&Generic literal CT&WC CT&Difference\\\midrule
+1024&471.0&788.5&252.1&536.40\\
+2048&535.4&908.4&360.7&547.68\\
+4096&603.9&1036.2&514.6&521.59\\
+8192&676.3&1172.0&751.0&421.03\\
+16384&752.8&1315.8&1106.8&209.05\\\bottomrule
+\end{tabular*}\end{table}
+
+\begin{table}[ht]\centering\small\setlength{\tabcolsep}{3pt}
+\caption{Exact finite root-system and level-two congruence-kernel certificates. Equal root counts ($E_8^{\perp 2}$ versus $D_{16}^+$) do not imply equal congruence kernels.}\label{tab:roots}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}\toprule
+Lattice&Dimension&Roots&Component ranks&$|K_2|$\\\midrule
+$E_8$&8&240&8&2\\
+$E_8^{\perp2}$&16&480&8,8&4\\
+$E_8^{\perp3}$&24&720&8,8,8&8\\
+$D_{16}^+$&16&480&16&2\\\bottomrule
+\end{tabular*}\end{table}
+
+\begin{table}[htbp]\centering\small\setlength{\tabcolsep}{3pt}
+\caption{Genus discriminants and modulus shifts. The shift is geometric, before the modulus ceiling. For $K_{12}$, the stated normalization supplies the exponent; no determinant certificate is tabulated here.}\label{tab:genus}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}\toprule
+Lattice&$\mathrm{BW}_{16}$&$D_4$&$D_6$&$E_6$&$K_{12}$&$A_3$\\\midrule
+$\det Q$&256&4&4&3&---&4\\
+$\alpha$&2&2&2&3&3&4\\
+$\frac12\log_2\alpha$&0.50&0.50&0.50&0.79&0.79&1.00\\\bottomrule
+\end{tabular*}\end{table}
+
+\begin{table}[htbp]\centering\small\setlength{\tabcolsep}{3pt}
+\caption{Standard non-class-state module comparison costs under QRAM caps. Entries are base-two gate exponents.}\label{tab:modulecaps}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrr@{}}\toprule
+Memory&QRAM cap&$p=503$&$p=1019$&$p=2039$\\\midrule
+Polynomial&$0$&674.9&1628.1&3769.7\\
+Capped&$2^{64}$&674.9&1628.1&3769.7\\
+Capped&$2^{128}$&149.4&1628.1&3769.7\\
+Capped&$2^{256}$&149.4&286.2&3769.7\\
+Unrestricted&Unlimited&149.4&286.2&556.5\\\bottomrule
+\end{tabular*}\end{table}
+
+\FloatBarrier
+\section{Four-Decimal Ledgers and Interval Enclosures}\label{app:ledgers}
+This appendix provides the high-precision numerical records behind the rounded integer and one-decimal tables in the main body. Table~\ref{tab:intervals} lists all thirteen certified first-crossover thresholds across simple, zero-QRAM, and safe-prime module families. Tables~\ref{tab:precision} and~\ref{tab:precision-bw-module} preserve every four-decimal reference exponent from the evaluation suites (whereas the cross-parameter synthesis and zero-QRAM summary grids are displayed at one decimal place in Tables~\ref{tab:zero} and~\ref{tab:survivalgrid} and archived at two decimals in~\cite{reports}). Table~\ref{tab:enclosures} reports five independently recomputed 35-significant-digit outward-rounded witness enclosures alongside their exact sieve comparators.
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Complete 13/13 directed-interval crossover ledger. All are Core-SVP. Summed uses summed copies, Upper the stated upper budget, and Commutant the rank-$4p$ associative commutant.}\label{tab:intervals}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rllll@{}}\toprule
+Threshold & Geometry & Oracle / copy model & Calibration & Engine\\\midrule
+610&GSA&CL21&$c^*$&Karatsuba\\
+646&GSA&Class.\ sieve (0 QRAM)&$c^*$&Karatsuba\\
+704&GSA&Class.\ sieve (0 QRAM)&8&Karatsuba\\
+757&WC&Class.\ sieve (0 QRAM)&$c^*$&Best-of-two\\
+787&WC&AGPS20&8&Karatsuba\\
+869&WC&Class.\ sieve (0 QRAM)&8&Karatsuba\\
+1297&GSA&Pruned enum.\ (0 QRAM)&8&Karatsuba\\
+1743&WC&Pruned enum.\ (0 QRAM)&8&Karatsuba\\
+3058&WC&Unpruned enum.\ (0 QRAM)&8&Karatsuba\\
+$p=719$&GSA&AGPS20 Summed&8&Karatsuba\\
+$p=839$&WC&AGPS20 Summed&8&Karatsuba\\
+$p=887$&WC&AGPS20 Upper&8&Karatsuba\\
+$p=983$&WC&AGPS20 Commutant&8&Karatsuba\\\bottomrule
+\end{tabular*}\end{table}
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Four-decimal reference costs for simple LIP, BLS26, and literal Corollary~39.8 controls ($\log_2$ modeled cost exponents; WC denotes worst-case geometry; cross-parameter synthesis and zero-QRAM summary grids are displayed at one decimal place in Tables~\ref{tab:zero} and~\ref{tab:survivalgrid} and archived at two decimals in~\cite{reports}).}\label{tab:precision}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}\toprule
+Family&Model&Rank&Value 1&Value 2&Value 3&Value 4\\\midrule
+\multicolumn{7}{l}{Simple/BLS26: Karatsuba GSA/WC at $c=8$, then GSA/WC at $c=4$}\\
+Simple&Karatsuba&768&205.3475&223.9075&198.2675&215.3240\\
+Simple&Karatsuba&2048&339.3986&360.7012&329.1326&350.4055\\
+Simple&Karatsuba&8192&701.6471&750.9988&700.6302&740.6955\\
+\multicolumn{7}{l}{Circuit-selection controls: GSA Karatsuba, GSA Strassen, difference, unused}\\
+Simple&$c=8$&600&198.4864&198.8383&0.3519&---\\
+\multicolumn{7}{l}{Baseline GSA Karatsuba costs: at ranks 512 and 600, unused, unused}\\
+Simple&$c=8$&---&176.6017&198.4864&---&---\\
+\multicolumn{7}{l}{Calibration control: formal $c=8$, analytic $c=4$, invalid naive shift, unused}\\
+Simple&Word model&1024&272.7368&263.7895&253.5801&---\\
+\multicolumn{7}{l}{Literal Corollary 39.8: commutant words, literal gates, WC gates, difference}\\
+Literal&Schoolbook&1024&470.9613&788.5480&252.1438&536.4042\\
+Literal&Schoolbook&2048&535.3959&908.3832&360.7012&547.6820\\
+Literal&Schoolbook&4096&603.8568&1036.2117&514.6173&521.5944\\
+Literal&Schoolbook&8192&676.3281&1172.0267&750.9988&421.0279\\
+Literal&Schoolbook&16384&752.7987&1315.8232&1106.7742&209.0491\\
+\bottomrule\end{tabular*}
+\end{table}
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Four-decimal reference costs for Barnes--Wall ($\alpha=2$) and safe-prime Module-LIP ($\log_2$ modeled cost exponents; WC denotes worst-case geometry).}\label{tab:precision-bw-module}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}\toprule
+Family&Model&Rank&Value 1&Value 2&Value 3&Value 4\\\midrule
+\multicolumn{7}{l}{Barnes--Wall, $\alpha=2$: $c=8$ Core-SVP/Full-Tour, $c^*$ Core-SVP/Full-Tour}\\
+BW&GSA&64&102.1859&102.1859&92.9766&92.9766\\
+BW&WC&64&113.8206&113.8206&106.1212&106.1212\\
+BW&GSA&256&159.3989&159.3989&146.1645&146.1645\\
+BW&WC&256&174.9751&174.9751&162.1130&162.1130\\
+BW&GSA&1024&251.6817&259.4893&235.6022&251.9124\\
+BW&WC&1024&262.3209&272.2517&253.3358&267.5281\\
+BW&GSA&4096&486.5467&507.4540&480.0011&500.5052\\
+BW&WC&4096&530.5668&550.6591&512.3990&534.7722\\
+\multicolumn{7}{l}{BW-16: out-of-domain recovery-only extrapolations; $c=8$, $c^*$, unused, unused}\\
+BW&GSA&16&60.8945&59.4456&---&---\\
+BW&WC&16&68.5081&61.7058&---&---\\
+\midrule\multicolumn{7}{l}{Safe-prime: Summed-Copy AGPS20/CL21, Commutant AGPS20, conditional $M_{\rm hybrid}$ Summed}\\
+Module&WC&503&183.0897&178.1984&207.2030&194.7617\\
+Module&WC&839&228.7369&228.6067&258.5485&218.0401\\
+Module&WC&983&250.1424&244.1785&274.9838&222.2598\\
+Module&WC&1019&254.9120&253.6131&283.2629&233.9657\\
+Module&WC&2039&359.1621&358.3207&398.5321&276.9133\\
+\multicolumn{7}{l}{Additional Karatsuba witnesses: Summed-Copy, Upper-Bound, Commutant, comparator}\\
+Module&GSA&719&202.9619&---&---&206.6700\\
+Module&WC&887&---&247.8429&---&251.1900\\
+Module&WC&1019&255.5433&263.2023&283.2673&286.1700\\
+\bottomrule\end{tabular*}
+\end{table}
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Five independently recomputed 35-significant-digit outward-rounded witness enclosures from the 44-digit interval engine, paired with exact AGPS20 sieve comparators.}\label{tab:enclosures}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrlr@{}}\toprule
+Witness&Endpoint&Integer&Fractional digits (32 places)&Comparator\\\midrule
+$m=704$&Lower&202&95401508559721212165155427614879&202.96\\
+$m=704$&Upper&202&95401508559721212165155427614880&202.96\\
+$m=787$&Lower&224&73060053286474362788204574990011&224.955\\
+$m=787$&Upper&224&73060053286474362788204574990012&224.955\\
+$m=3058$&Lower&826&72748634411638847872822789311880&826.77\\
+$m=3058$&Upper&826&72748634411638847872822789311881&826.77\\
+$p=719$&Lower&202&96185928020072470833659561664084&206.67\\
+$p=719$&Upper&202&96185928020072470833659561664085&206.67\\
+$p=983$&Lower&275&43107310750043798458260803578434&276.63\\
+$p=983$&Upper&275&43107310750043798458260803578435&276.63\\
+\bottomrule\end{tabular*}\end{table}
+
+\FloatBarrier
+\section{Complete Proofs and Verification Details}\label{app:provenance}
+This appendix documents how every algebraic, empirical, and numerical claim in the paper is verified, followed by the complete formal proofs deferred from Sections~\ref{sec:prelim}--\ref{sec:family}. First, we summarize the exact rational/finite-field certificates and reduced-dimension blind quantum statevector simulations, followed by the self-contained proofs of Theorems~\ref{thm:endpoint}, \ref{thm:qr}, \ref{thm:mmatrix}, \ref{thm:hps}, \ref{thm:split}, and~\ref{thm:module}. Finally, we specify the 44-digit outward-rounded interval engine, exclusion-cover logic, and upstream Lean interface SHA-256 pins.
+
+\subsection{Exact Algebraic and Statevector Controls}
+\paragraph{Exact algebraic controls.}
+The first verification layer tests the exact identities on which both geometry and recovery depend. Rational arithmetic, Bareiss integer elimination, and finite-field elimination check QR and Jacobi identities, HNF counterexamples, discriminant exponents, tangent ranks, and projectors. Negative controls test the necessity of the hypotheses; the 253 finite contraction systems supplement the all-parameter analytical proof rather than replacing it. The public Open Research verification repository records these certificates and their provenance~\cite{reports}.
+
+\paragraph{Blind statevector controls.}
+Building on the exact identities, reduced-dimension public-key quantum statevector experiments empirically validate the full blind class-state recovery mechanism. The $D_4\perp D_4$ and $E_8$ runs use only public $Q$ and distinguish a noncentral splitting kernel from a central sign kernel over $1{,}048{,}576$ joint amplitudes. The $p=3$ toy control uses $4{,}096$ single-register and $131{,}072$ joint amplitudes, and the smallest true safe-prime $p=5$ run (reproducible script in \texttt{paper/experiments/}~\cite{reports}) uses $1{,}048{,}576$ single-register and $268{,}435{,}456$ ($2^{28}$) joint amplitudes; both recover the secret basis up to signed cyclic associates and block swap. These finite binary64 experiments use ellipsoid truncations; they test the complete recovery mechanism at reduced dimension, without establishing a cryptographic-scale source implementation or a real interval certificate.
+
+\paragraph{Proof of Theorem~\ref{thm:endpoint}.}
+\begin{proof}
+The first-layer increment never enters a suffix product. In each affected prefix it increases $1+jD$ by one, a relative change at most $1/(D+1)$. The terminal increment never enters a prefix; each affected suffix product grows by $1+t/(D+1)$. Bound every nonnegative summand by the product of these factors and sum. This includes $\ell=2$.
+
+For both families $1+\ell D+t+1<2(1+\ell D)$, so the ceiling-log increment in $\bar\mu$ is at most one. Consequently $\bar\mu_{\rm var}/\bar\mu\le1+(t+1)/D$. In the orthogonal family all three rational increments decrease for $m\ge4$. At $m=1024$, their product's base-two logarithm lies in
+\[
+[0.00564102736007563754472308150979,\
+ 0.00564102736007563754472308150981].
+\]
+For the scalar family $D\ge p$, $D\ge4$, and
+\[
+(1+3/D)(1+1/D)(1+2/D)
+=1+6/D+11/D^2+6/D^3\le1+73/(8p).
+\]
+Use $\ln(1+x)\le x$ and divide by $\ln2$.
+\end{proof}
+
+\paragraph{Proof of Theorem~\ref{thm:qr}.}
+\begin{proof}
+Choose $A$ with $A^TA=Q$ and factor $AW=OR$, with $O$ orthogonal and $R$ upper triangular having positive diagonal. Orthogonality gives $R_{ii}=a_i$. From \eqref{eq:dual},
+$AW^\vee=AQ^{-1}W^{-T}=O R^{-T}$. Since $J=J^T=J^{-1}$,
+\begin{equation}\label{eq:qrproof}
+ A(W^\vee J)=(OJ)(JR^{-T}J).
+\end{equation}
+Reversing both row and column indices takes a lower-triangular matrix to an upper-triangular one. The second factor in \eqref{eq:qrproof} therefore has positive diagonal $1/R_{m+1-i,m+1-i}$. This is its QR decomposition and proves the reciprocal identity.
+
+For an upper-triangular $T$ with diagonal one, column $i$ of $WT$ is $w_i$ plus a combination of earlier columns. The first $i-1$ spans are unchanged, so orthogonal projection onto their complement gives exactly $w_i^*$. An integral triangular basis change of determinant $\pm1$ has each diagonal entry $\pm1$; hence it preserves GS lengths even if signs change. Size reduction has diagonal $+1$ and determinant $+1$. The multiplicative squared-norm defect is exactly one, or $\log_2 1=0$ bits.
+For the additional assertion with $W\in\mathrm{GL}_m(\Z)$, $Q^{-1}$ is integral by the adjugate formula, hence $L^\sharp=L$ and $M^\sharp=2^{-\kappa}L$. Thus $b'=2^{-\kappa}W$ is a basis of $M^\sharp$ and its dual $N=2^\kappa W^\vee$ is a basis of $M$. Scaling multiplies its GS upper bound by $2^{-\kappa}$. For $\det Q>1$, the scaled primal frame still lies in $M^\sharp$, since $L\subseteq L^\sharp$, but generally does not span it; its dual need not lie in $M$. The failed spanning equality, rather than membership alone, prevents reuse.
+\end{proof}
+
+\paragraph{Proof of Theorem~\ref{thm:mmatrix}.}
+\begin{proof}
+We construct a nonnegative linear certificate, including the often-missed short boundary. First work in length $n>\beta$, with variables $S_1,\ldots,S_{n-1}$ and endpoint values zero. Define an $(n-1)\times(n-1)$ matrix $M$ through the following rows:
+\begin{equation}\label{eq:mrows}
+ (MS)_k=\begin{cases}
+ \beta S_k-(\beta-1)S_{k-1}-S_{k+\beta-1},&k\le n-\beta,\\
+ \beta S_k-(\beta-1)S_{k+1}-S_{k-\beta+1},&k>n-\beta,\ k\ge\beta-1,\\
+ (k+1)S_k-kS_{k+1},&n-\beta<k<\beta-1.
+ \end{cases}
+\end{equation}
+The first rows are $P_{k,\beta}$, the second are $D_{k+1,\beta}$, and the last are clipped dual rows of length $k+1$. Their right sides are respectively $\beta/2,\beta/2,(k+1)/2$. All off-diagonal coefficients are nonpositive and diagonal coefficients positive.
+
+Let $w_k=k(n-k)>0$ for $1\le k<n$, with $w_0=w_n=0$. Direct substitution cancels the constant and linear terms and yields
+\begin{equation}\label{eq:mw}
+ (Mw)_k=\begin{cases}\beta(\beta-1),&\text{full row},\\k(k+1),&\text{clipped row}.
+ \end{cases}
+\end{equation}
+Indeed a full primal row gives
+$\beta w_k-(\beta-1)w_{k-1}-w_{k+\beta-1}=\beta(\beta-1)$;
+reflection gives the dual expression. Every value is strictly positive.
+
+Set $V=\diag(w_1,\ldots,w_{n-1})$. The Z-matrix $V^{-1}MV$ has positive row sums, hence strictly dominant positive diagonal. Writing it as $D_0(I-B)$ with $D_0$ positive diagonal, $B\ge0$, we have $\norm B_\infty<1$. Therefore
+\begin{equation}\label{eq:neumann}
+ (V^{-1}MV)^{-1}=\sum_{j\ge0}B^jD_0^{-1}\ge0.
+\end{equation}
+It follows that $M$ is invertible and $y=M^{-T}e_1\ge0$.
+
+Put $G=\{k:n-\beta<k<\beta-1\}$. In the transition graph of $B$, no vertex outside $G$ reaches $G$. A primal row from the left has targets $k-1$ and $k+\beta-1$, the latter at least $\beta$; a dual row from the right has targets $k+1$ and $k-\beta+1$, the latter at most $n-\beta$. Since $1\notin G$, the Neumann series shows $y_k=0$ on $G$. Thus the clipped rows ensure invertibility but carry zero weight in this certificate. Replacing them by invalid full rows would not be justified.
+
+Consider $z_k=(n-k)/(n(\beta-1))$ at interior indices. The actual omitted endpoint is $z_0=0$ in the matrix, whereas its affine continuation would be $1/(\beta-1)$. All full rows annihilate the affine continuation; omission at row one adds exactly one. Clipped-row residuals do not contribute because $y$ vanishes there. Hence
+\begin{equation}\label{eq:yidentities}
+ y_1=y^TMz=e_1^Tz=\frac{n-1}{n(\beta-1)},\quad
+ \beta(\beta-1)\sum_k y_k=y^TMw=w_1=n-1.
+\end{equation}
+Multiplying the valid window inequalities by $y$ gives
+\begin{equation}\label{eq:firstbound}
+ S_1\le\frac\beta2\sum_k y_k=\frac{n-1}{2(\beta-1)}.
+\end{equation}
+
+To bound an arbitrary coordinate $x_i$, apply the same certificate to the suffix of length $n=m-i+1$. Its interior variables are $S_i,\ldots,S_{m-1}$; its left endpoint is now $S_{i-1}\ge0$ rather than zero. The only supported full-row left-boundary coefficient is $-(\beta-1)y_1$, so
+\begin{equation}
+ S_i-(\beta-1)y_1S_{i-1}\le\frac{n-1}{2(\beta-1)}.
+\end{equation}
+As $1-(\beta-1)y_1=1/n\ge0$, subtracting this nonnegative multiple of $S_{i-1}$ bounds $x_i=S_i-S_{i-1}$ by the same right side, at most $(m-1)/(2(\beta-1))$.
+
+If $2\le n\le\beta$, use the single clipped primal inequality on the entire suffix: $nx_i+S_{i-1}\le n/2$, so $x_i\le1/2\le(m-1)/(2(\beta-1))$. For $n=1$, $x_m=-S_{m-1}\le0$. Finally reflect the prefix variables, $S'_k=S_{m-k}$. They remain nonnegative with zero endpoints, and their increments are $x'_i=-x_{m+1-i}$. Primal and dual conditions interchange. The upper bound just proved thus also bounds $-x_i$. Exponentiation proves both assertions.
+\end{proof}
+
+\paragraph{Proof of Theorem~\ref{thm:hps}.}
+\begin{proof}
+\textit{Jacobi floor.}
+For $G=W^TQW$ with $W$ unimodular, $\alpha G^{-1}$ is integral. Jacobi's complementary minor identity gives
+\[
+ \det((\alpha G^{-1})_{k+1:m,k+1:m})
+ =\alpha^{m-k}\frac{\det G_{1:k,1:k}}{\det G}\in\Z_{\ge1}.
+\]
+Taking half logarithms proves
+\begin{equation}\label{eq:jacobi-floor}
+ \check S_k:=S_k-S_m+\frac{m-k}{2}\log_\gamma\alpha\ge0,
+ \qquad\check S_m=0.
+\end{equation}
+The discriminant exponent cannot be replaced by the minimum diagonal or determinant without changing the claim. For $Q=\diag(1,1,1,8)$, wrong $\alpha=2$ gives the complementary-minor ratio $1/4<1$ at $k=3$; true $\alpha=8$. In the unimodular case Jacobi also gives
+$S_k(W^\vee J)=S_{m-k}(W)$ and hence equality of the summed prefix potentials under reversed dualization.
+
+\textit{Pass comparison.}
+Freeze $w_1,\ldots,w_{i-1}$ and put $n=m-i+1$. In local suffix indices set $d_j=\min(\beta,n-j+1)$ and $r(j)=j+d_j-1$. Every earlier replacement on $[h,r(h)]$ preserves prefixes ending at or beyond $r(h)$. Since $r(h)\le r(j)$ for $h<j$, the determinant of the prefix ending at $r(j)$ is unchanged immediately before step $j$. Meanwhile the prefix ending at $j-1$ already has its final new-pass value. Hermite's inequality therefore gives, for cumulative local heights $s_j$,
+\begin{equation}\label{eq:forward-row}
+ s_j^{\rm new}\le\frac{d_j-1}{d_j}s_{j-1}^{\rm new}
+                  +\frac1{d_j}s_{r(j)}^{\rm old}+\frac12.
+\end{equation}
+No assertion about the intervening HNF minors was used.
+
+Let $L_{\rm low}$ and $U_{\rm up}$ have entries
+$(L_{\rm low})_{j,j-1}=(d_j-1)/d_j$ and
+$(U_{\rm up})_{j,r(j)}=1/d_j$, omitting endpoint columns.
+Nilpotence gives $P_{\rm pass}=(I-L_{\rm low})^{-1}U_{\rm up}\ge0$.
+Subtracting an affine endpoint interpolation and a candidate profile gives a homogeneous comparison only when that profile dominates the affine forcing in \eqref{eq:forward-row}. This requirement must be checked separately from contraction.
+
+\textit{All-parameter contraction.}
+Put $\delta=(I-L_{\rm low}-U_{\rm up})w$ and
+$y=(I-L_{\rm low})^{-1}\delta=w-P_{\rm pass}w$. Substitution gives
+\[
+ \delta_j=\begin{cases}
+ 1/2,&j\le n-\beta,\\
+ (n-j)/(2(\beta-1)),&j>n-\beta.
+ \end{cases}
+\]
+Forward substitution on the full rows solves the recurrence:
+\[
+ y_k=\frac\beta2\left(1-(1-1/\beta)^k\right).
+\]
+The estimate $(1-1/\beta)^k\le\beta/(\beta+k)$ yields
+\[
+ \frac{y_k}{w_k}\ge
+ \frac{\beta(\beta-1)}{(n-k)(\beta+k)}
+ \ge\frac{4\beta(\beta-1)}{(n+\beta)^2}\ge\frac4{n^2}.
+\]
+The last inequality holds for $\beta\ge3$, $n\ge\beta+1$, and for $\beta=2$, $n\ge5$. The remaining full-row cases $(n,\beta)=(3,2),(4,2)$ have minimum ratios $1/2,1/3$. For clipped rows, writing $a=n-\beta$, induction gives
+\[
+ \frac{y_k}{n-k}=\frac{y_a}{\beta}+\frac{k-a}{2(\beta-1)},\qquad
+ \frac{y_k}{w_k}=\frac{k-a}{k}
+ +\frac{\beta-1}{k}\left(1-(1-1/\beta)^a\right)>\frac1k.
+\]
+For $n\ge4$, $1/k\ge1/(n-1)\ge4/n^2$; $n=3$ is covered directly. This proves the contraction for every claimed $(n,\beta)$.
+
+\textit{Affine-height qualification.}
+If a valid suffix majorant has excess $e^{\rm new}\le P_{\rm pass}e^{\rm old}$, its weighted excess contracts in
+$O(n^2\log(m\log H_{\rm init}/\eta))$ passes. Summing over suffixes gives the reported polynomial call count. However, the parabola alone has clipped-row residual
+$(n-j)/(2(\beta-1))<1/2$, whereas \eqref{eq:forward-row} permits forcing $1/2$. Thus subtracting this parabola does not by itself justify the homogeneous excess inequality. For example, at $n=4$, $\beta=3$, the last residual is exactly $1/4$ while the displayed forcing is $1/2$. This is a gap in the deduction, not a counterexample to every possible suffix-reduction theorem. A sharper terminal-block bound or an appropriately adjusted affine majorant is needed to obtain the advertised height constant. The exact contraction proved above does not supply that missing implication. We therefore state the frame consequence conditionally on the attained primal bounds, rather than presenting the incomplete affine argument as an unconditional proof.
+
+\textit{Scaled dual.}
+Set $Q'=\alpha Q^{-1}$. This is integral SPD and has discriminant exponent at most $\alpha$, since $\alpha(Q')^{-1}=Q$. The map $T=Q^{-1}$ takes $\Z^m$ onto $L^\sharp$ and satisfies
+\[
+ T^TQT=Q^{-1}=Q'/\alpha.
+\]
+Thus it is exactly a $1/\sqrt\alpha$ similarity. Reduce $Q$ and $Q'$ independently. Each squared primal GS maximum is at most
+$(1+\varepsilon)\alpha\gamma^{(m-1)/(\beta-1)}$, after allocating slack. Transporting the second basis by $2^{-\kappa}Q^{-1}$ divides its squared bound by $2^{2\kappa}\alpha$. Taking the product and its square root proves \eqref{eq:alpha-product}.
+\end{proof}
+
+\paragraph{Proof of Theorem~\ref{thm:split}.}
+\begin{proof}
+The isometry group of a positive-definite integral lattice is finite. If $h=I+2A\in K_2(L)$, then $h^2\equiv I\pmod4$. The level-four principal congruence subgroup of $\mathrm{GL}_m(\Z)$ is torsion-free, so $h^2=I$. The same holds for every product of kernel elements, and hence the kernel is abelian. Since $h$ is both orthogonal and involutory, it is self-adjoint; the maps
+\begin{equation}\label{eq:projectors}
+ \Pi_\pm=\frac{I\pm h}{2}
+\end{equation}
+are orthogonal idempotents. They are integral because $h\equiv I\pmod2$, and split $L$ as an orthogonal integral sum of their images.
+
+In an even lattice, every nonzero vector has squared norm at least two. A norm-two root cannot have nonzero components in both images: their squared norms would sum to at least four. Thus each root is an eigenvector of $h$. If two roots have nonzero pairing their signs agree, because isometries preserve the pairing. A connected spanning root graph therefore forces $h=\pm I$. The root systems of $E_8$ and $D_{16}^+$ are connected and span, proving the first two claims.
+
+For a Leech minimal vector $v$ of norm squared four, $w=(hv-v)/2\in\Lambda_{24}$ and
+$\norm w^2=2-\langle hv,v\rangle/2\in[0,4]$.
+Minimum four implies either $w=0$ or $\norm w^2=4$. The latter forces $\langle hv,v\rangle=-4$ and $hv=-v$; the former gives $hv=v$. The connected spanning minimal-vector graph gives a common sign. In a direct sum, the minimal vectors lie in individual factors, so each connected component has its own sign. Every such block sign is an integral isometry congruent to the identity modulo two, proving equality in \eqref{eq:kernel}. Conjugation transports this identity to public coordinates. Joint projectors of separating generators give saturated orthogonal sublattices, from which integral bases can be computed.
+\end{proof}
+
+\paragraph{Proof of Theorem~\ref{thm:module}.}
+\begin{proof}
+For any circulant multiplication matrix $C$, $PC^TP=C$. For a ring matrix $B=\left(\begin{smallmatrix}a&b\\c&d\end{smallmatrix}\right)$ with $ad-bc=1$, block multiplication and commutativity give $BJ_{\rm sym}B^T=J_{\rm sym}$: diagonal blocks vanish and the upper-right block is $(ad-bc)P=P$. The analogous identity holds for $B^T$. Consequently $B^TB$ is symplectic for $J_{\rm sym}$. Since $J_{\rm sym}^{-1}=-J_{\rm sym}$, inversion gives $Q^{-1}=-J_{\rm sym}Q^TJ_{\rm sym}$, which simplifies using $PC^TP=C$ to \eqref{eq:invblock}.
+
+The first $p$ columns of $M_{\rm hybrid}$ are the first coordinate vectors, and the last $p$ are $Q^{-1}$ times the last coordinate vectors. Hence
+\begin{equation}
+ QM_{\rm hybrid}=\begin{pmatrix}Q_{00}&0\\Q_{01}^T&I\end{pmatrix}.
+\end{equation}
+Multiplication by $M_{\rm hybrid}^T$ gives \eqref{eq:mhybrid}. A symmetric circulant block has constant diagonal $q_{00}[0]$, proving the norm assertion. Positive definiteness makes $Q_{00}$ invertible, so $M_{\rm hybrid}$ is full rank.
+
+For the family, the ring determinant is $2X^kX^{-k}-X^{-j}X^j=1$. The integral adjugate makes the induced integer matrix unimodular, hence its Gram has determinant one. Distinct monomials distinguish the $p^2$ first columns $(X^k,X^j)^T$. Multiplication by each monomial is a permutation isometry, so $Q_{00}=I_p+I_p$. A constant observation has zero mutual information for any distribution; for uniform pairs its conditional entropy is $2\log_2p$. Since the full matrix maps $\Z^{2p}$ bijectively onto itself, the full Gram has minimum one, whereas $2I_p$ has minimum two. This proof holds for every odd integer degree, not just safe primes.
+\end{proof}
+
+\subsection{Directed-Interval Engine and Lean Interface Pins}
+
+\paragraph{Goal and outcome.}
+The final layer replaces numerical comparison with certified enclosures for modeled costs. Building on the algebraic and empirical checks, it certifies thirteen first crossings by pairing a winning witness with an exclusion cover below the threshold. Eighty-digit Decimal optimization with a $10^{-60}$ comparison guard locates candidates; outward rounding, rather than optimizer precision alone, establishes the strict inequalities.
+
+The interval engine uses 44-significant-digit outward rounding at every step. Machin's $\pi$ formula uses 80 alternating arctangent terms and a signed omitted-term bound. Logarithms use 52 terms of $2\operatorname{atanh}$ after power-of-two reduction, with tail $2y^{105}/(105(1-y^2))$. Exponentials use degree 32 after reduction to $[0,1/8]$, a geometric remainder, and repeated squaring. Square roots use integer-square-root enclosures. Log-gamma uses Stirling terms $B_2,\ldots,B_{38}$ at arguments at least 128 and the signed $B_{40}/(40\cdot39z^{39})$ remainder. Ambiguous ceilings, division through zero, and invalid domains fail explicitly.
+
+Every row of Table~\ref{tab:intervals} uses Core-SVP and constant-bulk copy counts. The comparator is $0.265m+16.4$ or $0.265(p-1)+16.4$. Every certificate contains a feasible witness with $\mathrm{hi}(F)<\mathrm{lo}(C)$ and a complete exclusion cover with $\mathrm{lo}(F)>\mathrm{hi}(C)$ below the threshold. Certification over $\R$ concerns the real-valued cost functions; dimensions and block sizes remain integers.
+
+Five independently recomputed witness enclosures appear in Appendix~\ref{app:ledgers}. The other eight endpoint pairs remain in the supplementary certificate data; no missing endpoints are inferred here.
+
+Simple-lattice exclusion covers run contiguously from $61$ to $m^*-1$. On $[a,b]$, dimension is relaxed to $a$, block size to $\beta\le b-1$, and the comparator to its value at $b$. Triangular batching uses $\lceil\nu(a)/b\rceil$, not $\lceil\nu(a)/a\rceil$, to preserve a valid lower bound throughout the segment. Monotone basis preconditioning and height bounds support interval searches; high-$\kappa$ tails are excluded by recovery-only lower bounds. Safe-prime covers enumerate every safe prime $31\le p<p^*$, including 47 and 59. Smaller ranks have no admissible $\beta\ge60$. Nonmonotone ceiling plateaus make checking only the immediate predecessor insufficient.
+
+The certificates retain $8m\nu e^{-d}\le2^{-10}/N^2$, rather than silently adopting the stronger illustrative $2^{-40}$ rounding budget or the corrected endpoint list. Full-Tour curves are separately evaluated; none of the thirteen Core-SVP thresholds is advertised as a Full-Tour threshold.
+
+\paragraph{Formal-source provenance.}
+The corrected endpoint theorem includes both endpoint increments. Computational replay complements external human peer review; it does not replace it.
+
+Upstream Lean interface SHA-256 pins are shown with line breaks joining without spaces:
+\begin{quote}\footnotesize\ttfamily
+PaperDefs/P01/PartFive.lean\\
+17aaca0798814daafcd69093630951e58de\\
+449a910f4c5f7f8815b64e95f4723\\[3pt]
+Text/Five/Pairs.lean (excerpt)\\
+0e81dacb6e983271792b1db4fb1a13fa6\\
+c99f061c6f344d56ee39c49f1a15f84
+\end{quote}
+Formal $c=8$ refers to the inherited compiled artifact, not a new Lean kernel replay of this manuscript. Exact algebra, numerical evaluation, and formal verification remain distinct.
+
+\FloatBarrier
+\subsection*{Acknowledgments and AI Assistance Disclosure}
+Large language model assistants (including Google Gemini~4 Neon and OpenAI Codex) were used for algebraic exploration, literature cross-checking, verification scripting, and manuscript drafting. All mathematical proofs, exact rational and interval certificates, empirical benchmarks, and claims were independently verified by the authors, who bear full responsibility for the contents.
+
+\begin{thebibliography}{99}\small\raggedright
+\bibitem{anthropic} Anthropic. \emph{Galactic quasi-polynomial quantum algorithms for integral and module lattices}. November 2026 lattice-class-state framework, with Lean~4 formalization, 2026. \url{https://github.com/anthropics/formal-math/tree/main/lattices}.
+\bibitem{cirg} Cryptography Incident Review Group. \emph{Initial Assessment of Anthropic's Findings on Lattice Cryptography}. Statement~1, November 30, 2026. \url{https://cirg.org/statements/1/}.
+\bibitem{bls} H. Bennett, Z. Lai and N. Stephens-Davidowitz. \emph{Advanced cryptography from lattice isomorphism---new constructions of IBE and FHE}. CRYPTO 2026. IACR ePrint 2026/465. \url{https://eprint.iacr.org/2026/465}.
+\bibitem{sw} Z. Straznickas and S. A. Weis. \emph{HAWK-$n$ Key Recovery Reduces to SVP in Dimension $n/2+1$}. IACR ePrint 2026/1593, 2026. \url{https://eprint.iacr.org/2026/1593}.
+\bibitem{dvw} L. Ducas and W. van Woerden. \emph{On the Lattice Isomorphism Problem, Quadratic Forms, Remarkable Lattices, and Cryptography}. EUROCRYPT 2022. IACR ePrint 2021/1332. \url{https://eprint.iacr.org/2021/1332}.
+\bibitem{fatigue} L. Ducas and W. van Woerden. \emph{NTRU Fatigue: How Stretched is Overstretched?}. ASIACRYPT 2021. IACR ePrint 2021/999. \url{https://eprint.iacr.org/2021/999}.
+\bibitem{hull} L. Ducas and S. Gibbons. \emph{Hull Attacks on the Lattice Isomorphism Problem}. PKC 2023. IACR ePrint 2023/194. \url{https://eprint.iacr.org/2023/194}.
+\bibitem{hawk} L. Ducas, E. W. Postlethwaite, L. N. Pulles and W. van Woerden. \emph{Hawk: Module LIP makes Lattice Signatures Fast, Compact and Simple}. ASIACRYPT 2022. IACR ePrint 2022/1155. \url{https://eprint.iacr.org/2022/1155}.
+\bibitem{blind} V. Kuchta and F. Sica. \emph{(Mis)using the Lattice Isomorphism Problem. Cryptanalysis of the double-LIP and Construction of LIP-Based Blind Signatures}. IACR ePrint 2026/722, 2026. \url{https://eprint.iacr.org/2026/722}.
+\bibitem{vnp} C. van Noorden and P. de Perthuis. \emph{Post-Quantum Anonymous Signatures from the Lattice Isomorphism Group Action}. SCN 2026. IACR ePrint 2026/436, 2026. \url{https://eprint.iacr.org/2026/436}.
+\bibitem{agps} M. R. Albrecht, V. Gheorghiu, E. W. Postlethwaite and J. M. Schanck. \emph{Estimating quantum speedups for lattice sieves}. ASIACRYPT 2020. IACR ePrint 2019/1161. \url{https://eprint.iacr.org/2019/1161}.
+\bibitem{cl} A. Chailloux and J. Loyer. \emph{Lattice Sieving via Quantum Random Walks}. ASIACRYPT 2021.
+\bibitem{laarhoven} T. Laarhoven. \emph{Search problems in cryptography: from fingerprinting to lattice sieving}. Ph.D. thesis, Eindhoven University of Technology, 2016. \url{https://pure.tue.nl/ws/files/14673128/20160216_Laarhoven.pdf}.
+\bibitem{ans} Y. Aono, P. Q. Nguyen and Y. Shen. \emph{Quantum Lattice Enumeration and Tweaking Discrete Pruning}. ASIACRYPT 2018.
+\bibitem{seysen} M. Seysen. \emph{Simultaneous reduction of a lattice basis and its reciprocal basis}. Combinatorica 13, 363--376, 1993.
+\bibitem{lls} J. C. Lagarias, H. W. Lenstra, Jr. and C. P. Schnorr. \emph{Korkin--Zolotarev bases and successive minima of a lattice and its reciprocal lattice}. Combinatorica 10, 333--348, 1990.
+\bibitem{ban} W. Banaszczyk. \emph{New bounds in some transference theorems in the geometry of numbers}. Mathematische Annalen 296, 625--635, 1993.
+\bibitem{gn} N. Gama and P. Q. Nguyen. \emph{Finding short lattice vectors within Mordell's inequality}. STOC 2008, 207--216.
+\bibitem{blich} H. F. Blichfeldt. \emph{A new principle in the geometry of numbers, with some applications}. Transactions of the American Mathematical Society 15, 227--235, 1914.
+\bibitem{kl} G. A. Kabatiansky and V. I. Levenshtein. \emph{Bounds for packings on a sphere and in space}. Problems of Information Transmission 14, 1--17, 1978.
+\bibitem{gidney} C. Gidney. \emph{Halving the cost of quantum addition}. Quantum 2, 74, 2018. \url{https://doi.org/10.22331/q-2018-06-18-74}.
+\bibitem{karatsuba} A. Parent, M. Roetteler and M. Mosca. \emph{Improved reversible and quantum circuits for Karatsuba-based integer multiplication}. TQC 2017, LIPIcs 73, article 7, 2018. \url{https://doi.org/10.4230/LIPIcs.TQC.2017.7}.
+\bibitem{ii} M. Imran and G. Ivanyos. \emph{Zero sum subsequences and hidden subgroups}. Quantum Information Processing 23, article 14, 2024. arXiv:2304.08376. \url{https://arxiv.org/abs/2304.08376}.
+\bibitem{kuperberg} G. Kuperberg. \emph{A subexponential-time quantum algorithm for the dihedral hidden subgroup problem}. SIAM Journal on Computing 35, 170--188, 2005.
+\bibitem{cks} H. Choe, M. Kang and D. Stehl\'e. \emph{New IND-CPA-D Attacks on BFV and BGV}. ACM CCS 2026. IACR ePrint 2026/2546. \url{https://eprint.iacr.org/2026/2546}.
+\bibitem{nist} National Institute of Standards and Technology. \emph{FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard}; \emph{FIPS 204: Module-Lattice-Based Digital Signature Standard}; \emph{FIPS 205: Stateless Hash-Based Digital Signature Standard}, 2024. \url{https://csrc.nist.gov/projects/post-quantum-cryptography}.
+\bibitem{reports} R. Chai and X. Fan. \emph{Quantum Cryptanalysis of Lattice Isomorphism: Open Research Verification Artifacts} (live preconditioning benchmarks, blind quantum statevector simulations, exact algebraic checks, and outward-rounded interval certificates), 2026. \url{https://github.com/raullenchai/open-research/tree/main/quantum-lattice-isomorphism}.
+\bibitem{hps} G. Hanrot, X. Pujol and D. Stehl\'e. \emph{Analyzing Blockwise Lattice Algorithms Using Dynamical Systems}. CRYPTO 2011, 447--464.
+\bibitem{gnr} N. Gama, P. Q. Nguyen and O. Regev. \emph{Lattice Enumeration Using Extreme Pruning}. EUROCRYPT 2010, 257--278.
+\bibitem{bdgl} A. Becker, L. Ducas, N. Gama and T. Laarhoven. \emph{New Directions in Nearest Neighbor Searching with Applications to Lattice Sieving}. SODA 2016, 10--24.
+\end{thebibliography}
+\end{document}

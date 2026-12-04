@@ -1,0 +1,107 @@
+{
+  "ambient_dimension_m": 10,
+  "blind_result": {
+    "H_order": 4,
+    "H_perp_order": 64,
+    "amplitude_count": 268435456,
+    "annihilation_max": 0.0,
+    "bipartite_max_err": 1.880440247958859e-15,
+    "components": [
+      {
+        "determinant": 1,
+        "norm1_count": 10,
+        "rank": 5
+      },
+      {
+        "determinant": 1,
+        "norm1_count": 10,
+        "rank": 5
+      }
+    ],
+    "cutoff_squared": 40,
+    "determinant": 1,
+    "enumerated_vectors": 276713505,
+    "group_order": 256,
+    "m": 10,
+    "max_nonunit_overlap": 0.3460442483037147,
+    "min_kernel_overlap": 0.9999999999999178,
+    "noncentral_mod4_period_count": 2,
+    "p": 5,
+    "qr_is_identity": true,
+    "sigma": 1.6,
+    "state_dimension": 1048576,
+    "status": "BLIND_RECOVERY",
+    "tail_squared_norm_bound": 2.071458231856057e-18,
+    "tangent_dimension": 8,
+    "timings_sec": {
+      "bipartite_qft": 2.19,
+      "lift_and_split": 0.008,
+      "state_prep": 0.183,
+      "total": 2.427
+    }
+  },
+  "blindness_audit": {
+    "audited_functions": [
+      "add",
+      "constraints",
+      "det",
+      "enumerate_norm",
+      "gram",
+      "ident",
+      "inverse",
+      "lattice_basis",
+      "ldl",
+      "lift_p5",
+      "lll",
+      "lll_basis",
+      "mm",
+      "mod",
+      "mv",
+      "nullspace",
+      "pack",
+      "prepare_coset_gaussian_p5",
+      "qft_experiment_p5",
+      "require",
+      "ring_shift_p5",
+      "rref",
+      "solve_p5_from_public_Q",
+      "span",
+      "split_lattice_p5",
+      "tangent_p5",
+      "tr",
+      "unpack"
+    ],
+    "entry": "solve_p5_from_public_Q",
+    "secret_references": 0
+  },
+  "experiment": "p5_blind_public_Q_quantum_statevector",
+  "negative_controls": {
+    "nonunitary_ring_unit": {
+      "det_Q_U": 1,
+      "rejected": true,
+      "symplectic": false,
+      "u": [
+        1,
+        -1,
+        1,
+        0,
+        0
+      ]
+    },
+    "spd_perturbation": {
+      "det_Q_bad": 510734,
+      "rejected": true,
+      "symplectic": false
+    }
+  },
+  "post_hoc_secret_verification": {
+    "block_swapped": false,
+    "exact_associate_recovery": true,
+    "involution_matches_up_to_sign": true
+  },
+  "public_Q_max_entry": 13,
+  "public_Q_trace": 85,
+  "safe_prime_p": 5,
+  "script_sha256": "0c236aaa6ddcd5a55e926c1caacc1a6accea794d98830cf725bf7e625d44bce4",
+  "sophie_germain_q0": 2
+}
