@@ -19,7 +19,7 @@ coverage are distinguished below.
 The permanent [standalone repository](https://github.com/iotexproject/rs-proximity-gaps)
 is the repository cited in the original May 2026 ePrint PDFs. This
 `open-research` edition hosts the **November 2026 (v2)** manuscripts
-(`paper1/main.tex`, `paper1/paper.pdf`, `paper2/main.tex`, `paper2/paper.pdf`),
+(`paper1/paper.pdf`, `paper2/paper.pdf`),
 fixes the swapped ePrint IDs, adds calibrated scope notes, and includes two
 fast exact-arithmetic verification scripts (`better_codes_benchmark.py` and
 `layer1_algebraic_cert.py`).

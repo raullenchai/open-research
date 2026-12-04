@@ -133,7 +133,7 @@ Toy n=10: BW1 3.48 ms, BW2 0.620 s, BW3 0.12 ms, 20/20 equations zero. Toy n=20 
 
 The full campaign evaluated x_38 in {0,13,14,15,16,17,18,30}. This set resulted from parallel cluster scheduling across non-overlapping worker ranges (`0`, `13..18`, `30`). All seven rejected guesses reached delta=236,352=floor(45,379,620/192); the winning run also has that delta. No valid root was recovered for any of the seven rejected guesses. **Delta alone does not certify full rank or exclude silent numerical/projection failures**: original-equation verification is decisive for positive solutions.
 
-- [Paper (PDF)](paper/paper.pdf) and [LaTeX source](paper/paper.tex).
+- [Paper (PDF)](paper/paper.pdf).
 - [Solution record](artifacts/SOLUTION_challenge-3-39-0.txt), [submission record](artifacts/SUBMISSION_mqchallenge_type3_n39.md), and [campaign ledger](artifacts/ledger.md).
 - [SHA-256 manifest](artifacts/SHA256SUMS) records the publication files.
 
@@ -142,11 +142,3 @@ Check file integrity from this directory:
 ```sh
 shasum -a 256 -c artifacts/SHA256SUMS
 ```
-
-Rebuild the paper with:
-
-```sh
-/opt/homebrew/bin/tectonic --outdir paper paper/paper.tex
-```
-
-For an offline build, add `--bundle /private/tmp/marqua-tex-bundle` when that TeX bundle is available.

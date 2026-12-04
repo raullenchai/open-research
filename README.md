@@ -20,7 +20,7 @@ Each subdirectory is a self-contained publication package with manuscripts, sour
 
 ## Repository Conventions
 
-- **Self-contained artifacts**: Every project directory carries its own `README.md`, `paper/`, `src/`, verification scripts, and `LICENSE` / `NOTICE` files where applicable.
+- **Self-contained artifacts**: Every project directory carries its own `README.md`, compiled PDF manuscript (`paper/`), reproducible source code (`src/` / `scripts/`), verification scripts, and `LICENSE` / `NOTICE` files where applicable. LaTeX sources are kept private; only compiled PDFs and runnable code/artifacts are published here.
 - **Permanent standalone mirrors**: Where a published paper cites an earlier standalone repository URL (e.g., [`raullenchai/tii-mceliece-gpu`](https://github.com/raullenchai/tii-mceliece-gpu)), that standalone repository is preserved intact so published links never break.
 
 ## License
