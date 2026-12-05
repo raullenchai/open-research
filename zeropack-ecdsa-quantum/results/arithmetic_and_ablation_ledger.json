@@ -1,0 +1,319 @@
+{
+  "ablation": [
+    {
+      "variant": "Benchmark baseline",
+      "shots": 1804800,
+      "qubits": 1227,
+      "rounded_mean_ccx": 721686,
+      "union": 4219,
+      "phase_only": 640
+    },
+    {
+      "variant": "Rare edits restored",
+      "shots": 1804800,
+      "qubits": 1227,
+      "rounded_mean_ccx": 721881,
+      "union": 4168,
+      "phase_only": 640
+    },
+    {
+      "variant": "De-Watered baseline",
+      "shots": 1804800,
+      "qubits": 1227,
+      "rounded_mean_ccx": 722250,
+      "union": 4182,
+      "phase_only": 692
+    },
+    {
+      "variant": "Room cliff",
+      "shots": 1804800,
+      "qubits": 1226,
+      "rounded_mean_ccx": 722843,
+      "union": 4139,
+      "phase_only": 649
+    },
+    {
+      "variant": "Conservative envelope",
+      "shots": 1804800,
+      "qubits": 1639,
+      "rounded_mean_ccx": 827723,
+      "union": 116,
+      "phase_only": 23
+    },
+    {
+      "variant": "Omitted phase control",
+      "shots": 1804800,
+      "qubits": 1227,
+      "rounded_mean_ccx": 721881,
+      "union": 229280,
+      "phase_only": 225752
+    },
+    {
+      "variant": "Surgical widening",
+      "shots": 1804800,
+      "qubits": 1300,
+      "rounded_mean_ccx": 762439,
+      "union": 356,
+      "phase_only": 18
+    },
+    {
+      "variant": "Early-Widened",
+      "shots": 1804800,
+      "qubits": 1300,
+      "rounded_mean_ccx": 768784,
+      "union": 199,
+      "phase_only": 15
+    },
+    {
+      "variant": "32-bit window",
+      "shots": 1804800,
+      "qubits": 1342,
+      "rounded_mean_ccx": 780901,
+      "union": 138,
+      "phase_only": 14
+    },
+    {
+      "variant": "ZeroPack",
+      "shots": 1804800,
+      "qubits": 1342,
+      "rounded_mean_ccx": 825112,
+      "union": 71,
+      "phase_only": 13
+    }
+  ],
+  "wrappers": {
+    "dense": {
+      "gross": 101466,
+      "net": 99994,
+      "qubits": 1233,
+      "instructions": 1199995,
+      "stream_sha256": "caa2f4afb816aa25f8e336d70d1f1792d64a9bf0d8b08e5edaf6c6b1af51cd46"
+    },
+    "low": {
+      "gross": 143345,
+      "net": 140785,
+      "qubits": 798,
+      "instructions": 2828780,
+      "stream_sha256": "b2828c3ff7b9b17087ef94449a338fbe7da7584c98d920d6250fe4e3fd444e9c"
+    }
+  },
+  "fold_and_add": {
+    "secp256k1": {
+      "clean": 1003,
+      "dirty": 753,
+      "qq": 2813,
+      "wires": 775,
+      "controlled_p": 1014,
+      "double_controlled_p": 1015
+    },
+    "P256": {
+      "clean": 635,
+      "dirty": 477,
+      "qq": 2813,
+      "wires": 775,
+      "controlled_p": 1014,
+      "double_controlled_p": 1015
+    },
+    "Curve25519": {
+      "clean": 1011,
+      "dirty": 759,
+      "qq": 2802,
+      "wires": 772,
+      "controlled_p": 1011,
+      "double_controlled_p": 1012
+    }
+  },
+  "sub9": {
+    "ccx": 629,
+    "clean": 21,
+    "dirty": 0
+  },
+  "packed_eea": {
+    "Curve25519_embedded256": {
+      "ccx": 70692720,
+      "qubits": 835,
+      "register_bits": 256,
+      "blocks": {
+        "add_const_x_minus_x2": 3829,
+        "cadd_const_y_minus_y2": 3829,
+        "idiv_fig15": 34223317,
+        "squ_minus": 2223879,
+        "cadd_const_x_plus_3x2": 3829,
+        "imul_fig15": 34223317,
+        "cneg_modp": 3062,
+        "add_const_x_plus_x2": 3829,
+        "cadd_const_y_minus_y2_final": 3829
+      }
+    },
+    "Curve25519_native255": {
+      "ccx": 69973594,
+      "qubits": 832,
+      "register_bits": 255,
+      "blocks": {
+        "add_const_x_minus_x2": 3814,
+        "cadd_const_y_minus_y2": 3814,
+        "idiv_fig15": 33872476,
+        "squ_minus": 2206522,
+        "cadd_const_x_plus_3x2": 3814,
+        "imul_fig15": 33872476,
+        "cneg_modp": 3050,
+        "add_const_x_plus_x2": 3814,
+        "cadd_const_y_minus_y2_final": 3814
+      }
+    },
+    "P256_native256": {
+      "ccx": 70692720,
+      "qubits": 835,
+      "register_bits": 256,
+      "blocks": {
+        "add_const_x_minus_x2": 3829,
+        "cadd_const_y_minus_y2": 3829,
+        "idiv_fig15": 34223317,
+        "squ_minus": 2223879,
+        "cadd_const_x_plus_3x2": 3829,
+        "imul_fig15": 34223317,
+        "cneg_modp": 3062,
+        "add_const_x_plus_x2": 3829,
+        "cadd_const_y_minus_y2_final": 3829
+      }
+    },
+    "secp256k1_native256": {
+      "ccx": 70692720,
+      "qubits": 835,
+      "register_bits": 256,
+      "blocks": {
+        "add_const_x_minus_x2": 3829,
+        "cadd_const_y_minus_y2": 3829,
+        "idiv_fig15": 34223317,
+        "squ_minus": 2223879,
+        "cadd_const_x_plus_3x2": 3829,
+        "imul_fig15": 34223317,
+        "cneg_modp": 3062,
+        "add_const_x_plus_x2": 3829,
+        "cadd_const_y_minus_y2_final": 3829
+      }
+    }
+  },
+  "hardware": [
+    {
+      "curve": "secp256k1",
+      "regime": "Packed EEA",
+      "qubits": 851,
+      "ccx": 2265366848,
+      "models": {
+        "planar": {
+          "physical_qubits": 2324366.6666666665,
+          "seconds": 33980.502720000004
+        },
+        "cat": {
+          "physical_qubits": 17223,
+          "seconds": 139594.12900127025
+        },
+        "trapped_ion": {
+          "physical_qubits": 14222,
+          "seconds": 124397897.41218896
+        },
+        "pinnacle": {
+          "physical_qubits": 92910,
+          "seconds": 458107.5406151111
+        }
+      }
+    },
+    {
+      "curve": "secp256k1",
+      "regime": "Divsteps",
+      "qubits": 976,
+      "ccx": 138698368,
+      "models": {
+        "planar": {
+          "physical_qubits": 2322218.6666666665,
+          "seconds": 2080.47552
+        },
+        "cat": {
+          "physical_qubits": 19753,
+          "seconds": 8546.729591258525
+        },
+        "trapped_ion": {
+          "physical_qubits": 15257,
+          "seconds": 7616331.707570761
+        },
+        "pinnacle": {
+          "physical_qubits": 104250,
+          "seconds": 28047.91757155555
+        }
+      }
+    },
+    {
+      "curve": "secp256k1",
+      "regime": "#708",
+      "qubits": 1243,
+      "ccx": 26311809.408262413,
+      "models": {
+        "planar": {
+          "physical_qubits": 2547470.6666666665,
+          "seconds": 394.6771411239362
+        },
+        "cat": {
+          "physical_qubits": 25156,
+          "seconds": 1621.3595250749513
+        },
+        "trapped_ion": {
+          "physical_qubits": 17534,
+          "seconds": 1444858.1563678363
+        },
+        "pinnacle": {
+          "physical_qubits": 131790,
+          "seconds": 5320.865017226399
+        }
+      }
+    },
+    {
+      "curve": "secp256k1",
+      "regime": "ZeroPack",
+      "qubits": 1342,
+      "ccx": 29603406.03074468,
+      "models": {
+        "planar": {
+          "physical_qubits": 2748242.6666666665,
+          "seconds": 444.05109046117025
+        },
+        "cat": {
+          "physical_qubits": 27160,
+          "seconds": 1824.1909401919324
+        },
+        "trapped_ion": {
+          "physical_qubits": 18362,
+          "seconds": 1625609.3222672394
+        },
+        "pinnacle": {
+          "physical_qubits": 141510,
+          "seconds": 5986.501496883924
+        }
+      }
+    },
+    {
+      "curve": "Curve25519/Ed25519",
+      "regime": "Packed EEA",
+      "qubits": 848,
+      "ccx": 2242354816,
+      "models": {
+        "planar": {
+          "physical_qubits": 2316266.6666666665,
+          "seconds": 33635.32224
+        },
+        "cat": {
+          "physical_qubits": 17162,
+          "seconds": 138176.10499936284
+        },
+        "trapped_ion": {
+          "physical_qubits": 14222,
+          "seconds": 123134239.65251559
+        },
+        "pinnacle": {
+          "physical_qubits": 91290,
+          "seconds": 453453.9959502222
+        }
+      }
+    }
+  ]
+}

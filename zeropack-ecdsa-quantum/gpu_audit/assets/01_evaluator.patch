@@ -1,0 +1,168 @@
+diff --git a/src/bin/eval_circuit.rs b/src/bin/eval_circuit.rs
+index 468e7aa..892b6fb 100644
+--- a/src/bin/eval_circuit.rs
++++ b/src/bin/eval_circuit.rs
+@@ -118,6 +118,7 @@ fn fail_and_exit(reason: &str, note: &str, ops_len: u64, total_qubits: u64) -> !
+ }
+ 
+ fn main() {
++    if std::env::args().any(|a| a == "--audit-panel") { audit_panel(); return; }
+     let note = parse_note();
+     println!("=== quantum_ecc: eval_circuit (trusted stage) ===\n");
+ 
+@@ -213,3 +214,30 @@ fn main() {
+ 
+     println!("\n=== experiment OK ===");
+ }
++
++// Fixed, stream-independent seeds. No nonce search and no rejection of seeds.
++fn audit_panel() {
++    use sha3::{Shake256, digest::{Update, ExtendableOutput}};
++    let (summary, _, file) = pass1_validate_and_hash(Path::new(OPS_PATH)).expect("validate stream");
++    validate_registers(&summary.regs).expect("registers");
++    let count: usize = std::env::var("AUDIT_SEEDS").unwrap_or("200".into()).parse().expect("seed count");
++    if count == 0 || count > 200 { panic!("AUDIT_SEEDS must be 1..=200"); }
++    let wave = compute_wave_plan(summary.ops_len, summary.total_qubits, summary.num_bits,
++        NUM_TESTS.div_ceil(64), MIN_SIM_STATE_BYTES, MAX_SIM_STATE_BYTES).expect("wave plan");
++    let mut out = std::io::BufWriter::new(std::fs::File::create("audit_panel.jsonl").expect("output"));
++    let start: usize = std::env::var("AUDIT_START").unwrap_or("0".into()).parse().expect("start seed");
++    assert!(start < count);
++    for seed in start..count {
++        let mut h = Shake256::default();
++        h.update(&[83,67,45,48,49,47,112,97,105,114,101,100,45,112,97,110,101,108,47,118,49,47]); h.update(&(seed as u64).to_le_bytes());
++        let mut rng = h.finalize_xof();
++        let points = generate_test_points(&mut rng, NUM_TESTS, eval_worker_count());
++        let r = run_tests_streaming(file.try_clone().expect("clone"), &summary, &points,
++            &mut rng, CHUNK_OPS, wave, eval_worker_count()).expect("simulation");
++        writeln!(out, "{{\"seed\":{},\"shots\":{},\"Q\":{},\"tot_tof\":{},\"union_fails\":{},\"classical_fails\":{},\"phase_fails\":{},\"ancilla_fails\":{},\"failure_masks\":{:?}}}",
++            seed, r.n_shots, summary.total_qubits, r.tot_tof, r.union_failures,
++            r.classical_failures, r.phase_failures, r.ancilla_failures, r.failure_masks).expect("row");
++        out.flush().expect("flush");
++        eprintln!("AUDIT seed={seed} shots={} T={} union={} phase={} ancilla={}",r.n_shots,r.avg_tof,r.union_failures,r.phase_failures,r.ancilla_failures);
++    }
++}
+diff --git a/src/eval_stream.rs b/src/eval_stream.rs
+index bf93c98..930848f 100644
+--- a/src/eval_stream.rs
++++ b/src/eval_stream.rs
+@@ -60,9 +60,13 @@ pub struct SeedReport {
+     pub tot_tof: u64,
+     pub tot_cliff: u64,
+     pub n_shots: usize,
++    pub union_failures: usize,
++    pub phase_failures: usize,
++    pub ancilla_failures: usize,
+     pub classical_failures: usize,
+     pub phase_garbage_batches: usize,
+     pub ancilla_garbage_batches: usize,
++    pub failure_masks: Vec<[u64; 3]>,
+     pub fail_reason: Option<String>,
+ }
+ 
+@@ -440,8 +444,12 @@ struct BatchRunner<'a> {
+ }
+ 
+ struct BatchVerifyAcc {
++    failure_masks: Vec<[u64; 3]>,
+     ok: bool,
+     fail_reason: Option<String>,
++    union_failures: usize,
++    phase_failures: usize,
++    ancilla_failures: usize,
+     classical_failures: usize,
+     phase_garbage_batches: usize,
+     ancilla_garbage_batches: usize,
+@@ -462,11 +470,13 @@ fn verify_batch(
+     acc.tot_tof += runner.sim.stats.toffoli_gates;
+     acc.tot_cliff += runner.sim.stats.clifford_gates;
+ 
++    let mut classical_mask = 0u64;
+     for shot in 0..bs {
+         let i = batch * BATCH_SIZE + shot;
+         let gx = runner.sim.get_register(&summary.regs[0], shot);
+         let gy = runner.sim.get_register(&summary.regs[1], shot);
+         if gx != points.expected[i].0 || gy != points.expected[i].1 {
++            classical_mask |= 1u64 << shot;
+             acc.classical_failures += 1;
+             if acc.fail_reason.is_none() {
+                 acc.fail_reason = Some(format!(
+@@ -497,14 +507,19 @@ fn verify_batch(
+             }
+         }
+     }
++    let mut ancilla_mask = 0u64;
+     let mut garbage_q: Option<u64> = None;
+     for q in 0..summary.total_qubits {
+         let v = runner.sim.qubit(QubitId(q)) & cond_mask;
+         if v != 0 {
+             garbage_q = Some(q);
+-            break;
++            ancilla_mask |= v;
+         }
+     }
++    acc.phase_failures += phase.count_ones() as usize;
++    acc.ancilla_failures += ancilla_mask.count_ones() as usize;
++    acc.union_failures += (classical_mask | phase | ancilla_mask).count_ones() as usize;
++    acc.failure_masks.push([classical_mask, phase, ancilla_mask]);
+     if let Some(q) = garbage_q {
+         acc.ancilla_garbage_batches += 1;
+         let v = runner.sim.qubit(QubitId(q)) & cond_mask;
+@@ -537,8 +552,12 @@ pub fn run_tests_streaming(
+         .ok_or_else(|| "rng_ops * 8 overflows u64".to_string())?;
+ 
+     let mut acc = BatchVerifyAcc {
++        failure_masks: Vec::new(),
+         ok: true,
+         fail_reason: None,
++        union_failures: 0,
++        phase_failures: 0,
++        ancilla_failures: 0,
+         classical_failures: 0,
+         phase_garbage_batches: 0,
+         ancilla_garbage_batches: 0,
+@@ -623,14 +642,45 @@ pub fn run_tests_streaming(
+     let denom = n.max(1) as f64;
+     Ok(SeedReport {
+         ok: acc.ok,
++        failure_masks: acc.failure_masks,
+         avg_cliff: acc.tot_cliff as f64 / denom,
+         avg_tof: acc.tot_tof as f64 / denom,
+         tot_tof: acc.tot_tof,
+         tot_cliff: acc.tot_cliff,
+         n_shots: n,
++        union_failures: acc.union_failures,
++        phase_failures: acc.phase_failures,
++        ancilla_failures: acc.ancilla_failures,
+         classical_failures: acc.classical_failures,
+         phase_garbage_batches: acc.phase_garbage_batches,
+         ancilla_garbage_batches: acc.ancilla_garbage_batches,
+         fail_reason: acc.fail_reason,
+     })
+ }
++
++#[cfg(test)]
++mod audit_counter_tests {
++    use super::*;
++    #[test]
++    fn disjoint_dirty_wires_overlap_and_masked_lanes() {
++        let mut rng=Shake256::default().finalize_xof();
++        let mut sim=Simulator::new(3,1,&mut rng);
++        *sim.qubit_mut(QubitId(0))=1|16;
++        *sim.qubit_mut(QubitId(1))=2;
++        *sim.qubit_mut(QubitId(2))=8;
++        sim.phase=4|16;
++        let summary=Pass1Summary{ops_len:0,total_qubits:3,num_bits:1,
++            regs:vec![vec![QubitOrBit::Qubit(QubitId(2))],vec![],vec![],vec![]],
++            rng_ops:0,file_digest:[0;32]};
++        let points=TestPoints{targets:vec![],offsets:vec![],expected:vec![(U256::ZERO,U256::ZERO);4]};
++        let mut runner=BatchRunner{sim,exec_state:SimExecState::new(),batch_idx:0,bs:4,cond_mask:15};
++        let mut acc=BatchVerifyAcc{failure_masks:vec![],ok:true,fail_reason:None,
++            union_failures:0,phase_failures:0,ancilla_failures:0,classical_failures:0,
++            phase_garbage_batches:0,ancilla_garbage_batches:0,tot_tof:0,tot_cliff:0};
++        verify_batch(&mut runner,&summary,&points,&mut acc);
++        assert_eq!(acc.failure_masks,vec![[8,4,3]]);
++        assert_eq!((acc.classical_failures,acc.phase_failures,acc.ancilla_failures,acc.union_failures),(1,1,2,4));
++        assert_eq!((acc.phase_garbage_batches,acc.ancilla_garbage_batches),(1,1));
++        assert!(!acc.ok);
++    }
++}

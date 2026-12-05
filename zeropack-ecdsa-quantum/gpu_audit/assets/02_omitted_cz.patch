@@ -1,0 +1,26 @@
+diff --git a/src/bin/audit_omit_cz.rs b/src/bin/audit_omit_cz.rs
+new file mode 100644
+index 0000000..abfee74
+--- /dev/null
++++ b/src/bin/audit_omit_cz.rs
+@@ -0,0 +1,20 @@
++use quantum_ecc::circuit::{Op, OperationType as K};
++use quantum_ecc::ops_io::{OpsReader, write_ops_file};
++fn main() {
++    let args: Vec<_> = std::env::args().collect();
++    assert_eq!(args.len(), 3, "input and output paths required");
++    assert_ne!(args[1], args[2], "preserve parent stream");
++    let mut reader = OpsReader::open(&args[1]).expect("input stream");
++    let mut ops: Vec<Op> = Vec::new();
++    let mut chunk = Vec::new();
++    while reader.read_chunk(&mut chunk, 65536, true).expect("decode") > 0 {
++        ops.extend_from_slice(&chunk);
++    }
++    let pos = (2..ops.len()).find(|&i| ops[i].kind == K::CZ
++        && ops[i-1].kind == K::PushCondition && ops[i-2].kind == K::Hmr
++        && ops[i-1].c_condition == ops[i-2].c_target).expect("Hmr-conditioned CZ");
++    let removed = ops.remove(pos);
++    eprintln!("removed_count=1 index={} kind={:?} control={} target={} measurement_bit={}",
++        pos, removed.kind, removed.q_control1.0, removed.q_target.0, ops[pos-1].c_condition.0);
++    write_ops_file(&ops, std::path::Path::new(&args[2])).expect("output stream");
++}
