@@ -28,7 +28,7 @@ FLAGSHIP_JSON = (
     if (HERE / "hight_30r_flagship.json").exists()
     else HERE.parent / "results" / "hight_30r_flagship.json"
 )
-OUT_JSON = HERE / "hight_32r_clustered_hull_results.json"
+OUT_JSON = (HERE.parent / "results" if (HERE.parent / "results").exists() else HERE) / "hight_32r_clustered_hull_results.json"
 
 REMOTE_HOST = os.environ.get("HIGHT_REMOTE_HOST", "localhost")
 SSH_OPTS = ["-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "-o", "ServerAliveInterval=10"]
@@ -1267,28 +1267,26 @@ def poisson_tail(lam, tau):
 
 
 def compute_unified_32r_bounds(p_boom, wk_bits, bot_info, vs_dict):
-    """Exact stage-by-stage unified 5.0 MB adaptive boomerang & CP-rectangle complexity."""
+    """Exact stage-by-stage unified 5.0 MiB adaptive boomerang complexity over exact 28-element outer classes."""
     vs_sizes = {int(k): len(v) for k, v in vs_dict.items()}
-    # Outer 6B: MK[0, 3, 4, 12, 15, 2], with MK[2] unconstrained (256) and 1-bit MSB ambiguity
-    g_top5 = vs_sizes[0] * vs_sizes[4] * vs_sizes[12] * vs_sizes[3] * vs_sizes[15]
-    outer_space = (g_top5 * 256.0) / 2.0
-    outer_eff_classes = outer_space / 168.0
-    g_top4_no15 = vs_sizes[0] * vs_sizes[4] * vs_sizes[12] * vs_sizes[3]
+    g_top4_no15 = float(vs_sizes[0] * vs_sizes[4] * vs_sizes[12] * vs_sizes[3])
+    outer_space = (g_top4_no15 * vs_sizes[15] * 256.0) / 2.0
+    g_exact = outer_space / 28.0  # Exact integer 2^21 (0x58) or 3*2^21 (0xe8)
+    g_true = 1831.2 / 56.0
     bot_k2 = 256.0 * vs_sizes[15]
-    rem_wk_bits = 128.0 - wk_bits - math.log2(outer_space)
-    wk_scale = 2.0 ** (rem_wk_bits - (128.0 - 24.6076825772 - math.log2(117440512.0)))
 
-    top_map = {e["k"]: e["coverage"] for e in bot_info["top_diff_coverage"]}
+    # Exact closed-form rational shift coverage for dSK[126] = 0xa8 (1/4 on 0xa8, 1/8 on 4 shifts, 1/16 on 4 shifts)
+    top_map = {3: 0.50, 5: 0.75, 9: 1.00}
     s_max_k3 = 0.99 * (2.0 ** 64.0) * p_boom * (top_map[3] ** 2) / 3.0
     s_max_k5 = 0.99 * (2.0 ** 64.0) * p_boom * (top_map[5] ** 2) / 5.0
     s_max_k9 = 0.99 * (2.0 ** 64.0) * p_boom * (top_map[9] ** 2) / 9.0
     configs = [
-        ("top3_smax", 3, top_map[3], round(min(1.60, s_max_k3), 4)),
-        ("top5_smax", 5, top_map[5], round(min(1.60, s_max_k5), 4)),
+        ("top3_smax", 3, top_map[3], s_max_k3),
+        ("top5_smax", 5, top_map[5], s_max_k5),
         ("top5_s1.40", 5, top_map[5], 1.40),
         ("top5_s1.50", 5, top_map[5], 1.50),
-        ("top5_s1.60", 5, top_map[5], 1.60),
-        ("top9_smax", 9, top_map[9], round(min(1.55, s_max_k9), 4)),
+        ("top5_s1.60", 5, top_map[5], min(1.60, s_max_k5)),
+        ("top9_smax", 9, top_map[9], s_max_k9),
     ]
 
     adaptive = {}
@@ -1309,19 +1307,19 @@ def compute_unified_32r_bounds(p_boom, wk_bits, bot_info, vs_dict):
             np_pairs = 2 * tau
             p_succ = poisson_tail(s, tau)
             p_fa = poisson_tail(fp_per_class, tau)
-            exp_false_outer = p_fa * outer_eff_classes
-            n_classes = 1.0 + exp_false_outer
+            exp_false_outer = p_fa * g_exact
+            n_classes = g_true + exp_false_outer
 
             T1 = D_tot
-            T3 = total_coll * (bot_k2 / 2.0) * (cum / k) * (g_top4_no15 / 2.0) * (2.0 / 32.0)
-            T_B1 = n_classes * (6.0 * 1572864.0 * 1.5 / 128.0)
+            T3 = total_coll * (bot_k2 / 2.0) * (1.0 / 128.0 + (cum / k) * 2.0 * (g_top4_no15 / 4.0) * (2.0 / 32.0))
+            T_B1 = n_classes * (2.0 * (vs_sizes[7] * 65536.0) * 1.5 / 128.0)
             p_any_mk8 = 1.0 - (1.0 - (0.25 ** np_pairs)) ** 256
-            T_T1a = n_classes * 12.0 * 24.0 * 256.0 * p_any_mk8 * (2.0 ** 18)
-            surv_t1a_no4 = n_classes * 12.0 * 1572864.0 * (0.25 ** np_pairs) * (2.0 ** 32) * ((3.0 / 32.0) ** np_pairs) + 12.0 * 32.0
+            T_T1a = n_classes * 2.0 * vs_sizes[7] * 256.0 * p_any_mk8 * (2.0 ** 18)
+            surv_t1a_no4 = n_classes * 4.0 * (vs_sizes[7] * 65536.0) * (0.25 ** np_pairs) * (2.0 ** 32) * ((3.0 / 32.0) ** np_pairs) + 384.0
             T_T1b = surv_t1a_no4 * (7.0 * 256.0 * 16.0 / 32.0)
 
-            false_15b = exp_false_outer * 168.0 * (24.0 * (2.0 ** 64)) * wk_scale * ((5.0 / 512.0) ** np_pairs)
-            true_15b = 168.0 * (24.0 * (2.0 ** 64)) * wk_scale * ((5.0 / 512.0) ** np_pairs)
+            false_15b = exp_false_outer * 56.0 * (vs_sizes[7] * (2.0 ** 64)) * ((5.0 / 512.0) ** np_pairs)
+            true_15b = g_true * 56.0 * (vs_sizes[7] * (2.0 ** 64)) * ((5.0 / 512.0) ** np_pairs)
             T_B2 = (false_15b + true_15b) / 32.0
             T4 = (false_15b * (0.25 ** np_pairs) + max(1.0, true_15b * (0.25 ** np_pairs))) * 256.0
             T_tot = T1 + T3 + T_B1 + T_T1a + T_T1b + T_B2 + T4

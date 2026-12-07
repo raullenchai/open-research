@@ -1,5 +1,5 @@
 {
-  "benchmark": "Dual NVIDIA Grace Blackwell GB10 (dual-GPU) Contiguous 25r Full 128-bit Reconstruction",
+  "benchmark": "Dual NVIDIA Grace Blackwell GB10 (dual-GPU) Contiguous 25r Full 128-Bit Master-Key Recovery",
   "weak_key_class_log2": 114.8074,
   "isolation_audit": {
     "oracle_section_offset": 32749,

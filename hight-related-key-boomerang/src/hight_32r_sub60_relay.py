@@ -30,7 +30,7 @@ from hight_rk_cpsat import key_index
 
 HERE = Path(__file__).resolve().parent
 LIB_PATH = HERE / "hight_path1_relay_verify.so"
-OUT_JSON = HERE / "hight_32r_sub60_relay_results.json"
+OUT_JSON = (HERE.parent / "results" if (HERE.parent / "results").exists() else HERE) / "hight_32r_sub60_relay_results.json"
 FLAGSHIP_JSON = (
     HERE / "hight_30r_flagship.json"
     if (HERE / "hight_30r_flagship.json").exists()
@@ -46,6 +46,9 @@ THREADS_C = 10
 # ---------------------------------------------------------------------------
 
 def load_c_lib():
+    if not LIB_PATH.exists():
+        import subprocess
+        subprocess.run(["cc", "-O3", "-shared", "-fPIC", str(HERE / "hight_path1_relay_verify.c"), "-o", str(LIB_PATH), "-lpthread"], check=True)
     lib = C.CDLL(str(LIB_PATH))
     u8p = C.POINTER(C.c_uint8)
     u16p = C.POINTER(C.c_uint16)

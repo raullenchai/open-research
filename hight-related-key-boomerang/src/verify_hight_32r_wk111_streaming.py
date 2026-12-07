@@ -40,7 +40,7 @@ from hight_32r_wk_expansion import (
 ROOT = Path(__file__).resolve().parent
 _EXP_PATH = (ROOT / "hight_32r_wk_expansion_results.json") if (ROOT / "hight_32r_wk_expansion_results.json").exists() else (ROOT.parent / "results" / "hight_32r_wk_expansion_results.json")
 EXPANSION_JSON = json.loads(_EXP_PATH.read_text())
-OUT_JSON = ROOT / "hight_32r_wk111_streaming_results.json"
+OUT_JSON = (ROOT.parent / "results" if (ROOT.parent / "results").exists() else ROOT) / "hight_32r_wk111_streaming_results.json"
 
 C_ENGINE_SRC = Path("/tmp/hight_wk111_engine.c")
 C_ENGINE_SO = Path("/tmp/hight_wk111_engine.so")
@@ -1658,7 +1658,7 @@ def step4_streaming_vs_offline_tables(e0_map, e1_map, mitm_bench):
         32: [(1, 0.5000), (2, 0.7500), (4, 1.0000)],
     }
 
-    def mitm_cost_from_q2(Q2, st, e0_dmk):
+    def mitm_cost_from_q2(Q2, st, e0_dmk, stop_v=31):
         if e0_dmk == [16, 184, 16]:
             r_eq1_pos, avg_6b, avg_full, n_d72 = b16["eq1_pass_rate"], b16["avg_top6B_per_eq2"], b16["avg_top6B_plus_C12_C34_per_eq2"], 24.0
         elif e0_dmk == [4, 122, 12]:
@@ -1669,7 +1669,9 @@ def step4_streaming_vs_offline_tables(e0_map, e1_map, mitm_bench):
         T3_mitm = Q2 * r_eq1_pos * (n_d72 * st["n7_f"] / 32.0)
         Q_6B_stream = Q2 * avg_6b
         Q_top_stream = Q2 * avg_full
-        return T3_eq1 + T3_mitm, Q_6B_stream, Q_top_stream
+        bot_mult = 2.0 if stop_v == 31 else 1.0
+        T3_unfold = Q_top_stream * (256.0 * bot_mult / 128.0)
+        return T3_eq1 + T3_mitm + T3_unfold, Q_6B_stream, Q_top_stream
 
     def inner_and_t4_cost(n_classes, np_pairs, st, stop_v):
         # Stage-B0 (stop=32 only): n3_msb * n8_f checks -> 0.5^np survival
@@ -1716,8 +1718,8 @@ def step4_streaming_vs_offline_tables(e0_map, e1_map, mitm_bench):
                 Q = (k * k) * N
                 Q2 = Q * st["r_eq2"]
                 T1 = D_tot
-                T2 = (2.0 * k * N + Q2) / 32.0
-                T3_mitm, Q_6B_stream, Q_top_stream = mitm_cost_from_q2(Q2, st, e0_dmk)
+                T2 = (2.0 * k * N + Q) / 32.0
+                T3_mitm, Q_6B_stream, Q_top_stream = mitm_cost_from_q2(Q2, st, e0_dmk, stop_v)
                 # Naive/prior T3 from expansion formula
                 b3_15 = math.log2(len(e0_tr["valid_sets"]["3"])) + 8.0 - (math.log2(len(e0_tr["valid_sets"]["3"])) if stop_v == 31 else 0.0)
                 T3_naive = Q * (2.0 ** b3_15) * (1.0 / 32.0)
@@ -1776,8 +1778,8 @@ def step4_streaming_vs_offline_tables(e0_map, e1_map, mitm_bench):
             Q_rect = (k_full * k_full) * (N * N) * (2.0 ** (-64))
             Q2_rect = Q_rect * st["r_eq2"]
             T1 = D_tot
-            T2 = (2.0 * N + 2.0 * k_full * N + 2.0 * k_full * (N * N * (2.0 ** (-64))) + Q2_rect) / 32.0
-            T3_mitm, Q_6B_rect, Q_top = mitm_cost_from_q2(Q2_rect, st, e0_dmk)
+            T2 = (2.0 * N + 2.0 * k_full * N + 2.0 * k_full * (N * N * (2.0 ** (-64))) + Q_rect) / 32.0
+            T3_mitm, Q_6B_rect, Q_top = mitm_cost_from_q2(Q2_rect, st, e0_dmk, stop_v)
             fp_rect = s * (2.0 ** (mlog2_p - 64.0))
             best_off = None
             best_off_tau8 = None

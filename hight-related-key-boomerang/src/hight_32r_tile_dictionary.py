@@ -31,7 +31,7 @@ from hight_path1_relay_boomerang import wilson_ci
 from hight_rk_cpsat import key_index
 
 HERE = Path(__file__).resolve().parent
-OUT_JSON = HERE / "hight_32r_tile_dictionary_results.json"
+OUT_JSON = (HERE.parent / "results" if (HERE.parent / "results").exists() else HERE) / "hight_32r_tile_dictionary_results.json"
 
 TMP_ENUM_C = Path("/tmp/hight_tile_enum.c")
 TMP_ENUM_SO = Path("/tmp/hight_tile_enum.so")
@@ -1925,28 +1925,36 @@ def exact_tile_streaming_cost(pb_ml, wk_tot, top_bot_prod_cnts, k_sh, cum, s_use
     p_succ = poisson_tail(s_use, tau)
     p_fa = poisson_tail(fp_per_class, tau)
 
-    # Outer equivalence classes scale cleanly with exact outer domain cardinality
-    # Flagship baseline had g_union_eff = 2^26.8074 -> 699,050.67 classes (with wk_tot = 24.6076)
+    # Exact 28-element outer equivalence classes; on [2,32) (has_b1=False at Stage 1),
+    # Stage B0 peels m_2 at r=31 (rate 1/2 per pair) before Stage B1 peels (m_7, m_8, m_11) at r=29.
     top5_raw, bot_k2 = top_bot_prod_cnts
-    outer_eff_classes = (top5_raw * (128.0 if has_b1 else 0.5)) / 168.0
-    exp_false_outer = p_fa * outer_eff_classes
-    n_classes = 1.0 + exp_false_outer
     np_pairs = 2 * tau
+    b1_rate = 0.25 if has_b1 else 0.50
+    b2_rate = 0.25 if has_b1 else 0.50
+    if has_b1:
+        T_B0 = 0.0
+        exp_false_unfolded = p_fa * (top5_raw * 256.0)
+        T3 = total_coll * (bot_k2 / 2.0) * (1.0 / 128.0 + (cum / k_sh) * (top5_raw / max(1.0, bot_k2 / 256.0) / 2.0) * (2.0 / 32.0))
+    else:
+        T_B0 = (1.0 + p_fa * (top5_raw / 56.0)) * 2.0 * 256.0 * (1.0 / 128.0)
+        exp_false_unfolded = p_fa * top5_raw * (256.0 * (0.5 ** np_pairs))
+        T3 = total_coll * (top5_raw / 4.0) * (2.0 / 32.0)
+    n_classes = (1831.2 / 56.0) + (exp_false_unfolded / 56.0)
+    wk_v7 = 24.0 * (2.0 ** (24.6076825772 - wk_tot - math.log2(top5_raw / 57344.0 / 8.0)))
+    wk_v7 = max(8.0, min(256.0, wk_v7))
 
     T1 = D_tot
-    T3 = total_coll * (bot_k2 / 2.0) * (cum / k_sh) * (top5_raw / 8.0) * (2.0 / 32.0)
-    T_B1 = n_classes * (6.0 * 1572864.0 * 1.5 / 128.0) if has_b1 else 0.0
-    p_any_mk8 = 1.0 - (1.0 - (0.25 ** np_pairs)) ** 256
-    T_T1a = n_classes * 12.0 * 24.0 * 256.0 * p_any_mk8 * (2.0 ** 18)
-    surv_t1a_no4 = n_classes * 12.0 * 1572864.0 * (0.25 ** np_pairs) * (2.0 ** 32) * ((3.0 / 32.0) ** np_pairs) + 12.0 * 32.0
+    T_B1 = T_B0 + n_classes * (2.0 * (wk_v7 * 65536.0) * 1.5 / 128.0)
+    p_any_mk8 = 1.0 - (1.0 - (b1_rate ** np_pairs)) ** 256
+    T_T1a = n_classes * 2.0 * wk_v7 * 256.0 * p_any_mk8 * (2.0 ** 18)
+    surv_t1a_no4 = n_classes * 4.0 * (wk_v7 * 65536.0) * (b1_rate ** np_pairs) * (2.0 ** 32) * ((3.0 / 32.0) ** np_pairs) + 384.0
     T_T1b = surv_t1a_no4 * (7.0 * 256.0 * 16.0 / 32.0)
 
-    filt_per_pair = (0.25 if has_b1 else 1.0) * (3.0 / 32.0) * (5.0 / 12.0)
-    wk_scale = 2.0 ** (24.6076 - wk_tot)
-    false_15b = exp_false_outer * 168.0 * (24.0 * (2.0 ** 64)) * wk_scale * (filt_per_pair ** np_pairs)
-    true_15b = 168.0 * (24.0 * (2.0 ** 64)) * wk_scale * (filt_per_pair ** np_pairs)
+    filt_per_pair = b1_rate * (3.0 / 32.0) * (5.0 / 12.0)
+    false_15b = exp_false_unfolded * (wk_v7 * (2.0 ** 64)) * (filt_per_pair ** np_pairs)
+    true_15b = 1831.2 * (wk_v7 * (2.0 ** 64)) * (filt_per_pair ** np_pairs)
     T_B2 = (false_15b + true_15b) / 32.0
-    b2_filt = 0.25 ** np_pairs
+    b2_filt = b2_rate ** np_pairs
     T4 = (false_15b * b2_filt + max(1.0, true_15b * b2_filt)) * 256.0
     T_tot = T1 + T3 + T_B1 + T_T1a + T_T1b + T_B2 + T4
     return dict(
@@ -2011,9 +2019,9 @@ def canonical_win_label(wt0, wt1):
     if wt0 == "2_16" and wt1 == "19_31":
         return "[2,31)_E0[2,16)_EM[16,19)_E1[19,31)"
     if wt0 == "2_15" and wt1 == "19_32":
-        return "[3,32)_E0[3,15)_EM[15,19)_E1[19,32)"
+        return "[2,32)_E0[2,15)_EM[15,19)_E1[19,32)"
     if wt0 == "2_16" and wt1 == "19_32":
-        return "[3,32)_E0[3,16)_EM[16,19)_E1[19,32)"
+        return "[2,32)_E0[2,16)_EM[16,19)_E1[19,32)"
     return f"{wt0}x{wt1}"
 
 

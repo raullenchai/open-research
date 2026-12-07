@@ -10,8 +10,8 @@ Disjoint three-byte periodic relays support related-key boomerang attacks on all
 
 | Result | Rounds | Weak-key class | Cost / measured outcome |
 | :--- | :--- | :--- | :--- |
-| Low-Buffer Adaptive Boomerang (I) | 32 | $2^{103.39}$–$2^{104.98}$ keys | $2^{65.34}$–$2^{65.52}$ encryptions; 5 MiB active buffer ($2^{63.42}$ distinct queries/key) |
-| Algebraic-MITM Rectangle (II) | 32 | $2^{110.54}$–$2^{110.95}$ keys | $2^{63.95}$–$2^{64.05}$ arithmetic work (sub-codebook tables or 80 GiB + external sort) |
+| Low-Buffer Adaptive Boomerang (I) | 32 | $2^{103.39}$–$2^{104.98}$ keys | $2^{65.24}$–$2^{65.51}$ encryptions; 5–9 MiB active buffer ($2^{63.38}$–$2^{63.42}$ distinct queries/key) |
+| Algebraic-MITM Recovery (II) | 32 | $2^{110.54}$–$2^{110.95}$ keys | $2^{63.95}$–$2^{64.08}$ arithmetic work (CP two-table join or 80 GiB adaptive boomerang + external sort) |
 | Multi-offset shared-$K_0$ dictionary | 32 | $2^{120.21}$–$2^{120.82}$ keys | Cumulative work $\le 2^{80}$ across 22,079–39,464 tiles (147.6 EB shared $K_0$ codebook) |
 | Live CPU 128-bit recovery | 16 / 20 | $2^{106.71}$ / $2^{110.81}$ keys | 10/10 on each of 2 CPUs (16r) and 5/5 (20r); mean 3.71 s and 19.50 s |
 | Live dual-GPU 128-bit recovery | 23 / 24 / 25 | $2^{116.33}$ / $2^{114.81}$ keys | 3/3 exact 128-bit recoveries at each round count; 25r mean 790.42 s (13.17 min) |
@@ -26,18 +26,18 @@ From this directory, with Python 3 and its standard library only:
 python3 run_quick_verify.py
 ```
 
-Expected result: **6/6 PASS**. No network, GPU, compiler, or third-party Python packages are needed. The six suites check HIGHT known-answer vectors and round constants; exact weak-key sets and four-key closure; a concrete carry-obstruction counterexample; bottom-whitening key-byte necessity; algebraic meet-in-the-middle identities; and all 13 archived JSON logs against the paper.
+Expected result: **7/7 PASS** in under 1 second. No network, GPU, compiler, or third-party Python packages are needed. The seven suites check HIGHT known-answer vectors and round constants; exact weak-key sets and four-key closure; a concrete carry-obstruction counterexample; bottom-whitening key-byte necessity; algebraic meet-in-the-middle identities; all 13 archived JSON logs against the paper; and the standalone 25-round boomerang quartet witness from Table 8.
 
-## CPU verification
+## CPU verification and live 16r/20r recovery
 
-The 16/20-round CPU solver requires ARM64 NEON (Apple Silicon or Linux aarch64), a C11 compiler, and pthreads. It is a shared library accessed through Python `ctypes`, with no standalone entry point or x86 SIMD fallback.
+The 16/20-round CPU solver requires ARM64 NEON (Apple Silicon or Linux aarch64), a C11 compiler, and pthreads:
 
 ```bash
-cc -O3 -shared -fPIC src/hight_live_cpu_16r_20r.c -o hight_live_cpu_16r_20r.so -lpthread
 python3 src/verify_live_differential_kat.py
+python3 src/replay_live_cpu_16r_20r.py --rounds 16 --trials 1
 ```
 
-The verifier performs the static oracle-isolation audit and differential known-answer / roundtrip checks against the Python reference across 16, 20, 22, 23, 24, 25, and 32 rounds. These checks are distinct from rerunning the archived recovery benchmarks.
+`verify_live_differential_kat.py` runs the static oracle-isolation audit and differential known-answer / roundtrip checks across 16, 20, 22, 23, 24, 25, and 32 rounds; `replay_live_cpu_16r_20r.py` compiles `src/hight_live_cpu_16r_20r.c` automatically and executes live black-box 128-bit master-key recovery within a < 5 MiB buffer.
 
 ## Reproduce 25-round GPU recovery
 
@@ -71,11 +71,11 @@ Full CP-SAT search scripts require Python 3.9+, NumPy, Google OR-Tools (`pip ins
 ## Directory map
 
 ```text
-paper/                 PDF, LaTeX source, bibliography, class and support files
+paper/                 Compiled paper PDF (main.pdf)
 src/                   Reference cipher, algebraic checks, CP-SAT searches,
                        C11/NEON and CUDA solvers, differential checks and replay drivers
 results/               13 archived JSON experiment logs
-run_quick_verify.py    Six standard-library verification suites
+run_quick_verify.py    Seven standard-library verification suites (< 1 s)
 ```
 
 ## License

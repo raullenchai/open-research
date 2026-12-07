@@ -1,5 +1,5 @@
 {
-  "benchmark": "HIGHT Contiguous Whitened [0, R) Live < 5.0 MB Streaming 128-bit Parameter Reconstruction",
+  "benchmark": "HIGHT Contiguous Whitened [0, R) Live < 5.0 MB Streaming 128-Bit Master-Key Recovery",
   "cipher_equivalence": {
     "official_kats_checked": 3,
     "random_blocks_per_round": 500,

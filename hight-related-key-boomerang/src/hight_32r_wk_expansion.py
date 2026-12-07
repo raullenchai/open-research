@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Parameter-subset density optimization (Task A) and multi-configuration set-covering (Task B)
+"""Weak-key density optimization (Relay Family II) and multi-offset set-covering
 for 32-round ISO/IEC 18033-3 HIGHT.
 
 Outputs complete tables and verified parameters to `hight_32r_wk_expansion_results.json`.
@@ -22,7 +22,7 @@ from hight_path1_relay_boomerang import compute_exact_weak_key_sets
 from hight_rk_cpsat import key_index
 
 ROOT = Path(__file__).resolve().parent
-OUT_JSON = ROOT / "hight_32r_wk_expansion_results.json"
+OUT_JSON = (ROOT.parent / "results" if (ROOT.parent / "results").exists() else ROOT) / "hight_32r_wk_expansion_results.json"
 
 XDP_TABLE = [
     (a0, b0, c0, a1, b1, c1, int(not a0 == b0 == c0))

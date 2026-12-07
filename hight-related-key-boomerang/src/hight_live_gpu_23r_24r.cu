@@ -1,8 +1,8 @@
-/* Dual-GPU NVIDIA Grace Blackwell GB10 Streaming CUDA Evaluator + Portable Multi-Threaded Staged Estimator
+/* Dual-GPU NVIDIA Grace Blackwell GB10 Streaming CUDA Evaluator + Multi-Threaded Staged 128-Bit Key-Recovery Solver
  * for Contiguous Whitened ISO/IEC 18033-3 HIGHT ([0, 23) and [0, 24)).
  *
  * Strict architectural isolation:
- *   - Estimator section (top of file) has ZERO access to secret parameter arrays.
+ *   - Solver section (top of file) has zero access to oracle-held master-key arrays.
  *   - Oracle section (bottom of file) stores the secret 16-byte vector exclusively in
  *     static/device-constant arrays and exposes only structure-range batch scanning and
  *     two-block test pair generation.
@@ -99,7 +99,7 @@ extern "C" void hight_public_eval(const uint8_t in_blk[8], uint8_t out_blk[8], c
 }
 
 /* ============================================================================
- * MULTI-THREADED PORTABLE BITMASK STAGED 128-BIT PARAMETER ESTIMATOR (R = 23 & R = 24)
+ * MULTI-THREADED STAGED 128-BIT MASTER-KEY RECOVERY SOLVER (R = 23 & R = 24)
  * ============================================================================ */
 
 typedef struct { uint64_t w[4]; } Mask256;
