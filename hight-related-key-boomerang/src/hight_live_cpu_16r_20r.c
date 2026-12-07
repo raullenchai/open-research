@@ -1,15 +1,15 @@
-/* Live < 5.0 MB Streaming Black-Box Evaluation & 16-Byte Parameter Reconstruction
+/* Live < 5.0 MB Streaming Black-Box Evaluation & 128-Bit Master-Key Recovery
  * for Contiguous Whitened ISO/IEC 18033-3 HIGHT ([0, 16) and [0, 20)).
  *
  * All internal byte arrays follow ascending specification indexing:
  *   state X[0..7], master parameter vector MK[0..15].
  *
  * Strict architectural isolation:
- *   1. The ZERO-CHEATING SOLVER MODULE (top section) accepts ONLY opaque function
+ *   1. The ISOLATED BLACK-BOX SOLVER MODULE (top section) accepts ONLY opaque function
  *      pointers oracle_enc(p, out_c, key_id) and oracle_dec(c, out_p, key_id),
  *      public difference vectors (dmk1, dmk2), and weak-key valid_sets.
  *   2. The BLACK-BOX ORACLE MODULE (bottom section, strictly out of lexical scope
- *      for the solver) owns the secret parameter vector MK[0..15] and its expanded
+ *      for the solver) owns the secret master-key vector MK[0..15] and its expanded
  *      subkeys SK[0..127] for key_id in {0, 1, 2, 3}.
  */
 #include <stdint.h>
@@ -141,7 +141,7 @@ void hight_decrypt_r(const uint8_t *c, uint8_t *out_p, const uint8_t *mk, const 
 }
 
 /* ============================================================================
- * ZERO-CHEATING SOLVER MODULE (Receives ONLY oracle function pointers)
+ * ISOLATED BLACK-BOX SOLVER MODULE (Receives ONLY oracle function pointers)
  * ============================================================================ */
 
 typedef void (*OracleEncFn)(const uint8_t p[8], uint8_t out_c[8], int key_id);
@@ -1352,7 +1352,7 @@ static int run_consensus_r16_solve(
     return solved;
 }
 
-/* Main zero-cheating solver entry point */
+/* Main isolated black-box solver entry point */
 int solve_hight_live_5mb(
     int R,
     OracleEncFn enc_fn, OracleDecFn dec_fn,

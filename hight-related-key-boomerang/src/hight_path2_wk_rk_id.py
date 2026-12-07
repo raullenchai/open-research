@@ -64,7 +64,7 @@ def add_3v_nz(k1, v1, nz1, k2, v2, nz2):
 
 
 def verify_f0_linearization_law():
-    """Exhaustively prove Weapon A over all 256x256 (u, du) and SK in {0x00, 0x80}."""
+    """Exhaustively verify single-branch F0 linearization over all 256x256 (u, du) and SK in {0x00, 0x80}."""
     checked = 0
     for sk in (0x00, 0x80):
         for dsk in (0x00, 0x80):

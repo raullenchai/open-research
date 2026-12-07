@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""28-core M3 Ultra Platinum Verification for HIGHT 29r/30r Relay Boomerang [2, 31) / [2, 32)."""
+"""28-core Fixed-Key Component Verification for HIGHT 29r/30r Relay Boomerang [2, 31) / [2, 32)."""
 import ctypes
 import json
 import math
@@ -14,7 +14,7 @@ FLAGSHIP_JSON = (
     if (ROOT / "hight_30r_flagship.json").exists()
     else ROOT.parent / "results" / "hight_30r_flagship.json"
 )
-OUT_JSON = "/tmp/hight_29r_platinum_verify.json"
+OUT_JSON = str((Path(__file__).resolve().parent.parent / "results" / "hight_29r_platinum_verify.json"))
 
 _LIB = None
 

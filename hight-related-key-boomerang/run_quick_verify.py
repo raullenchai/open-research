@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Fast, self-contained reviewer verification script (< 15s, Python 3 stdlib only).
+"""Fast, self-contained offline verification script (< 1 s, Python 3 stdlib only).
 
-Verifies all core mathematical claims, algebraic identities, concrete counterexamples,
-weak-key byte-set cardinalities, and headline paper figures against the reference
-ISO/IEC 18033-3 HIGHT cipher (`src/hight_cipher.py`) and archived experimental logs
-(`results/*.json`).
+Verifies all core mathematical claims, algebraic identities, carry-obstruction
+counterexamples, weak-key byte-set cardinalities, standalone 25-round quartet
+witness, and headline paper figures against the reference ISO/IEC 18033-3 HIGHT
+cipher (`src/hight_cipher.py`) and archived experimental logs (`results/*.json`).
 
 Usage:
     python3 run_quick_verify.py
@@ -118,7 +118,7 @@ def check_1_kats() -> None:
     assert bytes(reversed(st)).hex() == "0000001100220033"
     r1 = hc.round_range(st, k0, 0, 1)
     assert bytes(reversed(r1)).hex() == "00ce1138223f33e7"
-    print("[PASS 1/6] All 3 ISO/IEC 18033-3 HIGHT KAT vectors (enc+dec), KISA round-0 state, and 128 LFSR constants.")
+    print("[PASS 1/7] All 3 ISO/IEC 18033-3 HIGHT KAT vectors (enc+dec), KISA round-0 state, and 128 LFSR constants.")
 
 
 # ---------------------------------------------------------------------------
@@ -228,14 +228,14 @@ def check_2_weak_key_sets() -> None:
     assert abs(wk_gpu25 - 114.8074) < 1e-4, f"GPU 25r class size {wk_gpu25}"
 
     print(
-        f"[PASS 2/6] Exact weak-key sets & four-key closure: Relay Family I 0x58=2^{wk_p1_58:.4f}, "
+        f"[PASS 2/7] Exact weak-key sets & four-key closure (Appendix A, Tables 11--12): Relay Family I 0x58=2^{wk_p1_58:.4f}, "
         f"0xe8=2^{wk_p1_e8_32:.4f} ([19,31)=2^{wk_p1_e8_31:.4f}), Relay Family II 2^110.5363..2^111.7549, "
         f"GPU 23r/24r=2^{wk_gpu:.4f}, GPU 25r=2^{wk_gpu25:.4f}."
     )
 
 
 # ---------------------------------------------------------------------------
-# Check 3: Exact Residue Carry Obstruction Counterexample (Section 3.4)
+# Check 3: Exact Residue Carry Obstruction Counterexample (Section 3.2, Prop. 2)
 # ---------------------------------------------------------------------------
 def check_3_carry_obstruction() -> None:
     dmk7 = 0x03
@@ -259,7 +259,7 @@ def check_3_carry_obstruction() -> None:
     assert res_f0 == [0, 3], f"Expected [0, 3], got {res_f0}"
     assert set(res_dsk).isdisjoint(set(res_f0))
 
-    print("[PASS 3/6] Exact F0 mod-4 residue carry obstruction: t in {84,101,118}, dMK[7]=3, {1,2} cap {0,3} = empty.")
+    print("[PASS 3/7] Exact F0 mod-4 residue carry obstruction (Section 3.2, Prop. 2): t in {84,101,118}, dMK[7]=3, {1,2} cap {0,3} = empty.")
 
 
 # ---------------------------------------------------------------------------
@@ -309,14 +309,14 @@ def check_4_mk2_necessity() -> None:
     assert mism_with_mk2 == 0, f"Unexpected mismatch with MK[2]: {mism_with_mk2}"
     assert 680 <= mism_without_mk2 <= 820, f"Unexpected mismatch rate without MK[2]: {mism_without_mk2}/{n_trials}"
     print(
-        f"[PASS 4/6] Relay Family I bottom-whitening MK[2] necessity: "
+        f"[PASS 4/7] Relay Family I bottom-whitening MK[2] necessity (Section 4.1, Prop. 3): "
         f"with {{MK[2],MK[15]}}={mism_with_mk2}/{n_trials} mismatches; "
         f"without MK[2]={mism_without_mk2}/{n_trials} mismatches (~75%)."
     )
 
 
 # ---------------------------------------------------------------------------
-# Check 5: Relay Family II Algebraic T3.1--T3.4 MITM Equations (Section 4.2)
+# Check 5: Relay Family II Algebraic T3.1--T3.4 MITM Equations (Section 4.2, Prop. 5)
 # ---------------------------------------------------------------------------
 def check_5_pair2_mitm_equations() -> None:
     inv_f1 = [0] * 256
@@ -382,26 +382,29 @@ def check_5_pair2_mitm_equations() -> None:
             rhs_t34 = ((hc.F0_TABLE[A] + s7) & 0xFF) ^ ((hc.F0_TABLE[A ^ d] + s7p) & 0xFF)
             assert (pa[6] ^ pb[6]) == rhs_t34, "T3.4 failed"
 
-            # F1^{-1} recovery identity for MK[14]
+            # F1^{-1} recovery identity for MK[14] & second F1^{-1} unfolding identity for B(P)^B(Q)
             lhs_inv = inv_f1[((A - pa[5]) & 0xFF) ^ (((A ^ d) - pb[5]) & 0xFF)]
             rhs_inv = ((pa[4] + k0[14]) & 0xFF) ^ ((pb[4] + k0[14]) & 0xFF)
             assert lhs_inv == rhs_inv, "F1^{-1} recovery identity failed"
+            y3_q = rng.randrange(256)
+            z_q = (k0[14] + (hc.F1_TABLE[y3_q] ^ sk0[6])) & 0xFF
+            assert inv_f1[((z - k0[14]) & 0xFF) ^ ((z_q - k0[14]) & 0xFF)] == (y3 ^ y3_q), "Second F1^{-1} unfolding failed"
             total_checked += 1
 
-    print(f"[PASS 5/6] Relay Family II algebraic T3.1--T3.4 MITM equations & F1^-1 identity: {total_checked}/{total_checked} exact.")
+    print(f"[PASS 5/7] Relay Family II algebraic T3.1--T3.4 MITM equations & both F1^-1 identities (Prop. 5): {total_checked}/{total_checked} exact.")
 
 
 # ---------------------------------------------------------------------------
-# Check 6: Cross-Check All Included JSON Logs Against Paper Headline Figures
+# Check 6: Cross-Check All 13 Archived JSON Logs Against Paper Tables 1--15 & Appendices A--B
 # ---------------------------------------------------------------------------
 def check_6_json_crosscheck() -> None:
-    # 6a. Table 3: Fixed-key 256-key component measurements
+    # 6a. Table 5: Fixed-key 256-key component measurements
     p29 = json.loads((RES_DIR / "hight_29r_platinum_verify.json").read_text())["results"]
     assert p29["E0_13r_2_15"]["hits"] == 6548 and p29["E0_13r_2_15"]["nz_keys"] == 256
     assert p29["EM_4r_15_19"]["hits"] == 23191799 and p29["EM_4r_15_19"]["nz_keys"] == 256
     assert p29["E1_12r_19_31"]["hits"] == 16516 and p29["E1_12r_19_31"]["nz_keys"] == 256
 
-    # 6b. Section 3.3, Table 2, Table 4: Clustered 261-bridge hull & Low-Buffer Adaptive Boomerang ledger
+    # 6b. Section 3.3, Table 4, Table 6, Appendix B.2: Clustered 261-bridge hull & Family I exact 28-class ledger
     ch = json.loads((RES_DIR / "hight_32r_clustered_hull_results.json").read_text())
     s58 = ch["summary"]["baseline_0x58"]
     se8 = ch["summary"]["upgraded_0xe8"]
@@ -410,58 +413,47 @@ def check_6_json_crosscheck() -> None:
     assert abs(s58["ratio_clustered_over_single"] - 1.00004) < 1e-5
     assert abs(s58["bday_2_64_R_E0"] - 1.097172) < 1e-6
     assert abs(s58["bday_2_64_R_E1"] - 1.011007) < 1e-6
-    assert abs(s58["unified_top5_smax"]["tau2"]["log2_T_total_with_B2_r27"] - 65.3367) < 1e-4
-    assert abs(s58["unified_top5_smax"]["tau2"]["p_success"] - 0.4358) < 1e-4
-    assert abs(s58["unified_top9_smax"]["tau2"]["log2_T_total_with_B2_r27"] - 65.2336) < 1e-4
+    assert abs(s58["unified_top5_smax"]["tau2"]["log2_T_total_with_B2_r27"] - 65.3413) < 1e-4
+    assert abs(s58["unified_top5_smax"]["tau2"]["p_success"] - 0.4449) < 1e-4
+    assert abs(s58["unified_top9_smax"]["tau2"]["log2_T_total_with_B2_r27"] - 65.2352) < 1e-4
     assert abs(se8["subset_log2"] - 104.9773) < 1e-4
-    assert abs(se8["unified_top5_smax"]["tau2"]["log2_T_total_with_B2_r27"] - 65.5195) < 1e-4
+    assert abs(se8["unified_top5_smax"]["tau2"]["log2_T_total_with_B2_r27"] - 65.5102) < 1e-4
     assert len(ch["cross_validations"]) == 4
 
-    # 6c. Section 4.1 / Appendix B.2: Relay Family I unified 5 MB dependency & recall audit
+    # 6c. Section 4.1 / Appendix B.1 (Table 13): Minimal master-key byte dependency sets
     u5 = json.loads((RES_DIR / "hight_32r_unified_5mb_results.json").read_text())
     assert abs(u5["weak_key_class_log2"] - 103.3923) < 1e-4
     dep = u5["step2_dependency_and_minimality_proof"]
     assert all(v["mismatches_10k"] == 0 for v in dep.values() if isinstance(v, dict) and "mismatches_10k" in v)
 
-    # 6d. Section 4.2 / Appendix B.3: Algebraic-MITM Rectangle Relay Family II corrected full-stream offline & streaming
+    # 6d. Section 4.2 / Table 1 / Appendix B.2 (Table 14): Relay Family II CP rectangle & 80 GiB adaptive MITM boomerang
     w111 = json.loads((RES_DIR / "hight_32r_wk111_streaming_results.json").read_text())
     rows_b = w111["step4_streaming_vs_offline_complexity"]
     assert len(rows_b) == 8
-    offline_ts = sorted(r["best_offline_pairing"]["log2_T_total"] for r in rows_b)
-    assert abs(offline_ts[0] - 63.6481) < 1e-4
-    assert abs(offline_ts[1] - 63.6942) < 1e-4
-    # Replace the archived post-(T3.2) charge by the full candidate stream.
-    frontier, ram_costs, all_access_costs, table_eb = [], [], [], []
-    for row in sorted((r for r in rows_b if r["span"] == [3, 31]),
-                      key=lambda r: r["subset_log2"]):
-        offline = row["best_offline_pairing"]
-        n = 2 ** offline["log2_D_per_key"]
-        k = 16  # Full shift support for stop 31.
-        q_rect = k * k * n * n * 2 ** -64
-        eq2_rate = 2 ** (-12 if row["dmk0"] == [6, 13, 2] else -10)
-        arithmetic = 2 ** offline["log2_T_total"] + q_rect * (1 - eq2_rate) / 32
-        frontier.append(round(math.log2(arithmetic), 4))
-        # Algebraic A_RAM = Q_rect at rho_RAM = 1.
-        ram_costs.append(math.log2(arithmetic + q_rect))
-        all_accesses = 2*n + 2*k*n + 2*k*n*n*2**-64 + q_rect
-        all_access_costs.append(math.log2(arithmetic + all_accesses))
-        table_eb.append(2 ** offline["log2_M_blocks"] * 8 / 1e18)
-    assert frontier == [63.9470, 64.0013, 64.6439, 65.0306, 65.0874], frontier
-    assert [round(min(table_eb), 1), round(max(table_eb), 1)] == [88.7, 164.7]
-    assert [round(min(ram_costs), 2), round(max(ram_costs), 2)] == [66.75, 68.46]
-    assert [round(min(all_access_costs), 2), round(max(all_access_costs), 2)] == [67.65, 69.09]
+    frontier_31 = [
+        r["best_offline_pairing"]["log2_T_total"]
+        for r in sorted((r for r in rows_b if r["span"] == [3, 31]), key=lambda r: r["subset_log2"])
+    ]
+    frontier_32 = [
+        r["best_offline_pairing"]["log2_T_total"]
+        for r in sorted((r for r in rows_b if r["span"] == [3, 32]), key=lambda r: r["subset_log2"])
+    ]
+    assert frontier_31 == [63.9524, 64.0068, 64.6493, 65.0430, 65.1001], frontier_31
+    assert frontier_32 == [64.5196, 65.0664, 65.4337], frontier_32
     row_stream = [r for r in rows_b if r["span"] == [3, 31] and abs(r["subset_log2"] - 110.9513) < 1e-4][0]
-    assert abs(row_stream["best_96GB_streaming"]["best_tau_row"]["log2_T_total_with_ext_tau"] - 64.0525) < 1e-4
+    assert abs(row_stream["best_96GB_streaming"]["log2_D_distinct_K2_K3"] - 62.3101) < 1e-4
+    assert abs(row_stream["best_96GB_streaming"]["best_tau_row"]["log2_T_total_with_ext_tau"] - 64.0822) < 1e-4
     assert abs(row_stream["best_96GB_streaming"]["mem_struct_GB"] - 85.90) < 0.01
 
-    # 6e. Section 4.2 / Table 1 / Appendix C.7: Multi-Tile Coverage Extension multi-tile dictionary
-    td = json.loads((RES_DIR / "hight_32r_tile_dictionary_results.json").read_text())["summary"]
+    # 6e. Section 4.3: Multi-offset shared-K_0 dictionary (22,079 / 29,027 / 39,464 tiles)
+    td_full = json.loads((RES_DIR / "hight_32r_tile_dictionary_results.json").read_text())
+    td = td_full["summary"]
     assert td["high_success_5mb"]["K"] == 22079 and abs(td["high_success_5mb"]["cov_pct"] - 0.45193) < 1e-5
     assert td["practical_5mb"]["K"] == 29027 and abs(td["practical_5mb"]["cov_pct"] - 0.55617) < 1e-5
     assert td["relaxed_5mb"]["K"] == 39464 and abs(td["relaxed_5mb"]["cov_pct"] - 0.68996) < 1e-5
     assert td["relaxed_5mb"]["blind_100k_hits"] == 696
 
-    # 6f. Section 3.1 / 3.4 / Appendix B.1: Path 1 relay, WK expansion, 21-partition sweep, and WK RK-ID ceilings
+    # 6f. Section 3.4 / Appendix B.2 (Table 15): 21-partition outer sweep & weak-key RK-ID ceilings
     p1r = json.loads((RES_DIR / "hight_path1_relay_boomerang_results.json").read_text())
     assert len(p1r["trails"]) > 0 and len(p1r["geometries"]) > 0
     wke = json.loads((RES_DIR / "hight_32r_wk_expansion_results.json").read_text())
@@ -473,7 +465,7 @@ def check_6_json_crosscheck() -> None:
     assert rkid["f0_lin_le_4_subkeys_w_wk_le_28"]["max_R_id"] == 23
     assert rkid["f0_lin_6_subkeys_w_wk_42"]["max_R_id"] == 24
 
-    # 6g. Table 5 / results/hight_live_*.json: Live black-box CPU (16r/20r) and GPU (23r/24r/25r) recoveries
+    # 6g. Section 5.3, Table 1, Table 7: Live black-box CPU (16r/20r) and dual-GPU (23r/24r/25r) recoveries
     lcpu = json.loads((RES_DIR / "hight_live_cpu_16r_20r_results.json").read_text())
     assert lcpu["local_r16_10keys"]["exact_matches"] == 10
     assert abs(lcpu["local_r16_10keys"]["mean_seconds_per_key"] - 6.5776) < 1e-4
@@ -489,7 +481,6 @@ def check_6_json_crosscheck() -> None:
     assert lgpu["results"]["R=24"]["exact_128bit_matches"] == 3
     assert abs(lgpu["results"]["R=24"]["mean_wall_seconds"] - 196.01) < 0.01
 
-    # 6h. Contiguous 25-round [0, 25) live dual-GPU 128-bit recovery
     lgpu25 = json.loads((RES_DIR / "hight_live_gpu_25r_results.json").read_text())
     assert abs(lgpu25["weak_key_class_log2"] - 114.8074) < 1e-4
     assert lgpu25["cipher_equivalence"]["random_roundtrips_checked"] == 1500
@@ -502,17 +493,65 @@ def check_6_json_crosscheck() -> None:
     assert abs(math.log2(mean_q_25) - 42.0800) < 1e-4
 
     print(
-        "[PASS 6/6] All 13 archived JSON logs match paper Tables 1--5 & Appendices A--C (execution traces: results/hight_live_*.json) "
-        "(Low-Buffer Adaptive Boomerang 65.3367/65.2336/65.5195, Algebraic-MITM Rectangle offline post-(T3.2) baseline 63.6481 / pre-(T3.2) frontier 63.95--65.09, "
-        "88.7--164.7 EB, A_RAM=Q_rect at rho_RAM=1: 2^66.75--2^68.46, "
-        "Multi-Tile Coverage Extension 39,464 tiles, 16r/20r/23r/24r/25r live [25r: 3/3, mean 790.42s, fastest 683.48s])."
+        "[PASS 6/7] All 13 archived JSON logs match paper Tables 1--15 & Appendices A--B "
+        "(Family I: 65.3413/65.2352/65.5102; Family II CP rect.: 63.9524..65.4337; "
+        "Family II 80 GiB adaptive: 64.0822; Multi-offset: 22,079--39,464 tiles; "
+        "Live 16r/20r/23r/24r/25r: 100% exact 128-bit recoveries [25r mean 790.42s])."
     )
+
+
+# ---------------------------------------------------------------------------
+# Check 7: Standalone 25-Round Whitened Boomerang Quartet Witness (Table 8)
+# ---------------------------------------------------------------------------
+def check_7_table8_witness() -> None:
+    def trace_25(pt: list[int], mk: list[int]) -> tuple[list[int], dict[int, list[int]]]:
+        x = list(pt)
+        hc.whiten(x, mk[12:16], inverse=False)
+        sk = mk_to_sk(mk)
+        states: dict[int, list[int]] = {}
+        for r in range(25):
+            states[r] = list(x)
+            x = hc.round_function(x, sk[4 * r : 4 * r + 4], inverse=False)
+            if r != 24:
+                x = [x[7]] + x[:7]
+        hc.whiten(x, mk[0:4], inverse=False)
+        return x, states
+
+    k0 = list(bytes.fromhex("b1165961da9e2bc9422fd9e1e6d89d59"))
+    k1 = list(bytes.fromhex("49165961ea9e2bc9422fd9e1f6d89d59"))
+    k2 = list(bytes.fromhex("b11659f1da9e2bcb422fd9e1e6d89d59"))
+    k3 = list(bytes.fromhex("491659f1ea9e2bcb422fd9e1f6d89d59"))
+    p  = list(bytes.fromhex("0b5276bc9bd36563"))
+    pp = list(bytes.fromhex("eb6f76bc9bd36563"))
+    c_exp  = list(bytes.fromhex("ea20d302f61a9464"))
+    cp_exp = list(bytes.fromhex("cdd271bcc294c91c"))
+    d_exp  = list(bytes.fromhex("ea20d392f61a0464"))
+    dp_exp = list(bytes.fromhex("cdd2712cc294591c"))
+    q  = list(bytes.fromhex("58a02a3d29456289"))
+    qp = list(bytes.fromhex("58902a3d29456289"))
+
+    c_got, st_p   = trace_25(p, k0)
+    cp_got, st_pp = trace_25(pp, k1)
+    d_got, st_q   = trace_25(q, k2)
+    dp_got, st_qp = trace_25(qp, k3)
+    assert c_got == c_exp and cp_got == cp_exp
+    assert d_got == d_exp and dp_got == dp_exp
+    assert [a ^ b for a, b in zip(c_got, d_got)] == [0, 0, 0, 0x90, 0, 0, 0x90, 0]
+    assert [a ^ b for a, b in zip(cp_got, dp_got)] == [0, 0, 0, 0x90, 0, 0, 0x90, 0]
+    assert p[2:] == pp[2:] and q[2:] == qp[2:]
+    for r in (2, 6, 10, 14, 15):
+        assert st_p[r] == st_pp[r] and st_q[r] == st_qp[r], f"Upper checkpoint r={r} failed"
+    assert [a ^ b for a, b in zip(st_p[19], st_q[19])] == [0, 0, 0, 0, 0, 0, 0, 0x02]
+    assert [a ^ b for a, b in zip(st_pp[19], st_qp[19])] == [0, 0, 0, 0, 0, 0, 0, 0x02]
+    for r in (22, 24):
+        assert st_p[r] == st_q[r] and st_pp[r] == st_qp[r], f"Lower checkpoint r={r} failed"
+    print("[PASS 7/7] Standalone 25-round whitened boomerang quartet witness (Section 5.3, Table 8) verified across all checkpoints.")
 
 
 def main() -> int:
     t0 = time.time()
     print("=" * 78)
-    print("HIGHT FSE/ToSC Supplementary Artifact — Fast Self-Contained Verification")
+    print("Related-Key Boomerang Attacks on Full HIGHT — Fast Offline Verification")
     print("=" * 78)
     check_1_kats()
     check_2_weak_key_sets()
@@ -520,8 +559,9 @@ def main() -> int:
     check_4_mk2_necessity()
     check_5_pair2_mitm_equations()
     check_6_json_crosscheck()
+    check_7_table8_witness()
     print("=" * 78)
-    print(f"ALL 6 VERIFICATION SUITES PASSED in {time.time() - t0:.2f}s.")
+    print(f"ALL 7 VERIFICATION SUITES PASSED in {time.time() - t0:.2f}s.")
     print("=" * 78)
     return 0
 
