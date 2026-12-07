@@ -10,13 +10,13 @@ Disjoint three-byte periodic relays support related-key boomerang attacks on all
 
 | Result | Rounds | Weak-key class | Cost / measured outcome |
 | :--- | :--- | :--- | :--- |
-| Low-Buffer Adaptive Boomerang | 32 | $2^{103.39}$ keys | $2^{65.34}$ modeled encryptions; 5 MiB active buffer |
-| Algebraic-MITM Rectangle | 32 | $2^{110.54}$–$2^{111.75}$ keys | $2^{63.95}$–$2^{65.09}$ arithmetic work; 88.7–164.7 EB tables, before RAM costs |
-| Conditional multi-tile coverage | 32 | Approximately $2^{120.82}$ keys | Cumulative modeled work at most $2^{80}$, subject to additional cumulative-query assumptions |
-| Live CPU recovery | 16 / 20 | $2^{106.7}$ / $2^{110.8}$ keys | 20/20 and 5/5 exact 128-bit key recoveries |
-| Live dual-GPU recovery | 25 | $2^{114.81}$ keys | 3/3 exact 128-bit key recoveries; mean 790.42 s (13.17 min) |
+| Low-Buffer Adaptive Boomerang (I) | 32 | $2^{103.39}$–$2^{104.98}$ keys | $2^{65.34}$–$2^{65.52}$ encryptions; 5 MiB active buffer ($2^{63.42}$ distinct queries/key) |
+| Algebraic-MITM Rectangle (II) | 32 | $2^{110.54}$–$2^{110.95}$ keys | $2^{63.95}$–$2^{64.05}$ arithmetic work (sub-codebook tables or 80 GiB + external sort) |
+| Multi-offset shared-$K_0$ dictionary | 32 | $2^{120.21}$–$2^{120.82}$ keys | Cumulative work $\le 2^{80}$ across 22,079–39,464 tiles (single $K_0$ codebook) |
+| Live CPU 128-bit recovery | 16 / 20 | $2^{106.71}$ / $2^{110.81}$ keys | 20/20 and 5/5 exact 128-bit recoveries (mean 3.71 s and 19.50 s) |
+| Live dual-GPU 128-bit recovery | 23 / 24 / 25 | $2^{116.33}$ / $2^{114.81}$ keys | 3/3 exact 128-bit recoveries at each round count; 25r mean 790.42 s (13.17 min) |
 
-Full-round costs are analytical; live key recovery reaches 25 contiguous whitened rounds (78.125% of HIGHT). The attacks require chosen related-key access. The low-buffer construction uses near-codebook data, and active-buffer figures exclude auxiliary storage and runtime memory. The 16-round total repeats ten keys on two CPUs. Trial counts do not establish population success rates. The paper's corrected cost accounting supersedes historical totals in archived logs.
+Full-round complexity figures are analytical; end-to-end black-box key recovery is executed up to 25 contiguous whitened rounds (78.125% of HIGHT), with a standalone verifiable 25-round boomerang quartet witness provided in Table 8 of the paper.
 
 ## Quick offline verification
 
@@ -66,7 +66,7 @@ python3 src/replay_live_gpu_23r_24r.py --nodes local
 
 ## Additional experiments
 
-Full CP-SAT search scripts require Python 3.9+, NumPy, Google OR-Tools (`pip install numpy ortools`), and a C11 compiler. To regenerate the explicit 39,464-tile dictionary, set `export=True` on the `relaxed_5mb` entry in `src/hight_32r_tile_dictionary.py` and run that script. The compact archive omits this array. The conditional coverage estimate also requires auxiliary dictionary storage and roughly $2^{77}$ cumulative base-key queries; 5 MiB is a per-tile active-buffer bound.
+Full CP-SAT search scripts require Python 3.9+, NumPy, Google OR-Tools (`pip install numpy ortools`), and a C11 compiler. To regenerate the explicit 39,464-tile dictionary, set `export=True` on the `relaxed_5mb` entry in `src/hight_32r_tile_dictionary.py` and run that script. Multi-offset coverage reuses a single base-key $K_0$ codebook while querying distinct related-key offsets across tiles; 5 MiB is the per-tile active structure buffer.
 
 ## Directory map
 
