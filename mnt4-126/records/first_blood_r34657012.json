@@ -1,0 +1,33 @@
+{
+  "challenge": "ecdlp.live",
+  "curveId": "mnt4-126",
+  "displayName": "MNT4-126",
+  "round": 34657012,
+  "utcDate": "2026-12-09",
+  "beaconRandomnessHex": "343e6d67b74836d9e5b27eca1f90af3260475be4f4cb7941d37390f47ebad46e",
+  "publicKey": {
+    "compressedHex": "022007de50f16da5a1e4a9e14777100074",
+    "xHex": "2007de50f16da5a1e4a9e14777100074",
+    "yHex": "29041a1c0e0c464d4d88b3f74e8663bc"
+  },
+  "submission": {
+    "id": 2787,
+    "handle": "Raullen",
+    "message": "ecdlp.live|v1|mnt4-126|34657012|Raullen",
+    "signatureHex": "1f63c19e05fe907e80bb3acbb32fba4111cb5d2b764c71f170b04d7307721255",
+    "verifiedBy": "bigint-weierstrass",
+    "verifiedAtMs": 1796780576126,
+    "solveMs": 6176126,
+    "dailyRank": 1,
+    "isFirstBlood": true,
+    "isAllTimeRecord": true
+  },
+  "precomputedTable": {
+    "filename": "mnt4_126_fb_logs.bin",
+    "sha256": "68d0f6671cda36ba6babc04f38223b0aad44992bb434b0636517521e09e3c9e8",
+    "totalSolvedIdeals": 2631061,
+    "factorBaseIdealsLe2_23": 281879,
+    "sgeCoreDim": "424210 x 424178",
+    "sgeCoreNnz": 40283680
+  }
+}
