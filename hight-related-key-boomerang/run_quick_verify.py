@@ -228,14 +228,14 @@ def check_2_weak_key_sets() -> None:
     assert abs(wk_gpu25 - 114.8074) < 1e-4, f"GPU 25r class size {wk_gpu25}"
 
     print(
-        f"[PASS 2/7] Exact weak-key sets & four-key closure (Appendix A, Tables 11--12): Relay Family I 0x58=2^{wk_p1_58:.4f}, "
+        f"[PASS 2/7] Exact weak-key sets & four-key closure (Appendix A, Tables 10--11): Relay Family I 0x58=2^{wk_p1_58:.4f}, "
         f"0xe8=2^{wk_p1_e8_32:.4f} ([19,31)=2^{wk_p1_e8_31:.4f}), Relay Family II 2^110.5363..2^111.7549, "
         f"GPU 23r/24r=2^{wk_gpu:.4f}, GPU 25r=2^{wk_gpu25:.4f}."
     )
 
 
 # ---------------------------------------------------------------------------
-# Check 3: Exact Residue Carry Obstruction Counterexample (Section 3.2, Prop. 2)
+# Check 3: Exact Residue Carry Obstruction Counterexample (Section 3.2 / Appendix B.1, Prop. 2)
 # ---------------------------------------------------------------------------
 def check_3_carry_obstruction() -> None:
     dmk7 = 0x03
@@ -259,7 +259,7 @@ def check_3_carry_obstruction() -> None:
     assert res_f0 == [0, 3], f"Expected [0, 3], got {res_f0}"
     assert set(res_dsk).isdisjoint(set(res_f0))
 
-    print("[PASS 3/7] Exact F0 mod-4 residue carry obstruction (Section 3.2, Prop. 2): t in {84,101,118}, dMK[7]=3, {1,2} cap {0,3} = empty.")
+    print("[PASS 3/7] Exact F0 mod-4 residue carry obstruction (Appendix B.1, Prop. 2): t in {84,101,118}, dMK[7]=3, {1,2} cap {0,3} = empty.")
 
 
 # ---------------------------------------------------------------------------
@@ -309,7 +309,7 @@ def check_4_mk2_necessity() -> None:
     assert mism_with_mk2 == 0, f"Unexpected mismatch with MK[2]: {mism_with_mk2}"
     assert 680 <= mism_without_mk2 <= 820, f"Unexpected mismatch rate without MK[2]: {mism_without_mk2}/{n_trials}"
     print(
-        f"[PASS 4/7] Relay Family I bottom-whitening MK[2] necessity (Section 4.1, Prop. 3): "
+        f"[PASS 4/7] Relay Family I bottom-whitening MK[2] necessity (Appendix C.1, Prop. 3): "
         f"with {{MK[2],MK[15]}}={mism_with_mk2}/{n_trials} mismatches; "
         f"without MK[2]={mism_without_mk2}/{n_trials} mismatches (~75%)."
     )
@@ -391,11 +391,11 @@ def check_5_pair2_mitm_equations() -> None:
             assert inv_f1[((z - k0[14]) & 0xFF) ^ ((z_q - k0[14]) & 0xFF)] == (y3 ^ y3_q), "Second F1^{-1} unfolding failed"
             total_checked += 1
 
-    print(f"[PASS 5/7] Relay Family II algebraic T3.1--T3.4 MITM equations & both F1^-1 identities (Prop. 5): {total_checked}/{total_checked} exact.")
+    print(f"[PASS 5/7] Relay Family II algebraic T3.1--T3.4 MITM equations & both F1^-1 identities (Appendix C.3, Prop. 5): {total_checked}/{total_checked} exact.")
 
 
 # ---------------------------------------------------------------------------
-# Check 6: Cross-Check All 13 Archived JSON Logs Against Paper Tables 1--15 & Appendices A--B
+# Check 6: Cross-Check All 13 Archived JSON Logs Against Paper Tables 1--15 & Appendices A--D
 # ---------------------------------------------------------------------------
 def check_6_json_crosscheck() -> None:
     # 6a. Table 5: Fixed-key 256-key component measurements
@@ -493,7 +493,7 @@ def check_6_json_crosscheck() -> None:
     assert abs(math.log2(mean_q_25) - 42.0800) < 1e-4
 
     print(
-        "[PASS 6/7] All 13 archived JSON logs match paper Tables 1--15 & Appendices A--B "
+        "[PASS 6/7] All 13 archived JSON logs match paper Tables 1--15 & Appendices A--D "
         "(Family I: 65.3413/65.2352/65.5102; Family II CP rect.: 63.9524..65.4337; "
         "Family II 80 GiB adaptive: 64.0822; Multi-offset: 22,079--39,464 tiles; "
         "Live 16r/20r/23r/24r/25r: 100% exact 128-bit recoveries [25r mean 790.42s])."
@@ -501,7 +501,7 @@ def check_6_json_crosscheck() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Check 7: Standalone 25-Round Whitened Boomerang Quartet Witness (Table 8)
+# Check 7: Standalone 25-Round Whitened Boomerang Quartet Witness (Table 7)
 # ---------------------------------------------------------------------------
 def check_7_table8_witness() -> None:
     def trace_25(pt: list[int], mk: list[int]) -> tuple[list[int], dict[int, list[int]]]:
@@ -545,7 +545,7 @@ def check_7_table8_witness() -> None:
     assert [a ^ b for a, b in zip(st_pp[19], st_qp[19])] == [0, 0, 0, 0, 0, 0, 0, 0x02]
     for r in (22, 24):
         assert st_p[r] == st_q[r] and st_pp[r] == st_qp[r], f"Lower checkpoint r={r} failed"
-    print("[PASS 7/7] Standalone 25-round whitened boomerang quartet witness (Section 5.3, Table 8) verified across all checkpoints.")
+    print("[PASS 7/7] Standalone 25-round whitened boomerang quartet witness (Section 5.3, Table 7) verified across all checkpoints.")
 
 
 def main() -> int:

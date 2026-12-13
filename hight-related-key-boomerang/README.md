@@ -16,7 +16,7 @@ Disjoint three-byte periodic relays support related-key boomerang attacks on all
 | Live CPU 128-bit recovery | 16 / 20 | $2^{106.71}$ / $2^{110.81}$ keys | 10/10 on each of 2 CPUs (16r) and 5/5 (20r); mean 3.71 s and 19.50 s |
 | Live dual-GPU 128-bit recovery | 23 / 24 / 25 | $2^{116.33}$ / $2^{114.81}$ keys | 3/3 exact 128-bit recoveries at each round count; 25r mean 790.42 s (13.17 min) |
 
-Full-round complexity figures are analytical; end-to-end black-box key recovery is executed up to 25 contiguous whitened rounds (78.125% of HIGHT), with a standalone verifiable 25-round boomerang quartet witness provided in Table 8 of the paper.
+Full-round complexity figures are analytical; end-to-end black-box key recovery is executed up to 25 contiguous whitened rounds (78.125% of HIGHT), with a standalone verifiable 25-round boomerang quartet witness provided in Table 7 of the paper.
 
 ## Quick offline verification
 
@@ -26,7 +26,7 @@ From this directory, with Python 3 and its standard library only:
 python3 run_quick_verify.py
 ```
 
-Expected result: **7/7 PASS** in under 1 second. No network, GPU, compiler, or third-party Python packages are needed. The seven suites check HIGHT known-answer vectors and round constants; exact weak-key sets and four-key closure; a concrete carry-obstruction counterexample; bottom-whitening key-byte necessity; algebraic meet-in-the-middle identities; all 13 archived JSON logs against the paper; and the standalone 25-round boomerang quartet witness from Table 8.
+Expected result: **7/7 PASS** in under 1 second. No network, GPU, compiler, or third-party Python packages are needed. The seven suites check HIGHT known-answer vectors and round constants; exact weak-key sets and four-key closure; a concrete carry-obstruction counterexample; bottom-whitening key-byte necessity; algebraic meet-in-the-middle identities; all 13 archived JSON logs against the paper; and the standalone 25-round boomerang quartet witness from Table 7.
 
 ## CPU verification and live 16r/20r recovery
 
