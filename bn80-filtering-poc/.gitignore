@@ -1,0 +1,7 @@
+build/
+data/
+*.o
+*.bin
+*.jsonl
+.DS_Store
+__pycache__/
