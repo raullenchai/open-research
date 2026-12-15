@@ -1,0 +1,24 @@
+{
+  "curveId": "mnt6-124",
+  "round": 34829812,
+  "utcDate": "2026-12-15",
+  "handle": "Raullen",
+  "submissionId": 3362,
+  "dailyRank": 2,
+  "allTimeRank": 2,
+  "publicKeyHex": "030af169d0f71b0e3b4f0fe06cc396366a",
+  "message": "ecdlp.live|v1|mnt6-124|34829812|Raullen",
+  "signatureHex": "039659c7d5b468bd7d76bb7f392e98310645f7f49cbc0ef6cf702f405e39493a",
+  "verifiedBy": "bigint-weierstrass",
+  "verifiedAtMs": 1797308365664,
+  "solveMs": 15565645,
+  "transparencyLog": {
+    "bucketKey": "curve:2026-12-15:mnt6-124",
+    "leafIndex": 1,
+    "contentHashHex": "41c1771d3f82c1495f84ae18d439cd2aeec21a8c3ec75b77b9b53c30d0af393c"
+  },
+  "permanentBasePointVlog": {
+    "vlog_gT": "16976515853751994057742574196035567783",
+    "vlog_gT_hex": "0xcc52f8c73f33969a87f244729df9a267"
+  }
+}
