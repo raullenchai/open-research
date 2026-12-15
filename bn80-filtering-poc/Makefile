@@ -24,7 +24,7 @@ CORE_OBJS := $(patsubst src/%.cpp,$(BUILD_DIR)/%.o,$(CORE_SRCS))
 CLI_BIN   := $(BUILD_DIR)/bn80_stnfs
 TEST_BIN  := $(BUILD_DIR)/test_all
 
-.PHONY: all clean test algebra smoke fast bn64 bn80-shard
+.PHONY: all clean test algebra e2e check-bn80 bench-filter
 
 all: $(CLI_BIN) $(TEST_BIN)
 
@@ -46,17 +46,17 @@ algebra:
 test: $(TEST_BIN)
 	./$(TEST_BIN)
 
-smoke: $(CLI_BIN)
-	./$(CLI_BIN) --preset smoke-bn35
+# 100% real-sieved end-to-end DLP attack (conj-bn32, 385.5-bit F_{p^12}^*, <500 MB RAM):
+e2e: $(CLI_BIN)
+	./$(CLI_BIN) --preset conj-bn32 --challenge-mode unknown --out-dir data/real_e2e_conj_bn32
 
-fast: $(CLI_BIN)
-	./$(CLI_BIN) --preset fast-bn48
+# Verify target-bn80 (deg-48 Special48) tower algebra, pairing & mod-r^2 Schirokauer rank:
+check-bn80: $(CLI_BIN)
+	./$(CLI_BIN) --preset target-bn80 --check-algebra-only
 
-bn64: $(CLI_BIN)
-	./$(CLI_BIN) --preset laptop-bn64
-
-bn80-shard: $(CLI_BIN)
-	./$(CLI_BIN) --preset target-bn80 --q-start 0 --q-end 64
+# Synthetic UP-SGE vs F_r-SGE pivot-overhead microbenchmark (NOT a real-sieve width predictor):
+bench-filter: $(CLI_BIN)
+	./$(CLI_BIN) --preset target-bn80 --benchmark-filtering
 
 clean:
 	rm -rf $(BUILD_DIR)

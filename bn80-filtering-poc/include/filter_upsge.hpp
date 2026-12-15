@@ -180,7 +180,11 @@ SyntheticBenchmarkInput generate_zipf_c12_benchmark_matrix(
     u64 n_fb_f,
     u64 n_lp_g,
     u64 n_lp_f,
-    u64 seed = 0xB802026ULL
+    u64 seed = 0xB802026ULL,
+    u64 B_g_actual = 0,
+    u64 L_g_actual = 0,
+    u64 B_f_actual = 0,
+    u64 L_f_actual = 0
 );
 
 // Back-substitute post-SGE core solution (size core.ncols) + 4 SM weights into full 2-core vector

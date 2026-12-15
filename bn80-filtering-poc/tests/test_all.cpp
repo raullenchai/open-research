@@ -443,18 +443,41 @@ static void test_conj24_tower_algebra() {
             check(ng.mod_u64(sqg[0].q) == 0, "Conj24 sq-g lattice vector not divisible by q!");
         }
     }
-    std::cout << "  [PASS] Conj24 Eisenstein degree-24 tower: algebra, SM24 [6,18], pairing, FB, & sq-g lattice (BN32..BN48)\n";
+        std::cout << "  [PASS] Conj24 Eisenstein degree-24 tower: algebra, SM24 [6,18], pairing, FB, & sq-g lattice (BN32..BN48)\n";
+}
+
+// ============================================================================
+// Test 7: Conj24 2-SM Orphan-Column Invariance + Synthetic TG-CSR BW Regression
+// ============================================================================
+static void test_conj24_2sm_upsge_and_bw_regression() {
+    BNParams bp;
+    bp.init(-107, PolyMode::Conj24); // conj-bn32
+    auto syn = generate_zipf_c12_benchmark_matrix(
+        bp, 2400, 140, 120, 480, 360, 42ULL, 4096, 65536, 4096, 32768
+    );
+    FilterOutput fo = run_stage2_sge_on_matrix(
+        bp, syn.ideals, syn.rows, syn.sm_cols, syn.B_g, syn.B_f, 90.0, true
+    );
+    check(fo.tel.planted_kernel_pass, "Conj24 seed-42 UP-SGE planted-kernel invariance failed!");
+    LinalgResult lr = run_stage3_linalg_bw(bp, fo, 2);
+    check(lr.dim_4sm == 2 && lr.pure_f_gauge_count == 1, "Conj24 2-SM expected dim=2 (1 DLP + 1 pure-f gauge)");
+    check(lr.dim_2sm == 1 && lr.residual_2core_pass, "Conj24 1-SM gauge-fixed solve failed");
+    std::cout << "  [PASS] Conj24 2-SM UP-SGE orphan-column guard & TG-CSR BW regression ("
+              << fo.tel.rows_2core << "x" << fo.tel.cols_2core << " -> "
+              << fo.tel.sge_12unit.post_rows << "x" << fo.tel.sge_12unit.post_cols
+              << ", 2SM=dim2, 1SM=dim1)\n";
 }
 
 int main() {
     try {
-        std::cout << "=== BN80 C_12-Folded STNFS & UP-SGE C++17 Verification Test Suite ===\n";
+        std::cout << "=== C_12-Folded STNFS & UP-SGE C++17 Verification Test Suite ===\n";
         test_wide_arithmetic_and_int320_norm();
         test_cyc_ring_and_qhash();
         test_mitm_sieve_exactness();
         test_stage2_upsge_and_stage3_bw_bn80();
         test_stage4_pairing_sm_and_bootstrap();
         test_conj24_tower_algebra();
+        test_conj24_2sm_upsge_and_bw_regression();
         std::cout << "=== ALL C++17 UNIT & INTEGRATION TESTS PASSED ===\n";
         return 0;
     } catch (const std::exception& ex) {

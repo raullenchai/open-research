@@ -263,17 +263,31 @@ static CycSgeResult run_sge_cyclotomic(
             if (e.col != c) piv_rest.push_back(e);
         }
 
-        // Overflow dry-check before mutating any row
+        // Overflow + orphan-column dry-check before mutating any row:
+        // Never commit a pivot that overflows safe CycVal bounds OR drives another alive
+        // column's weight to 0 (which would orphan that column out of both history & core).
+        std::vector<u32> cancel_cnt(piv_rest.size(), 0);
         for (u32 r : col_rows[c]) {
             if (r == rp) continue;
             auto it = std::lower_bound(rows[r].begin(), rows[r].end(), c,
                 [](const CycEntry& e, u32 col) { return e.col < col; });
             CycVal mult = it->val * inv_piv;
             if (mult.overflows_safe(1LL << 22)) return false;
-            for (const auto& pe : piv_rest) {
+            const auto& rr = rows[r];
+            size_t ri = 0;
+            for (size_t pj = 0; pj < piv_rest.size(); ++pj) {
+                const auto& pe = piv_rest[pj];
                 CycVal prod = mult * pe.val;
                 if (prod.overflows_safe(1LL << 24)) return false;
+                while (ri < rr.size() && rr[ri].col < pe.col) ++ri;
+                if (ri < rr.size() && rr[ri].col == pe.col) {
+                    CycVal nv = rr[ri].val - prod;
+                    if (nv.is_zero()) ++cancel_cnt[pj];
+                }
             }
+        }
+        for (size_t pj = 0; pj < piv_rest.size(); ++pj) {
+            if (1U + cancel_cnt[pj] >= col_weight[piv_rest[pj].col]) return false;
         }
 
         // Commit elimination!
@@ -573,6 +587,29 @@ static SgeRegimeMetrics run_sge_unrestricted_fr(
         piv_rest.reserve(rows[rp].size() - 1);
         for (const auto& e : rows[rp]) {
             if (e.col != c) piv_rest.push_back(e);
+        }
+
+        // Identical orphan-column dry-check as run_sge_cyclotomic (apples-to-apples ablation)
+        std::vector<u32> cancel_cnt(piv_rest.size(), 0);
+        for (u32 r : col_rows[c]) {
+            if (r == rp) continue;
+            auto it = std::lower_bound(rows[r].begin(), rows[r].end(), c,
+                [](const FrEntry& e, u32 col) { return e.col < col; });
+            u128 mult_r = mr.mul_std(it->val_r, inv_piv_r);
+            const auto& rr = rows[r];
+            size_t ri = 0;
+            for (size_t pj = 0; pj < piv_rest.size(); ++pj) {
+                const auto& pe = piv_rest[pj];
+                while (ri < rr.size() && rr[ri].col < pe.col) ++ri;
+                if (ri < rr.size() && rr[ri].col == pe.col) {
+                    if (mr.sub_raw(rr[ri].val_r, mr.mul_std(mult_r, pe.val_r)) == 0) {
+                        ++cancel_cnt[pj];
+                    }
+                }
+            }
+        }
+        for (size_t pj = 0; pj < piv_rest.size(); ++pj) {
+            if (1U + cancel_cnt[pj] >= col_weight[piv_rest[pj].col]) return false;
         }
 
         row_alive[rp] = 0; --alive_r;
@@ -1483,15 +1520,21 @@ SyntheticBenchmarkInput generate_zipf_c12_benchmark_matrix(
     u64 n_fb_f,
     u64 n_lp_g,
     u64 n_lp_f,
-    u64 seed
+    u64 seed,
+    u64 B_g_actual,
+    u64 L_g_actual,
+    u64 B_f_actual,
+    u64 L_f_actual
 ) {
     SyntheticBenchmarkInput out;
     std::mt19937_64 rng(seed);
     const Mont128& mr = bp.mont_r;
 
     const u64 n_cols = n_fb_g + n_lp_g + n_fb_f + n_lp_f;
-    out.B_g = std::max<u64>(64, n_fb_g * 20);
-    out.B_f = std::max<u64>(64, n_fb_f * 20);
+    out.B_g = (B_g_actual > 0) ? B_g_actual : std::max<u64>(64, n_fb_g * 20);
+    out.B_f = (B_f_actual > 0) ? B_f_actual : std::max<u64>(64, n_fb_f * 20);
+    const double lg_hi = (L_g_actual > out.B_g) ? static_cast<double>(L_g_actual) : static_cast<double>(out.B_g) * 16.0;
+    const double lf_hi = (L_f_actual > out.B_f) ? static_cast<double>(L_f_actual) : static_cast<double>(out.B_f) * 16.0;
     out.ideals.reserve(n_cols);
 
     // Build Zipf-1/(p ln p) sampling tables for FB_g, LP_g, FB_f, LP_f
@@ -1512,9 +1555,9 @@ SyntheticBenchmarkInput generate_zipf_c12_benchmark_matrix(
     };
 
     auto [cdf_fbg, norm_fbg] = make_cdf(n_fb_g, 13.0, static_cast<double>(out.B_g));
-    auto [cdf_lpg, norm_lpg] = make_cdf(n_lp_g, static_cast<double>(out.B_g + 1), static_cast<double>(out.B_g) * 16.0);
+    auto [cdf_lpg, norm_lpg] = make_cdf(n_lp_g, static_cast<double>(out.B_g + 1), lg_hi);
     auto [cdf_fbf, norm_fbf] = make_cdf(n_fb_f, 13.0, static_cast<double>(out.B_f));
-    auto [cdf_lpf, norm_lpf] = make_cdf(n_lp_f, static_cast<double>(out.B_f + 1), static_cast<double>(out.B_f) * 16.0);
+    auto [cdf_lpf, norm_lpf] = make_cdf(n_lp_f, static_cast<double>(out.B_f + 1), lf_hi);
 
     for (u64 i = 0; i < n_fb_g; ++i) out.ideals.push_back(IdealKey{norm_fbg[i], i, 0, 0, 0, 0, 1});
     for (u64 i = 0; i < n_lp_g; ++i) out.ideals.push_back(IdealKey{norm_lpg[i], i, 1, 0, 0, 0, 1});
@@ -1526,7 +1569,10 @@ SyntheticBenchmarkInput generate_zipf_c12_benchmark_matrix(
     const u32 off_fbf = static_cast<u32>(n_fb_g + n_lp_g);
     const u32 off_lpf = static_cast<u32>(n_fb_g + n_lp_g + n_fb_f);
 
-    // Plant exact 3D right kernel: 1 DLP vector + 2 pure-f gauge vectors (g_nnz == 0)!
+    // Plant exact right kernel matching bp.sm_ambient_dim():
+    //   - Special48 (4 SM cols): dim=3 (1 DLP + 2 pure-f gauge)
+    //   - Conj24    (2 SM cols): dim=2 (1 DLP + 1 pure-f gauge)
+    const int sm_dim = bp.sm_ambient_dim();
     auto rand_nz = [&]() -> u128 {
         u128 v = ((static_cast<u128>(rng()) << 64) | rng()) % bp.r;
         return (v == 0) ? 1 : v;
@@ -1537,14 +1583,19 @@ SyntheticBenchmarkInput generate_zipf_c12_benchmark_matrix(
         out.planted_dlp_vlogs[c] = rand_nz();
         if (out.ideals[c].side == 1) {
             v_g1[c] = rand_nz();
-            v_g2[c] = rand_nz();
+            if (sm_dim >= 4) v_g2[c] = rand_nz();
         }
     }
     const u128 s0 = rand_nz(), s1 = rand_nz();
+    const u128 inv_s0 = mr.inv_prime_std(s0);
     const u128 inv_s1 = mr.inv_prime_std(s1);
     const u128 a10 = rand_nz(), a11 = rand_nz();
     const u128 a20 = rand_nz(), a21 = rand_nz();
-    out.planted_dlp_sm = {s0, s1, 0, 0};
+    if (sm_dim >= 4) {
+        out.planted_dlp_sm = {s0, s1, 0, 0};
+    } else {
+        out.planted_dlp_sm = {s0, 0, 0, 0};
+    }
 
     auto sample_idx = [&](const std::vector<double>& cdf) -> u32 {
         double u = static_cast<double>(rng() >> 11) * (1.0 / 9007199254740992.0);
@@ -1561,11 +1612,22 @@ SyntheticBenchmarkInput generate_zipf_c12_benchmark_matrix(
     for (u64 r = 0; r < n_rows; ++r) {
         std::vector<std::pair<u32, CycVal>> raw;
         raw.reserve(24);
-        // Realistic STNFS row composition: ~6-8 FB_g, ~8-11 FB_f, ~1-2 LP_g, ~1-2 LP_f
-        int k_fbg = 6 + static_cast<int>(rng() % 3);
-        int k_fbf = 8 + static_cast<int>(rng() % 4);
-        int k_lpg = (n_lp_g > 0) ? ((rng() % 10 < 3) ? 0 : ((rng() % 10 < 7) ? 1 : 2)) : 0;
-        int k_lpf = (n_lp_f > 0) ? ((rng() % 10 < 2) ? 0 : ((rng() % 10 < 7) ? 1 : 2)) : 0;
+        // Synthetic STNFS row composition (~5-7 FB_g, ~6-9 FB_f, ~0-2 LP_g, ~0-2 LP_f)
+        int k_fbg = 5 + static_cast<int>(rng() % 3);
+        int k_fbf = 6 + static_cast<int>(rng() % 4);
+        // When the LP pool is wide (>5x FB, as in real 2LP sieving), bias toward 1-2 LPs/side
+        int k_lpg = 0;
+        if (n_lp_g > 0) {
+            u64 u = rng() % 100;
+            if (n_lp_g > n_fb_g * 5) k_lpg = (u < 5) ? 0 : ((u < 35) ? 1 : 2);
+            else                     k_lpg = (u < 30) ? 0 : ((u < 70) ? 1 : 2);
+        }
+        int k_lpf = 0;
+        if (n_lp_f > 0) {
+            u64 u = rng() % 100;
+            if (n_lp_f > n_fb_f * 5) k_lpf = (u < 5) ? 0 : ((u < 35) ? 1 : 2);
+            else                     k_lpf = (u < 20) ? 0 : ((u < 70) ? 1 : 2);
+        }
 
         auto push_term = [&](u32 col) {
             CycVal u12 = ut.units[rng() % 12];
@@ -1592,21 +1654,28 @@ SyntheticBenchmarkInput generate_zipf_c12_benchmark_matrix(
             cr.entries.end()
         );
 
-        // Compute exact 4-SM row satisfying all 3 planted kernel vectors
+        // Compute exact SM row satisfying the planted kernel vectors
         u128 d0 = 0, d1 = 0, d2 = 0;
         for (const auto& e : cr.entries) {
             u128 ev = e.val.eval_mod_r(bp.omega12, mr);
             d0 = mr.add_raw(d0, mr.mul_std(ev, out.planted_dlp_vlogs[e.col]));
             if (v_g1[e.col] != 0) d1 = mr.add_raw(d1, mr.mul_std(ev, v_g1[e.col]));
-            if (v_g2[e.col] != 0) d2 = mr.add_raw(d2, mr.mul_std(ev, v_g2[e.col]));
+            if (sm_dim >= 4 && v_g2[e.col] != 0) d2 = mr.add_raw(d2, mr.mul_std(ev, v_g2[e.col]));
         }
-        u128 sm0 = rand_nz();
-        u128 sm1 = mr.mul_std(mr.neg_raw(mr.add_raw(d0, mr.mul_std(sm0, s0))), inv_s1);
-        u128 sm2 = mr.neg_raw(mr.add_raw(d1, mr.add_raw(mr.mul_std(sm0, a10), mr.mul_std(sm1, a11))));
-        u128 sm3 = mr.neg_raw(mr.add_raw(d2, mr.add_raw(mr.mul_std(sm0, a20), mr.mul_std(sm1, a21))));
+        if (sm_dim >= 4) {
+            u128 sm0 = rand_nz();
+            u128 sm1 = mr.mul_std(mr.neg_raw(mr.add_raw(d0, mr.mul_std(sm0, s0))), inv_s1);
+            u128 sm2 = mr.neg_raw(mr.add_raw(d1, mr.add_raw(mr.mul_std(sm0, a10), mr.mul_std(sm1, a11))));
+            u128 sm3 = mr.neg_raw(mr.add_raw(d2, mr.add_raw(mr.mul_std(sm0, a20), mr.mul_std(sm1, a21))));
+            out.sm_cols.push_back({sm0, sm1, sm2, sm3});
+        } else {
+            // Conj24 (2 SM cols): sm0*s0 + d0 = 0, sm1 + sm0*a10 + d1 = 0
+            u128 sm0 = mr.mul_std(mr.neg_raw(d0), inv_s0);
+            u128 sm1 = mr.neg_raw(mr.add_raw(d1, mr.mul_std(sm0, a10)));
+            out.sm_cols.push_back({sm0, sm1, 0, 0});
+        }
 
         out.rows.push_back(std::move(cr));
-        out.sm_cols.push_back({sm0, sm1, sm2, sm3});
     }
     return out;
 }

@@ -21,12 +21,14 @@ using namespace bn80;
 
 static void print_usage(const char* prog) {
     std::cout
-        << "BN80 C_12-Folded STNFS & UP-SGE Verification PoC (Zero-Dependency C++17)\n"
+        << "C_12-Folded STNFS & Z[zeta_12] UP-SGE Verification PoC (Zero-Dependency C++17)\n"
         << "Usage: " << prog << " [options]\n\n"
-        << "Target Selection (pick --preset or any K_{6,35}^+-compatible --u):\n"
-        << "  --preset <name>        special48: smoke-bn35 | fast-bn48 | med-bn56 | laptop-bn64 | target-bn80\n"
-        << "                         conj24:    conj-bn32 | conj-bn35 | conj-bn38 | conj-bn42 | conj-bn44 | conj-bn48\n"
-        << "  --poly <mode>          special48 (deg-48 L_f) | conj24 (deg-24 Eisenstein conjugation over K_{6,35}^+)\n"
+        << "Target Selection (default: --preset conj-bn32, the 100% real-sieved E2E preset):\n"
+        << "  --preset <name>        Real-sieved E2E (conj24, laptop-feasible, ~0.9 GiB RAM/thread):\n"
+        << "                           conj-bn32 (default, ~91 min on 28c M3 Ultra) | conj-bn35 | conj-bn38 | conj-bn42 | conj-bn44 | conj-bn48\n"
+        << "                         Algebra & filtering-ablation targets (special48; NOT CPU-sieveable):\n"
+        << "                           target-bn80 | laptop-bn64 | med-bn56 | fast-bn48 | smoke-bn35\n"
+        << "  --poly <mode>          conj24 (deg-24 Eisenstein conjugation over K_{6,35}^+) | special48 (deg-48 L_f)\n"
         << "  --u <int>              Arbitrary Barreto-Naehrig seed u (auto-verifies inertia & b)\n\n"
         << "Sieving & Sharding Options:\n"
         << "  --sieve-mode <mode>    sq-f | sq-g | q1 (overrides preset default)\n"
@@ -49,15 +51,17 @@ static void print_usage(const char* prog) {
         << "  --rels-in <file>       Skip Stage 1; load relations JSONL and run Stages 2-4\n"
         << "  --stage3-cache <file>  Save/load Stage 3 Block Wiedemann vlogs checkpoint\n"
         << "  --out-dir <dir>        Output directory (default: data/u_<u_seed>)\n"
-        << "  --threads <N>          Worker threads (default: all hardware cores)\n\n"
+        << "  --threads <N>          Worker threads (default: all hardware cores)\n"
+        << "  --allow-infeasible-special48-sieve\n"
+        << "                         Explicitly bypass safety guard against CPU sieving deg-48 special48\n\n"
         << "Verification & Ablation Options:\n"
         << "  --challenge-mode <m>   unknown (default SHA-256 hash-to-curve) | planted\n"
-        << "  --seed <int>           PRNG seed for --challenge-mode planted\n"
+        << "  --seed <int>           PRNG seed for --challenge-mode planted or --benchmark-filtering\n"
         << "  --w-target <float>     UP-SGE stopping mean row weight W_L0 (default: 90.0)\n"
         << "  --no-ablation          Skip 36-Unit & Unrestricted F_r SGE ablation (ON by default)\n"
-        << "  --check-algebra-only   Verify curve, tower algebra, FB, SM rank=4, & pairing only\n"
-        << "  --benchmark-filtering  Run SYNTHETIC Zipf-1/(p ln p) C_12-folded UP-SGE vs F_r-SGE\n"
-        << "                         ablation (+ optional Stage 3 TG-CSR Block Wiedemann via --bench-solve)\n"
+        << "  --check-algebra-only   Verify curve, tower algebra, FB, SM rank, & pairing only\n"
+        << "  --benchmark-filtering  Run SYNTHETIC Zipf-1/(p ln p) UP-SGE vs F_r-SGE pivot-overhead\n"
+        << "                         microbenchmark (NOT a predictor of real-sieve core width or yield!)\n"
         << "  --bench-solve          Also run Stage 3 TG-CSR Block Wiedemann during --benchmark-filtering\n"
         << "  -h, --help             Show this help\n";
 }
@@ -90,6 +94,7 @@ int main(int argc, char** argv) {
         bool check_algebra_only = false;
         bool benchmark_filtering = false;
         bool bench_solve = false;
+        bool allow_infeasible_special48 = false;
 
         for (int i = 1; i < argc; ++i) {
             std::string arg = argv[i];
@@ -129,11 +134,12 @@ int main(int argc, char** argv) {
             else if (arg == "--check-algebra-only") check_algebra_only = true;
             else if (arg == "--benchmark-filtering") benchmark_filtering = true;
             else if (arg == "--bench-solve") bench_solve = true;
+            else if (arg == "--allow-infeasible-special48-sieve") allow_infeasible_special48 = true;
             else throw std::runtime_error("Unknown argument: " + arg);
         }
 
         if (preset_name.empty() && !has_u) {
-            preset_name = "smoke-bn35";
+            preset_name = "conj-bn32";
         }
         SievePreset sp = !preset_name.empty()
             ? get_preset_by_name(preset_name)
@@ -232,17 +238,28 @@ int main(int argc, char** argv) {
             u64 n_fb_g = fb.fb_g_orbits;
             u64 n_fb_f = fb.fb_f_orbits_fk1 + fb.fb_f_orbits_fk2;
             u64 n_rows = sp.m_req;
-            // Size LP pools so synthetic 2-core matches realistic ~3-6x LP-to-FB ratio with healthy surplus
-            u64 n_lp_g = std::min<u64>(std::max<u64>(n_fb_g * 3, 256), n_rows / 4);
-            u64 n_lp_f = std::min<u64>(std::max<u64>(n_fb_f * 3, 512), n_rows / 3);
-            std::cout << "\n[Benchmark] SYNTHETIC Zipf-1/(p ln p) C_12-Folded Filtering Benchmark (NOT real sieved relations!)\n"
+            // Estimate LP orbit pool directly from the preset's actual (B, L] bounds via PNT scaling
+            // (replacing the earlier 3*FB cap that underestimated active LP columns on wide-LP presets).
+            auto pnt_lp_orbits = [](u64 n_fb, double log2_B, double log2_L) -> u64 {
+                if (log2_L <= log2_B) return 0;
+                double ratio = (std::pow(2.0, log2_L - log2_B) * (log2_B / log2_L)) - 1.0;
+                return std::max<u64>(256, static_cast<u64>(std::llround(static_cast<double>(n_fb) * std::max(1.0, ratio))));
+            };
+            u64 n_lp_g = pnt_lp_orbits(n_fb_g, sp.log2_Bg, sp.log2_Lg);
+            u64 n_lp_f = pnt_lp_orbits(n_fb_f, sp.log2_Bf, sp.log2_Lf);
+            std::cout << "\n[Benchmark] SYNTHETIC Zipf-1/(p ln p) UP-SGE vs F_r-SGE Pivot-Overhead Microbenchmark\n"
+                      << "  NOTE: Synthetic relations test ONLY relative UP-SGE vs Unrestricted F_r-SGE pivot\n"
+                      << "        overhead. They do NOT predict real-sieve core width, density, or percolation\n"
+                      << "        thresholds on un-sieved targets (see README.md & REAL_E2E_RUN_REPORT.md).\n"
                       << "  Exact preset modulus r (" << std::fixed << std::setprecision(2) << bp.log2_r
-                      << "b) & FB sizes: FB_g=" << fmt_commas(n_fb_g)
+                      << "b), PNT (B, L] pools: FB_g=" << fmt_commas(n_fb_g)
                       << ", FB_f=" << fmt_commas(n_fb_f)
                       << ", LP_pool=(" << fmt_commas(n_lp_g) << ", " << fmt_commas(n_lp_f)
                       << "), rows=" << fmt_commas(n_rows) << ", W_L0=" << w_target << "\n";
 
-            auto syn = generate_zipf_c12_benchmark_matrix(bp, n_rows, n_fb_g, n_fb_f, n_lp_g, n_lp_f, planted_seed);
+            auto syn = generate_zipf_c12_benchmark_matrix(
+                bp, n_rows, n_fb_g, n_fb_f, n_lp_g, n_lp_f, planted_seed, B_g, L_g, B_f, L_f
+            );
             FilterOutput fo = run_stage2_sge_on_matrix(
                 bp, syn.ideals, syn.rows, syn.sm_cols, syn.B_g, syn.B_f, w_target, run_ablation
             );
@@ -306,10 +323,13 @@ int main(int argc, char** argv) {
                 for (size_t c = 0; c < fo.cols_2core_ideals.size(); ++c) {
                     if (mr.mul_std(lr.vlogs_2core[c], scale) == pmap.at(fo.cols_2core_ideals[c])) ++exact_ok;
                 }
-                std::cout << "  4-SM Audit (dim=3 expected)      : dim = " << lr.dim_4sm
+                const int full_sm_cols = bp.sm_ambient_dim();
+                const int exp_full_dim = (full_sm_cols == 4) ? 3 : 2;
+                const int red_sm_cols  = (full_sm_cols == 4) ? 2 : 1;
+                std::cout << "  " << full_sm_cols << "-SM Audit (dim=" << exp_full_dim << " expected)      : dim = " << lr.dim_4sm
                           << " (1 DLP [g_nnz=" << fmt_commas(lr.dlp_vec_g_nnz) << "] + "
                           << lr.pure_f_gauge_count << " pure-f gauge, " << std::setprecision(2) << lr.bw_4sm_sec << "s)\n"
-                          << "  2-SM Gauge-Fixed Solve ([6,18])  : dim = " << lr.dim_2sm
+                          << "  " << red_sm_cols << "-SM Gauge-Fixed Solve            : dim = " << lr.dim_2sm
                           << " (" << lr.bw_2sm_sec << "s), 2-core residual = "
                           << (lr.residual_2core_pass ? "PASS (0 contradictions)" : "FAIL") << "\n"
                           << "  Planted Secret Vlog Recovery     : " << fmt_commas(exact_ok) << " / "
@@ -330,6 +350,23 @@ int main(int argc, char** argv) {
             raw_rels = load_relations_jsonl(rels_in);
             std::cout << "  Loaded " << fmt_commas(raw_rels.size()) << " relations.\n";
         } else {
+            if (bp.poly_mode == PolyMode::Special48 && !allow_infeasible_special48) {
+                std::cerr
+                    << "\n[GUARD] Refusing to start CPU Stage 1 sieving with --poly special48 (preset=" << sp.name << ").\n"
+                    << "  Why: The degree-48 Special BN polynomial f_BN(X) imposes an unconditional norm floor\n"
+                    << "       (|N_f| >= 2^44.54 independent of u, and hundreds of bits on BN80), making laptop/CPU\n"
+                    << "       linear sieving infeasible (0 relations in hours + multi-GB per-thread RAM).\n\n"
+                    << "  Use one of the supported modes instead:\n"
+                    << "    1) 100% real-sieved end-to-end DLP attack (~0.9 GiB RAM/thread, same K_{6,35}^+ / C_12 / UP-SGE backend):\n"
+                    << "         " << argv[0] << " --preset conj-bn32 --challenge-mode unknown --threads " << threads << "\n"
+                    << "    2) Verify BN80 degree-48 Special48 algebra, pairing & mod-r^2 Schirokauer rank:\n"
+                    << "         " << argv[0] << " --preset target-bn80 --check-algebra-only\n"
+                    << "    3) Synthetic UP-SGE vs Unrestricted F_r-SGE pivot-overhead microbenchmark:\n"
+                    << "         " << argv[0] << " --preset target-bn80 --benchmark-filtering\n"
+                    << "    4) If you intentionally want to probe special48 CPU sieving anyway, add:\n"
+                    << "         --allow-infeasible-special48-sieve\n";
+                return 2;
+            }
             SieveConfig scfg;
             scfg.mode = sp.sieve_mode;
             scfg.B_g = B_g; scfg.B_f = B_f;
