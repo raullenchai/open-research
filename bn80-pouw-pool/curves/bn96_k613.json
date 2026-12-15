@@ -1,0 +1,28 @@
+{
+  "curve_id": "bn96",
+  "display_name": "BN-96 (Season 1 \u2014 1,140-bit F_{p^12}^*, ecdlp.live)",
+  "season": 1,
+  "u": 5760179,
+  "u_hex": "0x57e4b3",
+  "p_dec": "39632046083640866789535686779",
+  "r_dec": "39632046083640667711563014533",
+  "b_curve": 3,
+  "base_field": "K6_13",
+  "poly_mode": "special48",
+  "ecdlp_live_url": "https://ecdlp.live/curve/bn-96",
+  "bn80_poc_preset": null,
+  "sieve_defaults": {
+    "log2_Bg": 21.0,
+    "log2_Bf": 22.0,
+    "log2_Lg": 28.0,
+    "log2_Lf": 30.0,
+    "max_lp": 2,
+    "skew": 1.5,
+    "q_min": 1000000,
+    "q_max": 80000000,
+    "lease_q_count": 250,
+    "shells_per_sq": 12,
+    "target_unique_rels": 2500000
+  },
+  "notes": "Live ecdlp.live/curve/bn-96 parameters. p % 13 = 6 (primitive root mod 13), so K_{6,13}^+ is 100% inert mod p. Building the STNFS virtual log table breaks the >1,000-bit F_{p^12}^* NFS barrier and yields a permanent reusable table for all future BN-96 keys."
+}

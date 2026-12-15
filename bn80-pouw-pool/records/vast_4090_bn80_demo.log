@@ -1,0 +1,204 @@
+[RENT] Trying offer 49545596 (Thailand, TH, 64.0 vCPU, $0.1614/hr, bid=$0.22)...
+[RENT] Contract 66103783 created. Waiting for SSH + nvcc (max 150s)...
+  [0s] status=None ssh=ssh5.vast.ai:27728
+  [12s] status=None ssh=ssh5.vast.ai:27728
+  [24s] status=loading ssh=ssh5.vast.ai:27728
+  [36s] status=loading ssh=ssh5.vast.ai:27728
+  [48s] status=loading ssh=ssh5.vast.ai:27728
+  [60s] status=loading ssh=ssh5.vast.ai:27728
+  [72s] status=loading ssh=ssh5.vast.ai:27728
+  [84s] status=loading ssh=ssh5.vast.ai:27728
+  [96s] status=loading ssh=ssh5.vast.ai:27728
+  [108s] status=loading ssh=ssh5.vast.ai:27728
+  [120s] status=loading ssh=ssh5.vast.ai:27728
+  [132s] status=loading ssh=ssh5.vast.ai:27728
+  [144s] status=loading ssh=ssh5.vast.ai:27728
+[RENT] Offer 49545596 (contract 66103783) did not become ready in time; destroying and trying next...
+[RENT] Trying offer 63956865 (Nevada, US, 12.0 vCPU, $0.1881/hr, bid=$0.22)...
+[RENT] Contract 66104208 created. Waiting for SSH + nvcc (max 150s)...
+  [0s] status=None ssh=ssh3.vast.ai:34576
+  [12s] status=loading ssh=ssh3.vast.ai:34576
+  [24s] status=loading ssh=ssh3.vast.ai:34576
+  [36s] status=loading ssh=ssh3.vast.ai:34576
+  [48s] status=loading ssh=ssh3.vast.ai:34576
+  [60s] status=loading ssh=ssh3.vast.ai:34576
+  [72s] status=loading ssh=ssh3.vast.ai:34576
+  [84s] status=loading ssh=ssh3.vast.ai:34576
+  [96s] status=loading ssh=ssh3.vast.ai:34576
+  [108s] status=loading ssh=ssh3.vast.ai:34576
+  [120s] status=loading ssh=ssh3.vast.ai:34576
+  [132s] status=loading ssh=ssh3.vast.ai:34576
+  [144s] status=loading ssh=ssh3.vast.ai:34576
+[RENT] Offer 63956865 (contract 66104208) did not become ready in time; destroying and trying next...
+[RENT] Trying offer 56141049 (Quebec, CA, 32.0 vCPU, $0.2152/hr, bid=$0.245)...
+[RENT] Contract 66104582 created. Waiting for SSH + nvcc (max 150s)...
+  [0s] status=None ssh=ssh9.vast.ai:23806
+  [12s] status=loading ssh=ssh9.vast.ai:23806
+  [24s] status=running ssh=ssh9.vast.ai:23806
+[READY] NVIDIA GeForce RTX 4090, 24564 MiB, 580.178.04
+Build cuda_12.8.r12.8/compiler.35404655_0
+Python 3.10.12
+[UPLOAD] Streaming bn80-pouw-pool/ to Vast 4090...
+[RUN] Executing live compile + sieve-check + BN-80 harvest + pool E2E on RTX 4090...
+=== [1] HARDWARE ===
+name, memory.total [MiB], power.limit [W], clocks.max.sm [MHz]
+NVIDIA GeForce RTX 4090, 24564 MiB, 420.00 W, 3105 MHz
+256
+=== [2] CUDA COMPILE (sm_89) ===
+make: Entering directory '/workspace/bn80-pouw-pool/worker'
+nvcc -std=c++17 -O3 -arch=sm_89 -lineinfo -DK_BATCH=8 --expt-relaxed-constexpr -Xcompiler -fopenmp bn_12d_sieve.cu -o bn_12d_sieve
+make: Leaving directory '/workspace/bn80-pouw-pool/worker'
+=== [3] OFFLINE QUICK VERIFY ON LINUX ===
+=== (f) Summary ===
+  PASS   36/36   (a) Curve parameters: P_BN(u), R_BN(u), primality, inertia
+  PASS   30/30   (b) Exact norms & common-root tower homomorphism  f_K(u*B, B) == 0 in O_K/(p)
+  PASS   39/39   (c) TWISTED C_12 Galois (x sign) + projective unit invariance of canonical_key
+  PASS   42/42   (d) verify_share.py integrity: rejection & acceptance
+  PASS   33/33   (d2) Verifier hardening: strict types, f_K ideal-norm bounds, DoS caps, sieve_defaults
+  PASS   38/38   (e) Live PoolState + HTTP coordinator integration (bn80, 127.0.0.1:<ephemeral>)
+  PASS   29/29   (e2) Pool hardening: expired leases, 409, no DELETE, type confusion (zero 500s), credit, timeouts
+
+  247/247 checks passed in 4.9s
+
+RESULT: ALL PASS
+=== [4] LIVE GPU --sieve-check (bn80 K6_35) ===
+[DEVICE] NVIDIA GeForce RTX 4090 (SM 8.9, 128 SMs, 23.5 GiB, opt-in smem 99 KiB), 256 OpenMP threads
+[CURVE] bn80 u=360387 field=K6_35  B_g=2^20.5 B_f=2^21.5 L_g=2^25.5 L_f=2^27.0 max_lp=2 skew=1.00 | slice [-8,8)^4 x 256 slices x 4 shells
+[SETUP] factor base in 0.06s: g T1=72 T2=112056 | f T1=72 T2=214908
+[VRAM] active footprint 4.91 GiB / 23.52 GiB (K_BATCH=8, N_SLICES=256)
+[DO_SIEVE_CHECK] special-q ell=500179: 80 cells/side UNMASKED GPU==CPU exactness: max_err_g=0 (peak=76), max_err_f=0 (peak=80) | max_gb=53405/262144 max_fb=56134/262144
+[DO_SIEVE_CHECK] PASS (max_err_g == 0 && max_err_f == 0)
+=== [5] LIVE GPU --sieve-check (bn96 K6_13) ===
+[DEVICE] NVIDIA GeForce RTX 4090 (SM 8.9, 128 SMs, 23.5 GiB, opt-in smem 99 KiB), 256 OpenMP threads
+[CURVE] bn96 u=5760179 field=K6_13  B_g=2^21.0 B_f=2^22.0 L_g=2^28.0 L_f=2^30.0 max_lp=2 skew=1.50 | slice [-8,8)^4 x 256 slices x 4 shells
+[SETUP] factor base in 0.31s: g T1=84 T2=155940 | f T1=72 T2=295008
+[VRAM] active footprint 4.91 GiB / 23.52 GiB (K_BATCH=8, N_SLICES=256)
+[DO_SIEVE_CHECK] special-q ell=1000039: 80 cells/side UNMASKED GPU==CPU exactness: max_err_g=0 (peak=86), max_err_f=0 (peak=101) | max_gb=123872/262144 max_fb=116018/262144
+[DO_SIEVE_CHECK] PASS (max_err_g == 0 && max_err_f == 0)
+=== [6] LIVE GPU BN-80 SPECIAL48 HARVEST + THROUGHPUT BENCHMARK ===
+[DEVICE] NVIDIA GeForce RTX 4090 (SM 8.9, 128 SMs, 23.5 GiB, opt-in smem 99 KiB), 256 OpenMP threads
+[CURVE] bn80 u=360387 field=K6_35  B_g=2^20.5 B_f=2^21.5 L_g=2^25.5 L_f=2^27.0 max_lp=2 skew=1.00 | slice [-8,8)^4 x 256 slices x 8 shells
+[SETUP] factor base in 0.13s: g T1=72 T2=112056 | f T1=72 T2=214908
+[VRAM] active footprint 4.91 GiB / 23.52 GiB (K_BATCH=8, N_SLICES=256)
+[SQ] 128 special-q (side f) for index range [0, 128)
+[THRESH] box0: tg=29 tf=57 (slack=44.0 bits, LOG_SCALE=0.50)
+PROGRESS {"sq_done":8,"sq_total":128,"candidates_scanned":1073741824,"relations":0,"elapsed_sec":3.27,"rate_gcand_s":0.3281}
+PROGRESS {"sq_done":16,"sq_total":128,"candidates_scanned":2147483648,"relations":0,"elapsed_sec":7.17,"rate_gcand_s":0.2994}
+PROGRESS {"sq_done":24,"sq_total":128,"candidates_scanned":3221225472,"relations":0,"elapsed_sec":10.69,"rate_gcand_s":0.3013}
+PROGRESS {"sq_done":32,"sq_total":128,"candidates_scanned":4294967296,"relations":0,"elapsed_sec":14.27,"rate_gcand_s":0.3009}
+PROGRESS {"sq_done":40,"sq_total":128,"candidates_scanned":5368709120,"relations":0,"elapsed_sec":18.27,"rate_gcand_s":0.2938}
+PROGRESS {"sq_done":48,"sq_total":128,"candidates_scanned":6442450944,"relations":0,"elapsed_sec":21.98,"rate_gcand_s":0.2932}
+PROGRESS {"sq_done":56,"sq_total":128,"candidates_scanned":7516192768,"relations":0,"elapsed_sec":25.67,"rate_gcand_s":0.2928}
+PROGRESS {"sq_done":64,"sq_total":128,"candidates_scanned":8589934592,"relations":0,"elapsed_sec":29.74,"rate_gcand_s":0.2888}
+PROGRESS {"sq_done":72,"sq_total":128,"candidates_scanned":9663676416,"relations":0,"elapsed_sec":33.11,"rate_gcand_s":0.2918}
+PROGRESS {"sq_done":80,"sq_total":128,"candidates_scanned":10737418240,"relations":0,"elapsed_sec":36.97,"rate_gcand_s":0.2904}
+PROGRESS {"sq_done":88,"sq_total":128,"candidates_scanned":11811160064,"relations":0,"elapsed_sec":40.38,"rate_gcand_s":0.2925}
+PROGRESS {"sq_done":96,"sq_total":128,"candidates_scanned":12884901888,"relations":0,"elapsed_sec":43.90,"rate_gcand_s":0.2935}
+PROGRESS {"sq_done":104,"sq_total":128,"candidates_scanned":13958643712,"relations":0,"elapsed_sec":47.41,"rate_gcand_s":0.2944}
+PROGRESS {"sq_done":112,"sq_total":128,"candidates_scanned":15032385536,"relations":0,"elapsed_sec":50.70,"rate_gcand_s":0.2965}
+PROGRESS {"sq_done":120,"sq_total":128,"candidates_scanned":16106127360,"relations":0,"elapsed_sec":54.00,"rate_gcand_s":0.2983}
+PROGRESS {"sq_done":128,"sq_total":128,"candidates_scanned":17179869184,"relations":0,"elapsed_sec":58.10,"rate_gcand_s":0.2957}
+[TIMING] LLL=0.95s GPU_sieve=32.91s CPU_cofactor=24.24s total=58.10s | peaks: g_bucket=246654/262144 f_bucket=246865/262144 g_surv/slice=31292
+[FUNNEL] cells=17179869184 survivors=132885 norm_overflow=0 not_coprime=104454 q_mismatch=0 prefiltered=20362 cofactored=3188 g_smooth=0 relations=0 duplicates=0 replay_overflow=0 lll_fail=0
+RESULT {"curve":"bn80","q_start":0,"q_end":128,"sq_done":128,"shells":8,"candidates_scanned":17179869184,"survivors":132885,"relations":0,"elapsed_sec":58.10,"rate_gcand_s":0.2957}
+Direct harvest relation count: 0
+[verify_share] curve=bn80 total=0 valid_unique=0 c12_dupes=0 invalid=0
+=== [7] LIVE END-TO-END POUW POOL + SIEVE_CLIENT (--once) ===
+[23:07:30] worker raullen-3893a7f1c83f-gpu0-212b44 | GPU: NVIDIA GeForce RTX 4090 | pool: http://127.0.0.1:18780
+[23:07:30] lease 0d53c0a10e724572: curve=bn80 special-q idx [0, 64) ttl=1800s
+[23:07:30] run: worker/bn_12d_sieve --curve bn80 --q-start 0 --q-end 64 --shells 8 --device 0 --out-rels /tmp/rels_bn80_0d53c0a10e724572.jsonl --log2-bg 20.5 --log2-bf 21.5 --log2-lg 25.5 --log2-lf 27.0 --skew 1.0 --max-lp 2 --threads 256
+    | [DEVICE] NVIDIA GeForce RTX 4090 (SM 8.9, 128 SMs, 23.5 GiB, opt-in smem 99 KiB), 256 OpenMP threads
+    | [CURVE] bn80 u=360387 field=K6_35  B_g=2^20.5 B_f=2^21.5 L_g=2^25.5 L_f=2^27.0 max_lp=2 skew=1.00 | slice [-8,8)^4 x 256 slices x 8 shells
+    | [SETUP] factor base in 0.07s: g T1=72 T2=112056 | f T1=72 T2=214908
+    | [VRAM] active footprint 4.91 GiB / 23.52 GiB (K_BATCH=8, N_SLICES=256)
+    | [SQ] 64 special-q (side f) for index range [0, 64)
+    | [THRESH] box0: tg=29 tf=57 (slack=44.0 bits, LOG_SCALE=0.50)
+    | [TIMING] LLL=0.47s GPU_sieve=16.46s CPU_cofactor=12.43s total=29.38s | peaks: g_bucket=181255/262144 f_bucket=182794/262144 g_surv/slice=31073
+    | [FUNNEL] cells=8589934592 survivors=88753 norm_overflow=0 not_coprime=69627 q_mismatch=0 prefiltered=13948 cofactored=2161 g_smooth=0 relations=0 duplicates=0 replay_overflow=0 lll_fail=0
+[23:08:00] siever done in 30.1s: 0 relations, 8589934592 cells scanned, 0.292 Gcand/s
+[23:08:00] submitted lease 0d53c0a10e724572: accepted=0 duplicates=0 rejected=0 completed=True
+--- /api/status ---
+{
+  "pool_handle": "OpenSTNFS_Pool",
+  "curve": {
+    "curve_id": "bn80",
+    "display_name": "BN-80 (Season 0 \u2014 948-bit F_{p^12}^*)",
+    "season": 0,
+    "u": 360387,
+    "base_field": "K6_35",
+    "poly_mode": "special48",
+    "ecdlp_live_url": null
+  },
+  "progress": {
+    "unique_relations": 0,
+    "target_unique_rels": 789000,
+    "pct": 0.0,
+    "next_q_idx": 64
+  },
+  "fleet": {
+    "active_workers": 1,
+    "active_gpus": 1,
+    "aggregate_gcand_s": 0.292,
+    "workers": [
+      {
+        "worker_id": "raullen-3893a7f1c83f-gpu0-212b44",
+        "handle": "raullen",
+        "gpu_model": "NVIDIA GeForce RTX 4090",
+        "gpu_count": 1,
+        "rate_gcand_s": 0.292,
+        "age_sec": 0.0
+      }
+    ]
+  },
+  "leases": {
+    "active": 0,
+    "completed": 1,
+    "expired_reclaimable": 0,
+    "reassigned": 0
+  },
+  "uptime_sec": 32.2
+}
+--- /api/leaderboard ---
+{
+  "curve_id": "bn80",
+  "leaderboard": [
+    {
+      "rank": 1,
+      "handle": "raullen",
+      "accepted_rels": 0,
+      "share_pct": 0.0,
+      "duplicate_rels": 0,
+      "rejected_rels": 0,
+      "leases_completed": 1,
+      "candidates_scanned": 8589934592,
+      "last_seen": 1797376080.9263303
+    }
+  ]
+}
+--- /api/ecdlp-credit ---
+{
+  "ecdlp_live_fields": {
+    "handle": "OpenSTNFS_Pool",
+    "client_meta": "OpenSTNFS_Pool (0 shares yet)",
+    "binding": "e9ca1e77fb1be61161b74c0e96614978f624425f699734592cdcbf7fe40cafcc"
+  },
+  "constraints_verified": {
+    "handle_len": 14,
+    "handle_max": 15,
+    "client_meta_len": 29,
+    "client_meta_max": 120,
+    "binding_len": 64,
+    "binding_max": 256
+  },
+  "manifest": {
+    "schema": "open-stnfs-pouw-credit/v1",
+    "curve_id": "bn80",
+    "pool_handle": "OpenSTNFS_Pool",
+    "total_unique_relations": 0,
+    "contributor_count": 0,
+    "contributors": []
+  }
+}
+Pool exported relations: 0
+
+[RUN] Exit code: 0 (elapsed 501.3s)

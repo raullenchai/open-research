@@ -1,0 +1,28 @@
+{
+  "curve_id": "bn128",
+  "display_name": "BN-128 (Season 2 \u2014 1,524-bit F_{p^12}^*, ecdlp.live Unbroken)",
+  "season": 2,
+  "u": 1474441105,
+  "u_hex": "0x57e22f91",
+  "p_dec": "170142269014954457912404786390647748231",
+  "r_dec": "170142269014954457899360926957966022081",
+  "b_curve": 3,
+  "base_field": "K6_13",
+  "poly_mode": "special48",
+  "ecdlp_live_url": "https://ecdlp.live/curve/bn-128",
+  "bn80_poc_preset": null,
+  "sieve_defaults": {
+    "log2_Bg": 22.0,
+    "log2_Bf": 23.0,
+    "log2_Lg": 32.0,
+    "log2_Lf": 34.0,
+    "max_lp": 2,
+    "skew": 3.0,
+    "q_min": 4000000,
+    "q_max": 500000000,
+    "lease_q_count": 200,
+    "shells_per_sq": 16,
+    "target_unique_rels": 15000000
+  },
+  "notes": "Live ecdlp.live/curve/bn-128 parameters (0 solves to date). p % 13 = 7 (primitive root mod 13), so K_{6,13}^+ is 100% inert mod p."
+}

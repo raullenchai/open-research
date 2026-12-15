@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Open BN-STNFS PoUW Pool</title>
+<style>
+  :root {
+    --bg: #0b1016; --card: #121a24; --border: #223042;
+    --ink: #e8eef6; --muted: #8fa3bc; --accent: #38bdf8; --ok: #34d399; --warn: #fbbf24;
+  }
+  body { margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--ink); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 18px 48px; }
+  header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 16px; }
+  h1 { margin: 0; font-size: 22px; letter-spacing: -0.02em; }
+  .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; background: #13283d; color: var(--accent); border: 1px solid #1e4266; font-family: ui-monospace, monospace; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 18px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .val { font-size: 26px; font-weight: 700; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .bar-bg { height: 14px; background: #0c131c; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-top: 10px; }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, #0ea5e9, #34d399); width: 0%; transition: width 0.5s ease; }
+  h2 { font-size: 15px; margin: 24px 0 10px; color: var(--ink); letter-spacing: 0.01em; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+  th { color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+  pre { background: #090e14; border: 1px solid var(--border); border-radius: 8px; padding: 12px; overflow-x: auto; color: #cbd5e1; }
+  a { color: var(--accent); text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Open BN-STNFS PoUW Mining Pool</h1>
+      <div class="sub" id="curve-sub">Loading curve metadata...</div>
+    </div>
+    <div>
+      <span class="pill" id="field-pill">K6_35 / special48</span>
+      <a class="pill" href="/api/export-jsonl" style="margin-left:6px;">Export JSONL</a>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <div class="label">Verified Unique Relations</div>
+      <div class="val" id="rels-val">0</div>
+      <div class="sub" id="rels-sub">Target: 0</div>
+      <div class="bar-bg"><div class="bar-fill" id="rels-bar"></div></div>
+    </div>
+    <div class="card">
+      <div class="label">Aggregate GPU Throughput</div>
+      <div class="val" id="rate-val">0.00 Gcand/s</div>
+      <div class="sub" id="gpu-sub">0 active GPUs / 0 workers</div>
+    </div>
+    <div class="card">
+      <div class="label">Special-q Leases</div>
+      <div class="val" id="lease-val">0</div>
+      <div class="sub" id="lease-sub">0 active · 0 reclaimable</div>
+    </div>
+    <div class="card">
+      <div class="label">Zero-Trust Verification</div>
+      <div class="val" style="color:var(--ok);">100% Exact</div>
+      <div class="sub">Arbitrary-precision N_g, N_f + C_12 dedup</div>
+    </div>
+  </div>
+
+  <h2>Contributor Leaderboard (ecdlp.live Multi-Miner Credit)</h2>
+  <div class="card">
+    <table>
+      <thead>
+        <tr><th>#</th><th>Handle</th><th>Verified Rels</th><th>Share %</th><th>Leases Done</th><th>C_12 Dupes</th><th>Rejected</th></tr>
+      </thead>
+      <tbody id="lb-body"><tr><td colspan="7" style="color:var(--muted);">No verified shares yet.</td></tr></tbody>
+    </table>
+  </div>
+
+  <h2>Active GPU Fleet (Last 5 min)</h2>
+  <div class="card">
+    <table>
+      <thead>
+        <tr><th>Worker</th><th>Contributor</th><th>GPU</th><th>Count</th><th>Throughput</th><th>Last Seen</th></tr>
+      </thead>
+      <tbody id="fleet-body"><tr><td colspan="6" style="color:var(--muted);">No active GPUs connected.</td></tr></tbody>
+    </table>
+  </div>
+
+  <h2>ecdlp.live Cryptographic Attribution Receipt</h2>
+  <div class="card">
+    <pre id="credit-pre">Loading...</pre>
+  </div>
+</div>
+<script>
+async function refresh() {
+  try {
+    const [st, lb, cr] = await Promise.all([
+      fetch('/api/status').then(r => r.json()),
+      fetch('/api/leaderboard').then(r => r.json()),
+      fetch('/api/ecdlp-credit').then(r => r.json()),
+    ]);
+    document.getElementById('curve-sub').textContent = `${st.curve.display_name} · u = ${st.curve.u}`;
+    document.getElementById('field-pill').textContent = `${st.curve.base_field} / ${st.curve.poly_mode}`;
+    document.getElementById('rels-val').textContent = st.progress.unique_relations.toLocaleString();
+    document.getElementById('rels-sub').textContent = `Target: ${st.progress.target_unique_rels.toLocaleString()} (${st.progress.pct.toFixed(2)}%) · next q_idx=${st.progress.next_q_idx}`;
+    document.getElementById('rels-bar').style.width = `${Math.min(100, st.progress.pct)}%`;
+    document.getElementById('rate-val').textContent = `${st.fleet.aggregate_gcand_s.toFixed(3)} Gcand/s`;
+    document.getElementById('gpu-sub').textContent = `${st.fleet.active_gpus} active GPUs · ${st.fleet.active_workers} workers`;
+    document.getElementById('lease-val').textContent = `${st.leases.completed} done`;
+    document.getElementById('lease-sub').textContent = `${st.leases.active} active · ${st.leases.expired_reclaimable} reclaimable`;
+
+    const lbBody = document.getElementById('lb-body');
+    if (lb.leaderboard.length === 0) {
+      lbBody.innerHTML = '<tr><td colspan="7" style="color:var(--muted);">No verified shares yet.</td></tr>';
+    } else {
+      lbBody.innerHTML = lb.leaderboard.map(r => `
+        <tr>
+          <td>#${r.rank}</td><td><code>${r.handle}</code></td>
+          <td><b>${r.accepted_rels.toLocaleString()}</b></td><td>${r.share_pct.toFixed(2)}%</td>
+          <td>${r.leases_completed}</td><td>${r.duplicate_rels}</td><td>${r.rejected_rels}</td>
+        </tr>`).join('');
+    }
+
+    const fBody = document.getElementById('fleet-body');
+    if (st.fleet.workers.length === 0) {
+      fBody.innerHTML = '<tr><td colspan="6" style="color:var(--muted);">No active GPUs connected.</td></tr>';
+    } else {
+      fBody.innerHTML = st.fleet.workers.map(w => `
+        <tr>
+          <td><code>${w.worker_id}</code></td><td><code>${w.handle}</code></td>
+          <td>${w.gpu_model}</td><td>${w.gpu_count}</td>
+          <td>${w.rate_gcand_s.toFixed(3)} Gcand/s</td><td>${w.age_sec}s ago</td>
+        </tr>`).join('');
+    }
+    document.getElementById('credit-pre').textContent = JSON.stringify(cr.ecdlp_live_fields, null, 2);
+  } catch (e) { console.error(e); }
+}
+refresh();
+setInterval(refresh, 4000);
+</script>
+</body>
+</html>

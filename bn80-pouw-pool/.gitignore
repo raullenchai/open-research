@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+data/
+worker/build/
+worker/bn_12d_sieve
+*.db
+*.db-shm
+*.db-wal

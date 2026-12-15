@@ -1,0 +1,28 @@
+{
+  "curve_id": "bn80",
+  "display_name": "BN-80 (Season 0 \u2014 948-bit F_{p^12}^*)",
+  "season": 0,
+  "u": 360387,
+  "u_hex": "0x57fc3",
+  "p_dec": "607267686188667365059483",
+  "r_dec": "607267686187888092320869",
+  "b_curve": 3,
+  "base_field": "K6_35",
+  "poly_mode": "special48",
+  "ecdlp_live_url": null,
+  "bn80_poc_preset": "target-bn80",
+  "sieve_defaults": {
+    "log2_Bg": 20.5,
+    "log2_Bf": 21.5,
+    "log2_Lg": 25.5,
+    "log2_Lf": 27.0,
+    "max_lp": 2,
+    "skew": 1.0,
+    "q_min": 500000,
+    "q_max": 25000000,
+    "lease_q_count": 200,
+    "shells_per_sq": 8,
+    "target_unique_rels": 789000
+  },
+  "notes": "Exact parameter match with ../bn80-filtering-poc/ (--preset target-bn80 --poly special48). Exported pool relations feed directly into ../bn80-filtering-poc/build/bn80_stnfs --preset target-bn80 --poly special48 --rels-in <file>."
+}
