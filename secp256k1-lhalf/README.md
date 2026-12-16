@@ -1,4 +1,4 @@
-# Pushing Subexponential ECDLP to $c = \sqrt{6}$ on `secp256k1` — and Why Bitcoin Is Still 100% Safe
+# Elliptic Curve Discrete Logarithms in $L[1/2, \sqrt{6}]$ Time — and Why Bitcoin Is Still 100% Safe
 
 **Authors:** Raullen Chai and Xinxin Fan (MachineFi Labs)  
 **Short Note & Reproducible Verification Package** (`December 16, 2026`)
@@ -11,22 +11,19 @@
 
 ## The Whole Story in Plain English (3-Minute Read)
 
-### 1. How to Read the Chart Above (Red vs. Blue vs. the $c = \sqrt{8}$ Threshold)
-For 40 years, breaking an elliptic curve like Bitcoin's **`secp256k1`** without a quantum computer meant running **Pollard's $\rho$ (the Red Line in the chart above)**:
-- On a 256-bit key, Pollard's $\rho$ takes **`~2^{126.5}`** elliptic-curve additions and **virtually zero memory** (a few kilobytes).
-- Every classical attack ever proposed on standard prime-field curves was stuck on that straight exponential line $2^{b/2}$.
+### 1. Red Pill vs. Blue Pill (Inverted): How to Read the Chart Above
+In *The Matrix*, taking the **Blue Pill** lets you go back to bed and sleep peacefully, while the **Red Pill** sends you tumbling down the rabbit hole. The chart above **flips Morpheus's script** across elliptic-curve key sizes $b \in [120, 560]$ bits (plotting each algorithm's *bare* leading term with hidden overhead $D_* = 1$):
 
-In December 2026, Kaiyi Zhang (`kzoacn`) proved a major theoretical surprise: a deterministic classical algorithm whose *asymptotic* leading curve bends subexponentially at **$L[1/2, \sqrt{12}]$ (the Blue Line, $c = \sqrt{12} \approx 3.46$)**.
-- As key sizes grow past **387 bits**, the bare Blue line bends below the Red line.
-- At Bitcoin's **256 bits**, however, the bare Blue line sits at **`2^{151.5}`** — still 25 bits *slower* than Pollard's $\rho$, even before counting hidden overhead.
-- To make the bare subexponential leading term drop below Pollard's $\rho$ at 256 bits, one would need to push the constant $c$ down to at least **$\sqrt{8} \approx 2.83$ (the dashed Purple benchmark line on the chart, `2^{123.7}` at 256 bits)**.
+- **Red Line (Sleep Peacefully — Pollard's $\rho$ Reality):** Today's cold, hard classical SOTA. On a 256-bit `secp256k1` key, Pollard's $\rho$ takes **`~2^{126.5}`** elliptic-curve additions and **virtually zero memory** (a few kilobytes). Unbroken for 40 years; Bitcoin sleeps soundly.
+- **Blue Line (The Subexponential Rabbit Hole — Zhang's $L[1/2, \sqrt{12}]$, $c \approx 3.46$):** Kaiyi Zhang's (`kzoacn`, Dec 2026) deterministic subexponential breakthrough sparking headlines. From afar it bends below the Red Line past **387 bits** — yet at Bitcoin's **256 bits**, even its *bare* leading term sits at **`2^{151.5}`** (25 bits *slower* than Red), and its true runtime is **`~2^{7,971}`** operations.
+- **Purple Dashed Line ($c = \sqrt{8} \approx 2.83$):** The 256-bit crossover benchmark (`2^{123.7}` at 256 bits) showing how far $c$ must drop before a bare $L[1/2, c]$ curve even dips below the Red Line at 256 bits.
 
 ---
 
-### 2. Our Positive Breakthrough: Pushing $c$ from $\sqrt{12}$ Down to $\sqrt{6}$ (the Bright Green Line)
-The immediate open question after Zhang's preprint was whether $c = \sqrt{12} \approx 3.46$ could be pushed below that $\sqrt{8} \approx 2.83$ crossover threshold at 256 bits.
+### 2. Down the Rabbit Hole into *Matrix* Green: Pushing $c$ from $\sqrt{12}$ to $\sqrt{6}$
+What happens if we push Zhang's algebraic framework as deep into **Matrix Green** as mathematics allows?
 
-**Yes — we proved that on `secp256k1` (and every fixed-CM prime-field curve), you can push $c$ all the way down to $\sqrt{6} \approx 2.45$ (the Bright Green Line on the chart):**
+**We proved that on `secp256k1` (and every fixed-CM prime-field curve), you can push $c$ all the way down to $\sqrt{6} \approx 2.45$ (the Bright Green Line on the chart):**
 
 1. **Why naive symmetry fails inside Zhang's paper**: Bitcoin's curve $y^2 = x^3 + 7$ has a fast built-in 6-fold symmetry that splits any 256-bit scalar multiplication into two half-size **128-bit** coordinates. Zhang's algorithm deforms the curve into a singular curve whose generic family loses that symmetry completely.
 2. **How we bypassed it**: Instead of pushing the symmetry onto the singular curve, we proved an exact covariance law that combines **two half-height elliptic-net gates on the original smooth curve first**, using the curve's point-count trace to split the group action into two 128-bit halves deterministically (with zero integer factoring).
@@ -150,7 +147,7 @@ Over all valid $(d_{\mathrm{GLV}} \ge 1, g \ge 1, B = A^2 + A + 1 \ge 7, k_0 \ge
 ```bibtex
 @misc{chaifan2026secp256k1lhalf,
   author       = {Raullen Chai and Xinxin Fan},
-  title        = {Pushing Subexponential {ECDLP} to {$c = \sqrt{6}$} on \texttt{secp256k1} --- and Why {Bitcoin} Is Still 100\% Safe},
+  title        = {Elliptic Curve Discrete Logarithms in {$L[1/2, \sqrt{6}]$} Time --- and Why {Bitcoin} Is Still 100\% Safe},
   note         = {MachineFi Labs},
   year         = {2026},
   month        = dec,

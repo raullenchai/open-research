@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Offline Reproducible Verification Suite for the Short Note:
-  "Pushing Subexponential ECDLP to c = sqrt(6) on secp256k1 —
+  "Elliptic Curve Discrete Logarithms in L[1/2, sqrt(6)] Time —
    and Why Bitcoin Is Still 100% Safe"
   Authors: Raullen Chai and Xinxin Fan (MachineFi Labs, December 2026)
 
