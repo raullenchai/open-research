@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """
 Offline Reproducible Verification Suite for the Short Note:
-  "Subexponential L[1/2, sqrt(6)] ECDLP on secp256k1 and Why Bitcoin Remains Safe:
-   Frobenius-CM Net Covariance, O^*(6^{2s}) Lattice Gaussian Sums, and the
-   Interpolation-Voronoi Seesaw Barrier"
-  Author: Raullen Chai (December 2026)
+  "Pushing Subexponential ECDLP to c = sqrt(6) on secp256k1 —
+   and Why Bitcoin Is Still 100% Safe"
+  Authors: Raullen Chai and Xinxin Fan (MachineFi Labs, December 2026)
 
 Verifies all five mathematical & concrete claims in < 10 seconds on a standard CPU
 (Python 3 + NumPy, zero GPU required):

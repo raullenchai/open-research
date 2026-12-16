@@ -1,5 +1,6 @@
 # Pushing Subexponential ECDLP to $c = \sqrt{6}$ on `secp256k1` — and Why Bitcoin Is Still 100% Safe
 
+**Authors:** Raullen Chai and Xinxin Fan (MachineFi Labs)  
 **Short Note & Reproducible Verification Package** (`December 16, 2026`)
 - **PDF Short Note (Plain-English Main Text + Technical Appendix):** [`paper/secp256k1_lhalf_short_note.pdf`](paper/secp256k1_lhalf_short_note.pdf)
 - **3-Second Offline Verifier (CPU-only, Python 3 + NumPy):** [`run_quick_verify.py`](run_quick_verify.py)
@@ -147,9 +148,10 @@ Over all valid $(d_{\mathrm{GLV}} \ge 1, g \ge 1, B = A^2 + A + 1 \ge 7, k_0 \ge
 ## Citation
 
 ```bibtex
-@misc{chai2026secp256k1lhalf,
-  author       = {Raullen Chai},
+@misc{chaifan2026secp256k1lhalf,
+  author       = {Raullen Chai and Xinxin Fan},
   title        = {Pushing Subexponential {ECDLP} to {$c = \sqrt{6}$} on \texttt{secp256k1} --- and Why {Bitcoin} Is Still 100\% Safe},
+  note         = {MachineFi Labs},
   year         = {2026},
   month        = dec,
   howpublished = {\url{https://github.com/raullenchai/open-research/tree/main/secp256k1-lhalf}}
