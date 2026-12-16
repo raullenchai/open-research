@@ -34,33 +34,26 @@ We believe that pairing **human mathematical intuition** with **AI-assisted expl
 
 ---
 
-### 2. Quantum Cryptanalysis
+### 2. Quantum & Post-Quantum Cryptanalysis
 
 | Project | Venue / Status | Links | Key Result |
 | :--- | :--- | :--- | :--- |
-| **[Quantum Cryptanalysis of Lattice Isomorphism](quantum-lattice-isomorphism/)** | IACR ePrint (submitted) | [PDF](quantum-lattice-isomorphism/paper/main.pdf) · [Verifier](quantum-lattice-isomorphism/run_quick_verify.py) | Unified concrete quantum cryptanalysis across five LIP families via reversed-dual preconditioning (`-36` bits at $m=1024$; `39-qubit` GPU blind statevector recoveries `100%`; **0-bit** practical loss across 15 deployed PQC standards). |
+| **[Quantum Cryptanalysis of Lattice Isomorphism](quantum-lattice-isomorphism/)** | IACR ePrint (submitted) | [PDF](quantum-lattice-isomorphism/paper/main.pdf) · [Verifier](quantum-lattice-isomorphism/run_quick_verify.py) | Unified concrete quantum cryptanalysis across five lattice-isomorphism families, with 39-qubit GPU recoveries and zero practical loss on deployed PQC standards. |
+| **[Packing Stern into L2: GPU-Accelerated Primal-Shortened ISD for Binary Goppa Key Recovery](tii-mceliece-gpu/)** | [IACR ePrint 2026/2993](https://eprint.iacr.org/2026/2993) · [arXiv:2611.29958](https://arxiv.org/abs/2611.29958) | [PDF](tii-mceliece-gpu/paper/main.pdf) · [Explainer](https://raullenchai.github.io/tii-mceliece-gpu/explainer.html) · [Mirror](https://github.com/raullenchai/tii-mceliece-gpu) | L2-cached GPU Stern-style ISD solving all 5/5 TII McEliece Track-2 key-recovery challenges with 174K verified codewords. |
+| **[Breaking the Fukuoka MQ Challenge Type III Record on Commodity GPUs](mq-type3-gpu/)** | [IACR ePrint 2026/3111](https://eprint.iacr.org/2026/3111) · [Fukuoka MQ](https://www.mqchallenge.org/) | [PDF](mq-type3-gpu/paper/paper.pdf) · [Verifier](mq-type3-gpu/scripts/verify_solution.py) | Matrix-free GPU XL solver with INT8 Tensor Core Block Wiedemann recovering an independently verified 78/78 root for `challenge-3-39-0`. |
 
 ---
 
-### 3. Post-Quantum Cryptanalysis (Code-Based & Multivariate)
+### 3. Symmetric Cryptanalysis & Circuit Minimization
 
 | Project | Venue / Status | Links | Key Result |
 | :--- | :--- | :--- | :--- |
-| **[Packing Stern into L2: GPU-Accelerated Primal-Shortened ISD for High-Codimension Binary Goppa Key Recovery](tii-mceliece-gpu/)** | [IACR ePrint 2026/2993](https://eprint.iacr.org/2026/2993) · [arXiv:2611.29958](https://arxiv.org/abs/2611.29958) | [PDF](tii-mceliece-gpu/paper/main.pdf) · [Explainer](https://raullenchai.github.io/tii-mceliece-gpu/explainer.html) · [Mirror](https://github.com/raullenchai/tii-mceliece-gpu) | Cooperative L2-sized GPU Stern-style ISD solving **5/5** TII McEliece Track-2 key-recovery challenges up to $mt=153$ (`TII-245` through `TII-185`) with 174,796 verified codewords. |
-| **[Breaking the Fukuoka MQ Challenge Type III ($n=39$, $m=78$) Record on Commodity GPUs](mq-type3-gpu/)** | [IACR ePrint 2026/3111](https://eprint.iacr.org/2026/3111) · [Fukuoka MQ](https://www.mqchallenge.org/) | [PDF](mq-type3-gpu/paper/paper.pdf) · [Verifier](mq-type3-gpu/scripts/verify_solution.py) | Hybrid $k=1$ matrix-free XL ($D=7$, $N=45.38\text{M}$) with INT8 Tensor Core Block Wiedemann, recovering an independently verified **78/78** root for `challenge-3-39-0` ($\mathbb{F}_{31}$). |
+| **[Related-Key Boomerang Attacks on Full HIGHT](hight-related-key-boomerang/)** | IACR ePrint (submitted) | [PDF](hight-related-key-boomerang/paper/main.pdf) · [Verifier](hight-related-key-boomerang/run_quick_verify.py) | Full 32-round related-key boomerang attacks on HIGHT plus live 25-round dual-GPU key recovery (3/3 exact 128-bit keys). |
+| **[Algebraic SHA-256 Circuit Minimization: Carry-Save Fusion and Certified Local Bounds](crypto-circuit-minimization/)** | IACR ePrint (forthcoming) | [PDF](crypto-circuit-minimization/paper/main.pdf) · [Verifier](crypto-circuit-minimization/verify_all_records.py) | Certified SHA-256 Boolean circuits (21,776 / 22,246 AND gates) with SAT/DRAT and ROBDD equivalence proofs plus EMP protocol benchmarks. |
 
 ---
 
-### 4. Symmetric Cryptanalysis & Circuit Minimization
-
-| Project | Venue / Status | Links | Key Result |
-| :--- | :--- | :--- | :--- |
-| **[Related-Key Boomerang Attacks on Full HIGHT](hight-related-key-boomerang/)** | IACR ePrint (submitted) | [PDF](hight-related-key-boomerang/paper/main.pdf) · [Verifier](hight-related-key-boomerang/run_quick_verify.py) | Full 32-round related-key weak-key boomerang attacks ($2^{65.34}$ modeled encryptions, 5 MiB buffer) plus live 25-round dual-GPU key recovery (**3/3** exact 128-bit keys, mean **13.17 min**). |
-| **[Algebraic SHA-256 Circuit Minimization: Carry-Save Fusion and Certified Local Bounds](crypto-circuit-minimization/)** | IACR ePrint (forthcoming) | [PDF](crypto-circuit-minimization/paper/main.pdf) · [Verifier](crypto-circuit-minimization/verify_all_records.py) | Certified SHA-256 Boolean circuits (**21,776** AND Fixed-IV / **22,246** AND Variable-IV) with SAT/DRAT + C++17 ROBDD equivalence and `emp-zk` / `emp-sh2pc` protocol benchmarks (`-7.14%` GC runtime vs. Bristol). |
-
----
-
-### 5. Zero-Knowledge & Coding Theory (FRI Proximity Gaps)
+### 4. Zero-Knowledge & Coding Theory (FRI Proximity Gaps)
 
 | Project | Venue / Status | Links | Key Result |
 | :--- | :--- | :--- | :--- |
