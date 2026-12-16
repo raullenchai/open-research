@@ -1,12 +1,12 @@
 # Open Research
 
-> *Expanding the frontier of human knowledge through open, verifiable, AI-assisted research.*
+> *Expanding the frontier of human knowledge through open, verifiable, AI-accelerated research.*
 
 🌐 **Live Portal:** [`https://raullenchai.github.io/open-research/`](https://raullenchai.github.io/open-research/)
 
 Welcome to **Raullen Chai’s** personal open-research repository—built in collaboration with **Xinxin Fan**, colleagues at **MachineFi Labs**, and researchers and engineers around the world.
 
-We believe that pairing **human mathematical intuition** with **AI-assisted exploration** and **uncompromising verification** can accelerate scientific discovery in ways never before possible. Every paper, short note, and artifact in this repository is published openly with reproducible code, datasets, or offline verification scripts so that anyone—anywhere in the world—can independently audit, falsify, reproduce, and build upon our work. We share our findings in the belief that open, verifiable science makes cryptography more resilient and the world a better place.
+We believe that pairing **human mathematical intuition** with **AI-accelerated exploration** and **uncompromising verification** can accelerate scientific discovery in ways never before possible. Every paper, short note, and artifact in this repository is published openly with reproducible code, datasets, or offline verification scripts so that anyone—anywhere in the world—can independently audit, falsify, reproduce, and build upon our work. We share our findings in the belief that open, verifiable science makes cryptography more resilient and the world a better place.
 
 ---
 
