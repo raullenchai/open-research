@@ -5,28 +5,28 @@
 - **PDF Short Note (Plain-English Main Text + Technical Appendix):** [`paper/secp256k1_lhalf_short_note.pdf`](paper/secp256k1_lhalf_short_note.pdf)
 - **3-Second Offline Verifier (CPU-only, Python 3 + NumPy):** [`run_quick_verify.py`](run_quick_verify.py)
 
-![Classical ECDLP After L[1/2]: Breaking Purple (c = √6) vs. The Concrete D* Seesaw Wall](charts/secp256k1_lhalf_sqrt6_roadmap.png)
+![Classical ECDLP After L[1/2]: Pushing c = √12 → √6 vs. Why Bitcoin Remains 100% Safe](charts/secp256k1_lhalf_sqrt6_roadmap.png)
 
 ---
 
 ## The Whole Story in Plain English (3-Minute Read)
 
-### 1. What the Colored Lines Mean (Red vs. Blue)
-For 40 years, breaking an elliptic curve like Bitcoin's **`secp256k1`** without a quantum computer meant running **Pollard's $\rho$ (the Red Line)**:
+### 1. How to Read the Chart Above (Red vs. Blue vs. the $c = \sqrt{8}$ Threshold)
+For 40 years, breaking an elliptic curve like Bitcoin's **`secp256k1`** without a quantum computer meant running **Pollard's $\rho$ (the Red Line in the chart above)**:
 - On a 256-bit key, Pollard's $\rho$ takes **`~2^{126.5}`** elliptic-curve additions and **virtually zero memory** (a few kilobytes).
 - Every classical attack ever proposed on standard prime-field curves was stuck on that straight exponential line $2^{b/2}$.
 
-In December 2026, Kaiyi Zhang (`kzoacn`) proved a major theoretical surprise: a deterministic classical algorithm whose *asymptotic* curve bends subexponentially at **$L[1/2, \sqrt{12}]$ (the Blue Line, $c = \sqrt{12} \approx 3.46$)**.
+In December 2026, Kaiyi Zhang (`kzoacn`) proved a major theoretical surprise: a deterministic classical algorithm whose *asymptotic* leading curve bends subexponentially at **$L[1/2, \sqrt{12}]$ (the Blue Line, $c = \sqrt{12} \approx 3.46$)**.
 - As key sizes grow past **387 bits**, the bare Blue line bends below the Red line.
 - At Bitcoin's **256 bits**, however, the bare Blue line sits at **`2^{151.5}`** — still 25 bits *slower* than Pollard's $\rho$, even before counting hidden overhead.
+- To make the bare subexponential leading term drop below Pollard's $\rho$ at 256 bits, one would need to push the constant $c$ down to at least **$\sqrt{8} \approx 2.83$ (the dashed Purple benchmark line on the chart, `2^{123.7}` at 256 bits)**.
 
 ---
 
-### 2. Our Positive Breakthrough: Smashing Past the Purple Line to $c = \sqrt{6}$ (the Bright Green Line)
-The immediate question across the cryptography community was:
-> *"Can the constant $c = \sqrt{12} \approx 3.46$ be pushed below the **Purple Line ($c = \sqrt{8} \approx 2.83$)** so that the bare subexponential curve drops below Pollard's $\rho$ at 256 bits?"*
+### 2. Our Positive Breakthrough: Pushing $c$ from $\sqrt{12}$ Down to $\sqrt{6}$ (the Bright Green Line)
+The immediate open question after Zhang's preprint was whether $c = \sqrt{12} \approx 3.46$ could be pushed below that $\sqrt{8} \approx 2.83$ crossover threshold at 256 bits.
 
-**Yes — we proved that on `secp256k1` (and every fixed-CM prime-field curve), you can push $c$ all the way down to $\sqrt{6} \approx 2.45$ (the Bright Green Line):**
+**Yes — we proved that on `secp256k1` (and every fixed-CM prime-field curve), you can push $c$ all the way down to $\sqrt{6} \approx 2.45$ (the Bright Green Line on the chart):**
 
 1. **Why naive symmetry fails inside Zhang's paper**: Bitcoin's curve $y^2 = x^3 + 7$ has a fast built-in 6-fold symmetry that splits any 256-bit scalar multiplication into two half-size **128-bit** coordinates. Zhang's algorithm deforms the curve into a singular curve whose generic family loses that symmetry completely.
 2. **How we bypassed it**: Instead of pushing the symmetry onto the singular curve, we proved an exact covariance law that combines **two half-height elliptic-net gates on the original smooth curve first**, using the curve's point-count trace to split the group action into two 128-bit halves deterministically (with zero integer factoring).
