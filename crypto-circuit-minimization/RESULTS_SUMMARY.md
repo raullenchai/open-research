@@ -166,7 +166,7 @@ These statuses are bound to decompressed netlist hashes. The lightweight audit d
 
 The smallest certified fixed-IV total-gate artifact now has 111,208 gates. The 111,216-gate variant remains `INCOMPLETE` at `y133`; the archived Sklansky certificates also remain incomplete. Four packaged negative controls have verified full-circuit counterexamples.
 
-See [paper/main.pdf](paper/main.pdf), [build commands](paper/BUILD.txt), and [evidence](paper/evidence.json).
+See [paper/main.pdf](paper/main.pdf) and [evidence](paper/evidence.json).
 
 All **11/11 certified large circuits** have 100% DRAT-checked UNSAT batches and zero rejected cuts. Nine retained v5 certificates explicitly record independent replay with checker `64e1acf8f3112adb1112f2e237e7b7fc6ed92659862e8b8bc15fa543e3cdd953`, retained as `src/formal_equiv_cec_v5.py`.
 

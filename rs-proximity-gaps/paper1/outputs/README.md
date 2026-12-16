@@ -9,7 +9,7 @@ Topics:
 
 | Directory | Mapped scripts | Paper claim verified |
 |---|---|---|
-| [`ca-bound/`](ca-bound) | `scripts/ca-bound/audit_*.py`, `scripts/ca-bound/ca_*.py` | Theorems on half- and equal-threshold CA |
+| `ca-bound/` *(generated on demand)* | `scripts/ca-bound/audit_*.py`, `scripts/ca-bound/ca_*.py` | Theorems on half- and equal-threshold CA |
 | [`cs-construction/`](cs-construction) | `scripts/cs-construction/cs_sweep_fast.py` | Crites–Stewart construction sweep |
 | [`fri-coupling/`](fri-coupling) | `scripts/fri-coupling/audit_fri_coupling.py` | Lemma fri-coupling |
 | [`list-size/`](list-size) | `scripts/list-size/M_errorpattern.py`, `scripts/list-size/large_n_verify.py` | Worst-case M_max growth (intermediate zone) |

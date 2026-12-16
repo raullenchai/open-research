@@ -4,13 +4,13 @@
   "files": [
     {
       "path": "README.md",
-      "bytes": 14172,
-      "sha256": "6a06e9bcb878875af8cedf1fa8ad9ba07aeb8616c6086a7fa2fcf1f5852b78ff"
+      "bytes": 14258,
+      "sha256": "bf5d8fd1e5815b3f371ff543d48a24ec75ef9cccc127952c688392c4041a2a5c"
     },
     {
       "path": "RESULTS_SUMMARY.md",
-      "bytes": 17283,
-      "sha256": "77af7221dea343d05cbf5c5335508145817c7a980efe74ced159b121c48676e8"
+      "bytes": 17247,
+      "sha256": "281951131e2f3bc9c7e7f4b59ddd92c9fb7c1d06e9b1dd2e6f1a00ed1aef9e94"
     },
     {
       "path": "SOTA_BENCHMARK.md",
@@ -438,11 +438,6 @@
       "sha256": "3a0d8a3471fb982674c375513b8573299bf25e4f78cf3c6c3ccb05d70494dd19"
     },
     {
-      "path": "paper/BUILD.txt",
-      "bytes": 5675,
-      "sha256": "4eb7addd27b34d10fdcdf3dbe1fa4b5a427d08fe517e575d9fe1520c90b25af2"
-    },
-    {
       "path": "paper/ablation.json",
       "bytes": 73888,
       "sha256": "b2c057456997d7a3c332fe906e50c626822c733c0d1d8c9b7e58b3b3447f2dc5"
@@ -501,21 +496,6 @@
       "path": "paper/main.pdf",
       "bytes": 181649,
       "sha256": "e7f78ad8ceea8b13132c89d98963ef75c33f1bf4790c0c08274512fa742e297a"
-    },
-    {
-      "path": "paper/main.tex",
-      "bytes": 63424,
-      "sha256": "21197ad01bb62bc81f38499d3ec6511a9b59f2ca58cdc4a40de1c2209365660c"
-    },
-    {
-      "path": "paper/metrics.tex",
-      "bytes": 35053,
-      "sha256": "1c878b6879fe894ae4b9c78a7f8869b686030f2aeac724e7108f89b2db3a7e35"
-    },
-    {
-      "path": "paper/refs.bib",
-      "bytes": 10368,
-      "sha256": "7d94508c911c3383bc0618faf2767678d4e8f760d84a82e06922d78be082a9d2"
     },
     {
       "path": "paper/round_analysis.csv",
@@ -740,7 +720,7 @@
     {
       "path": "reports/master_verification.json",
       "bytes": 42331,
-      "sha256": "82df83b6d062c04d61218e3386d0142149f657b5a71a35b7c78bf58778c50711"
+      "sha256": "fd64c1a2880bde558398466112d2560c4dd40d17423bb3b224bf5acb1809fee9"
     },
     {
       "path": "reports/mockturtle_xag_benchmark.json",
@@ -896,111 +876,6 @@
       "path": "reports/zk_gc_benchmark.json",
       "bytes": 208109,
       "sha256": "90c13fc86d9eb8a4c17cb85d4c5c17e2cf227c7f90e6806154c2f977969171ba"
-    },
-    {
-      "path": "reviews/astra_advisory_r2.md",
-      "bytes": 3634,
-      "sha256": "c1c53999b4e60fd1b6c45f0581def7cfd1f09f7ac6b5978b89ba7e5fdcb21d90"
-    },
-    {
-      "path": "reviews/astra_cic_r1.md",
-      "bytes": 10377,
-      "sha256": "3864794639dc56368557ecfab2aabbe07af026b49c2b0ac5aa29284d09a26930"
-    },
-    {
-      "path": "reviews/astra_cic_r2.md",
-      "bytes": 8028,
-      "sha256": "1e29d3910837ffa6a3be5c4a0b364c89bd9233c192792d404a4e90f8a87cdd28"
-    },
-    {
-      "path": "reviews/astra_cic_r3.md",
-      "bytes": 2163,
-      "sha256": "06c2f4d1819697e1cf8f510eb4473e29571d31862ca72428900b8e3988145a91"
-    },
-    {
-      "path": "reviews/astra_paper_r1.md",
-      "bytes": 4406,
-      "sha256": "986c17cf1502bbdd7f2eff559ae7a41ad8980f697c539a2d4c59454c080d48bb"
-    },
-    {
-      "path": "reviews/astra_paper_r2.md",
-      "bytes": 5339,
-      "sha256": "62d7b8e5003c225776115b796b700d24ddfd41fb8f718d064fadda434e625c32"
-    },
-    {
-      "path": "reviews/astra_paper_r3.md",
-      "bytes": 3713,
-      "sha256": "ad65284e70cce4292d290ee85cb5c206bf74bf6c738548599cb454848a6fd907"
-    },
-    {
-      "path": "reviews/astra_paper_r4.md",
-      "bytes": 3616,
-      "sha256": "ba25d1a76c0463d41972be543ec2d1088abf8067aa9624f681b1461c45a01090"
-    },
-    {
-      "path": "reviews/astra_paper_r5.md",
-      "bytes": 4623,
-      "sha256": "7ed358480137c7aa3a46b2b2f0d30eafba18d2ed74afdc972507216853880a8a"
-    },
-    {
-      "path": "reviews/astra_paper_r6.md",
-      "bytes": 3069,
-      "sha256": "a82146390ff6d5a87f9dd948f6f81bf093e8332d085df91530e73dcd51205861"
-    },
-    {
-      "path": "reviews/astra_review_r1.md",
-      "bytes": 38963,
-      "sha256": "88ab013152528b10ca1d65a0048b17b011b134df38921ed5f046935d6d95ddc7"
-    },
-    {
-      "path": "reviews/fable_advisory_r2.md",
-      "bytes": 3352,
-      "sha256": "6607bcbe9df39e10d85726862606e1a94d7bfe242407f51b85b55c6ea99069b7"
-    },
-    {
-      "path": "reviews/fable_cic_r2.md",
-      "bytes": 6158,
-      "sha256": "9abcf018e43ac58b065cb4af6e63a9a657c5559a4047a2046ce4a80a3e6a30ed"
-    },
-    {
-      "path": "reviews/fable_cic_r3.md",
-      "bytes": 3354,
-      "sha256": "c5716103f0f26c1dd6884306ce130140a96502682b52804e668befc0e3d4baa4"
-    },
-    {
-      "path": "reviews/fable_paper_r1.md",
-      "bytes": 4207,
-      "sha256": "2b15a4ea61043bc985d89aa35ef79c6d045bdb984874e0b0242671751ed5075a"
-    },
-    {
-      "path": "reviews/fable_paper_r2.md",
-      "bytes": 6628,
-      "sha256": "7629a0ad0712466693ed91d276b6b8165c036c01a3ce4ed6720d6dff1422b7ca"
-    },
-    {
-      "path": "reviews/fable_paper_r3.md",
-      "bytes": 4450,
-      "sha256": "3290bb85083d9106c760d9584752298265ea0a692ea8b374554859b4386d9626"
-    },
-    {
-      "path": "reviews/fable_paper_r4.md",
-      "bytes": 4262,
-      "sha256": "a84968c9af7fe6829c9d201c50c3b848dd1a4190d1d8723262eda272f8996eb3"
-    },
-    {
-      "path": "reviews/fable_paper_r5.md",
-      "bytes": 5604,
-      "sha256": "aeec1afc7d98d2de64a67a058a928327dfde242229469edc337eb848c36ac780"
-    },
-    {
-      "path": "reviews/fable_paper_r6.md",
-      "bytes": 6743,
-      "sha256": "5db4f2d2765ec7a6e68893641cdadb67b4b20e4b3789b9277c3e9b0daed3ce69"
-    },
-    {
-      "path": "reviews/fable_review_r1.md",
-      "bytes": 28904,
-      "sha256": "6259b6e37dc192da7f8e0cd42208c254fb189a548f1850ab6e9a05342977dddf"
     },
     {
       "path": "src/aes_invsbox_2040.py",

@@ -1,6 +1,6 @@
 # Quantum Cryptanalysis of Lattice Isomorphism
 
-**Authors:** Raullen Chai and Xinxin Fan (MachineFi Labs)  
+**Authors:** Raullen Chai and Xinxin Fan (MachineFi Labs) · [← Open Research Index](../README.md)  
 **Manuscript:** [`paper/main.pdf`](paper/main.pdf)
 
 Self-contained publication package, live empirical benchmarks, blind public-$Q$-only quantum statevector simulations, and 44-significant-digit outward-rounded interval certificates for **"Quantum Cryptanalysis of Lattice Isomorphism."**

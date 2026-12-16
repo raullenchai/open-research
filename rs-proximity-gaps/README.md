@@ -1,5 +1,7 @@
 # Reed--Solomon Proximity Gaps — Companion Repository
 
+**Authors:** Raullen Chai and Xinxin Fan (IoTeX Network / MachineFi Labs) · [← Open Research Index](../README.md)
+
 Manuscripts, Lean 4 formalization, and Python verification scripts for two
 papers by Raullen Chai and Xinxin Fan (IoTeX Network):
 

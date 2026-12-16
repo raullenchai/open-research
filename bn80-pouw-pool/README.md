@@ -1,5 +1,7 @@
 # BN-STNFS PoUW Pool: Real-Sieved Special48 STNFS on BN-80, BN-96 and BN-128
 
+**Authors:** Raullen Chai and Xinxin Fan (MachineFi Labs) · **Downstream Filtering & LA:** [`../bn80-filtering-poc/`](../bn80-filtering-poc/) · [← Open Research Index](../README.md)
+
 A zero-trust, multi-contributor **proof-of-useful-work (PoUW) relation pool** for the sieving stage of the
 **Special Tower Number Field Sieve (STNFS)** against pairing-friendly Barreto–Naehrig (BN) curves with embedding degree $k = 12$.
 Contributors donate GPU time; the coordinator hands out disjoint special-$q$ ranges, **re-verifies every submitted relation with exact
