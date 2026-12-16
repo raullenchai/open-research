@@ -1,6 +1,6 @@
 # MNT6-124 Precomputed Virtual Log Table (24.62M Ideals, 744-bit $\mathbb{F}_{p^6}^\times$)
 
-**Authors:** Raullen Chai and Xinxin Fan (MachineFi Labs) · [← Open Research Index](../README.md)
+**Authors:** Raullen Chai and Xinxin Fan · [← Open Research Index](../README.md)
 
 Publicly released precomputed discrete logarithm table (**24,623,467** $C_6$-orbit prime ideal virtual logs + 3 Schirokauer map constants + permanent base-point log $\text{vlog}(g_T)$) for the **MNT6-124** pairing-friendly elliptic curve ($p$ = 124-bit prime, $N$ = 124-bit prime subgroup order, embedding degree $k = 6$, target field $\mathbb{F}_{p^6}^\times$ of **744 bits**, ~**$2^{54}$** exTNFS complexity).
 

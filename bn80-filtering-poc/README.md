@@ -1,6 +1,6 @@
 # $C_{12}$-Folded STNFS & $\mathbb{Z}[\zeta_{12}]$ UP-SGE Verification PoC
 
-**Authors:** Raullen Chai and Xinxin Fan (MachineFi Labs) · **Upstream GPU Sieving Pool:** [`../bn80-pouw-pool/`](../bn80-pouw-pool/) · [← Open Research Index](../README.md)
+**Authors:** Raullen Chai and Xinxin Fan · **Upstream GPU Sieving Pool:** [`../bn80-pouw-pool/`](../bn80-pouw-pool/) · [← Open Research Index](../README.md)
 
 A self-contained, **zero-dependency C++17 + Python 3** proof-of-concept verifying the core **cyclotomic unit-pivot filtering assumption** behind our $K_{6,35}^+$ coupled CM tower STNFS cryptanalysis of pairing-friendly BN curves ($k=12$):
 

@@ -5,9 +5,7 @@ type: software
 authors:
   - family-names: Chai
     given-names: Raullen
-    affiliation: MachineFi Labs
   - family-names: Fan
     given-names: Xinxin
-    affiliation: MachineFi Labs
 repository-code: "https://github.com/raullenchai/open-research"
 license: Apache-2.0

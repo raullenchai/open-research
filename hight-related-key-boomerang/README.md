@@ -1,6 +1,6 @@
 # Related-Key Boomerang Attacks on Full HIGHT
 
-**Authors:** Raullen Chai and Xinxin Fan (MachineFi Labs) · [← Open Research Index](../README.md)
+**Authors:** Raullen Chai and Xinxin Fan · [← Open Research Index](../README.md)
 
 [IACR ePrint 2026/3341](https://eprint.iacr.org/2026/3341) · [Paper (PDF)](paper/main.pdf) · [Offline verifier](run_quick_verify.py)
 

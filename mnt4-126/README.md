@@ -1,6 +1,6 @@
 # Breaking MNT4-126 on Commodity GPUs via $C_4$-Folded STNFS
 
-**Authors:** Raullen Chai and Xinxin Fan (MachineFi Labs) · [← Open Research Index](../README.md)
+**Authors:** Raullen Chai and Xinxin Fan · [← Open Research Index](../README.md)
 
 Complete, reproducible GPU implementation and precomputed discrete logarithm table for the **MNT4-126** pairing-friendly elliptic curve ($p$ = 126-bit prime, $r$ = 126-bit prime subgroup order, embedding degree $k = 4$, target field $\mathbb{F}_{p^4}^\times$ of **503 bits**).
 

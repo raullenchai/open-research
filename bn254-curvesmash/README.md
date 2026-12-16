@@ -1,6 +1,6 @@
 # BN254 on CurveSmash: Machine-Checked #1 Submissions (`74.74` / `74.75` Bits)
 
-**Authors:** Raullen Chai and Xinxin Fan (MachineFi Labs) · [← Open Research Index](../README.md)
+**Authors:** Raullen Chai and Xinxin Fan · [← Open Research Index](../README.md)
 
 Self-contained source packages, scalar ARMv8.7-A `+ls64` assembly kernels, machine-checked ledgers, and pure-stdlib offline verifiers for our two **#1** BN254 submissions on the public [CurveSmash](https://www.yukon.org/curvesmash) (`Layr-Labs/curvesma.sh`) cryptanalysis benchmark:
 

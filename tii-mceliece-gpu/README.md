@@ -1,10 +1,10 @@
 # Packing Stern into L2: GPU-Accelerated Primal-Shortened ISD for High-Codimension Binary Goppa Key Recovery
 
-**Authors:** Raullen Chai and Xinxin Fan (MachineFi Labs) · [← Open Research Index](../README.md)
+**Authors:** Raullen Chai and Xinxin Fan · [← Open Research Index](../README.md)
 
 **[IACR ePrint 2026/2993](https://eprint.iacr.org/2026/2993)** · **[Interactive Visual Explainer](https://raullenchai.github.io/tii-mceliece-gpu/explainer.html)** · **[Manuscript PDF](paper/main.pdf)** · **[Run Manifest](codewords/RUN_MANIFEST.md)**
 
-Accompanying artifact repository for **Raullen Chai & Xinxin Fan** (MachineFi Labs), *"Packing Stern into L2: GPU-Accelerated Primal-Shortened ISD for High-Codimension Binary Goppa Key Recovery"* (`paper/main.pdf`).
+Accompanying artifact repository for **Raullen Chai & Xinxin Fan**, *"Packing Stern into L2: GPU-Accelerated Primal-Shortened ISD for High-Codimension Binary Goppa Key Recovery"* (`paper/main.pdf`).
 
 This repository contains our CUDA-accelerated **L2-Sized Cooperative Stern-Style ISD** samplers (`src/minwords_gpu_v4.cu` for lossless $mt \le 145$ and `src/minwords_gpu_v5.cu` for truncated 16B range pre-filtering up to $mt \le 192$), baseline evolution (`src/baselines/`), manuscript (`paper/main.pdf`), all **174,796** verified harvested codewords (`codewords/`), zero-dependency verifier (`src/verify_witnesses.py`), and five verified equivalent private-key witnesses (`witnesses/`) for Track 2 of the **TII McEliece Key Recovery Challenges**.
 

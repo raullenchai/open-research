@@ -1,6 +1,6 @@
 # Cryptographic Circuit Minimization
 
-**Authors:** Raullen Chai and Xinxin Fan (MachineFi Labs) · **Manuscript:** [`paper/main.pdf`](paper/main.pdf) · [← Open Research Index](../README.md)
+**Authors:** Raullen Chai and Xinxin Fan · **Manuscript:** [`paper/main.pdf`](paper/main.pdf) · [← Open Research Index](../README.md)
 
 The v7.3 flagship SHA-256 records are **21,776 AND / 111,208 G / 94 NOT / AD 1,604 / GD 5,104** (fixed IV) and **22,246 AND / 114,376 G / 77 NOT / AD 1,607 / GD 5,165** (variable IV). Both are `UNIVERSALLY_EQUIVALENT`, with two-machine hybrid SAT/DRAT certification and independent C++17 ROBDD cross-verification on Apple M3 Ultra and Apple M4 Pro. Pure Tseitin SAT plus DRAT establishes 85.21%–85.29% of Fixed-IV and 85.84% of Variable-IV obligations; the remainder uses ROBDD assistance. See [proof provenance](reports/proof_provenance.json) for the machine-specific partitions.
 
