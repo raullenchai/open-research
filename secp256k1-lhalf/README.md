@@ -11,11 +11,11 @@
 
 ## The Whole Story in Plain English (3-Minute Read)
 
-### 1. Red Pill vs. Blue Pill (Inverted): How to Read the Chart Above
-In *The Matrix*, taking the **Blue Pill** lets you go back to bed and sleep peacefully, while the **Red Pill** sends you tumbling down the rabbit hole. The chart above **flips Morpheus's script** across elliptic-curve key sizes $b \in [120, 560]$ bits (plotting each algorithm's *bare* leading term with hidden overhead $D_* = 1$):
+### 1. Red Pill vs. Blue Pill: How to Read the Chart Above
+In *The Matrix*, the **Red Pill** wakes you up to hard reality while the **Blue Pill** leaves you inside a seductive illusion. The chart above stages that exact duel across elliptic-curve key sizes $b \in [120, 560]$ bits (plotting each algorithm's *bare* leading term with hidden overhead $D_* = 1$):
 
-- **Red Line (Sleep Peacefully — Pollard's $\rho$ Reality):** Today's cold, hard classical SOTA. On a 256-bit `secp256k1` key, Pollard's $\rho$ takes **`~2^{126.5}`** elliptic-curve additions and **virtually zero memory** (a few kilobytes). Unbroken for 40 years; Bitcoin sleeps soundly.
-- **Blue Line (The Subexponential Rabbit Hole — Zhang's $L[1/2, \sqrt{12}]$, $c \approx 3.46$):** Kaiyi Zhang's (`kzoacn`, Dec 2026) deterministic subexponential breakthrough sparking headlines. From afar it bends below the Red Line past **387 bits** — yet at Bitcoin's **256 bits**, even its *bare* leading term sits at **`2^{151.5}`** (25 bits *slower* than Red), and its true runtime is **`~2^{7,971}`** operations.
+- **Red Line (The Red Pill of Reality — Pollard's $\rho$):** Today's cold, hard physical reality. On a 256-bit `secp256k1` key, Pollard's $\rho$ takes **`~2^{126.5}`** elliptic-curve additions and **virtually zero memory** (a few kilobytes). Unbroken for 40 years; Bitcoin remains completely safe.
+- **Blue Line (The Blue Pill of Asymptotic Illusion — Zhang's $L[1/2, \sqrt{12}]$, $c \approx 3.46$):** Looking only at Zhang's (`kzoacn`, Dec 2026) bare asymptotic curve creates the illusion that classical ECC is about to fall: past **387 bits** it bends below the Red Line. Yet at Bitcoin's **256 bits**, even its *bare* leading term sits at **`2^{151.5}`** (25 bits *slower* than Red) — and its hidden overhead $D_*$ inflates true runtime to **`~2^{7,971}`** operations.
 - **Purple Dashed Line ($c = \sqrt{8} \approx 2.83$):** The 256-bit crossover benchmark (`2^{123.7}` at 256 bits) showing how far $c$ must drop before a bare $L[1/2, c]$ curve even dips below the Red Line at 256 bits.
 
 ---
