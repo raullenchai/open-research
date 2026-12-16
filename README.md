@@ -8,7 +8,7 @@ This is **Raullen Chai’s** personal open-research repository, developed in col
 
 We believe that pairing **human mathematical intuition** with **AI-accelerated exploration** and **uncompromising verification** can accelerate scientific discovery in ways never before possible. Every paper, short note, and artifact in this repository is published openly with reproducible code, datasets, or offline verification scripts so that anyone—anywhere in the world—can independently audit, falsify, reproduce, and build upon our work. We share our findings in the belief that open, verifiable science makes cryptography more resilient and the world a better place.
 
-Interested in any of these research directions or papers? Feel free to DM me on X ([**@Raullen**](https://x.com/Raullen))—always excited to exchange ideas, collaborate, and push toward stronger papers and breakthroughs together.
+Interested in any of these research directions or papers? Feel free to DM me on X ([**@Raullen**](https://x.com/Raullen))—always excited to exchange ideas, collaborate, and push toward stronger papers and breakthroughs together. For my previous publications, see [**Google Scholar**](https://scholar.google.com/citations?user=x9JirvIAAAAJ&hl=en).
 
 ---
 
