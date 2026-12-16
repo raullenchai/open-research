@@ -1,346 +1,217 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Open Research — Raullen Chai &amp; Collaborators</title>
-  <meta name="description" content="Raullen Chai's personal &amp; collaborative open-research portal: open, verifiable, AI-assisted research in cryptography, cryptanalysis, quantum algorithms, and coding theory." />
+  <meta name="description" content="Personal and collaborative open-research repository of Raullen Chai and collaborators: papers, short notes, and offline-verifiable artifacts in cryptography, cryptanalysis, quantum algorithms, and coding theory." />
   <meta property="og:title" content="Open Research — Raullen Chai &amp; Collaborators" />
-  <meta property="og:description" content="Expanding the frontier of human knowledge through open, verifiable, AI-assisted research. 14 papers, short notes, and offline-verifiable artifacts." />
+  <meta property="og:description" content="Expanding human knowledge through open, verifiable, AI-assisted research. 13 papers, short notes, and reproducible artifacts." />
   <meta property="og:image" content="https://raullenchai.github.io/open-research/secp256k1-lhalf/charts/secp256k1_lhalf_sqrt6_roadmap.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <style>
     :root {
-      --bg: #070b14;
-      --bg-grad-1: rgba(56, 189, 248, 0.11);
-      --bg-grad-2: rgba(139, 92, 246, 0.10);
-      --bg-grad-3: rgba(16, 185, 129, 0.07);
-      --surface: #0e1526;
-      --surface-hover: #141e35;
-      --surface-elev: #111a2e;
-      --border: rgba(148, 163, 184, 0.16);
-      --border-strong: rgba(148, 163, 184, 0.30);
-      --text: #e6edf7;
-      --text-strong: #ffffff;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-soft: rgba(56, 189, 248, 0.12);
-      --green: #34d399;
-      --green-soft: rgba(52, 211, 153, 0.12);
-      --purple: #a78bfa;
-      --purple-soft: rgba(167, 139, 250, 0.12);
-      --amber: #fbbf24;
-      --amber-soft: rgba(251, 191, 36, 0.12);
-      --rose: #fb7185;
-      --rose-soft: rgba(251, 113, 133, 0.12);
-      --shadow: 0 18px 46px rgba(0, 0, 0, 0.38);
-      --code-bg: rgba(15, 23, 42, 0.85);
-    }
-
-    [data-theme="light"] {
-      --bg: #f8fafc;
-      --bg-grad-1: rgba(14, 165, 233, 0.08);
-      --bg-grad-2: rgba(139, 92, 246, 0.07);
-      --bg-grad-3: rgba(16, 185, 129, 0.06);
-      --surface: #ffffff;
-      --surface-hover: #f8fafc;
-      --surface-elev: #ffffff;
-      --border: rgba(15, 23, 42, 0.11);
-      --border-strong: rgba(15, 23, 42, 0.22);
-      --text: #1e293b;
-      --text-strong: #0f172a;
-      --muted: #475569;
-      --accent: #0284c7;
-      --accent-soft: rgba(2, 132, 199, 0.09);
-      --green: #059669;
-      --green-soft: rgba(5, 150, 105, 0.09);
-      --purple: #7c3aed;
-      --purple-soft: rgba(124, 58, 237, 0.09);
-      --amber: #b45309;
-      --amber-soft: rgba(217, 119, 6, 0.10);
-      --rose: #e11d48;
-      --rose-soft: rgba(225, 29, 72, 0.09);
-      --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
-      --code-bg: #f1f5f9;
+      --bg: #fcfcfa;
+      --paper: #ffffff;
+      --ink: #18181b;
+      --ink-secondary: #3f3f46;
+      --muted: #64748b;
+      --rule: #e4e4e7;
+      --rule-strong: #d4d4d8;
+      --accent: #1e3a8a;
+      --accent-hover: #1d4ed8;
+      --accent-tint: #eff6ff;
+      --tag-bg: #f4f4f5;
+      --tag-border: #e4e4e7;
+      --record-bg: #fefce8;
+      --record-border: #fde68a;
+      --record-ink: #854d0e;
+      --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background:
-        radial-gradient(circle at 12% 6%, var(--bg-grad-1), transparent 36%),
-        radial-gradient(circle at 88% 12%, var(--bg-grad-2), transparent 38%),
-        radial-gradient(circle at 50% 92%, var(--bg-grad-3), transparent 42%),
-        var(--bg);
-      color: var(--text);
-      line-height: 1.65;
-      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 15.5px;
+      line-height: 1.68;
       -webkit-font-smoothing: antialiased;
     }
 
-    a { color: var(--accent); text-decoration: none; }
-    a:hover { text-decoration: underline; }
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    a:hover {
+      color: var(--accent-hover);
+      text-decoration: underline;
+    }
+
     code {
-      font-family: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
-      font-size: 0.88em;
-      background: var(--code-bg);
-      padding: 2px 6px;
-      border-radius: 5px;
-      border: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 0.87em;
+      background: var(--tag-bg);
+      padding: 1px 5px;
+      border-radius: 3px;
+      color: var(--ink);
     }
 
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      background: color-mix(in srgb, var(--bg) 82%, transparent);
-      border-bottom: 1px solid var(--border);
-    }
-    .topbar-inner {
-      max-width: 1140px;
+    .page {
+      max-width: 920px;
       margin: 0 auto;
-      padding: 13px 22px;
+      padding: 44px 24px 88px;
+    }
+
+    /* Masthead */
+    .masthead {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 16px;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 800;
-      font-size: 15px;
-      letter-spacing: -0.01em;
-      color: var(--text-strong);
-      text-decoration: none;
-    }
-    .brand:hover { text-decoration: none; }
-    .brand-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 999px;
-      background: linear-gradient(135deg, var(--accent), var(--green));
-      box-shadow: 0 0 12px var(--accent);
-    }
-    .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
+      align-items: baseline;
       flex-wrap: wrap;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 2px solid var(--ink);
+      margin-bottom: 34px;
     }
-    .nav-link {
-      font-size: 13.5px;
-      font-weight: 600;
+    .site-title {
+      font-family: var(--serif);
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+    .site-subtitle {
+      font-size: 14px;
       color: var(--muted);
-      padding: 6px 11px;
-      border-radius: 8px;
-      transition: color 0.15s, background 0.15s;
+      margin-top: 4px;
     }
-    .nav-link:hover {
-      color: var(--text-strong);
-      background: var(--accent-soft);
-      text-decoration: none;
+    .topnav {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      font-size: 14px;
+      font-weight: 500;
     }
-    .theme-btn {
-      cursor: pointer;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      border-radius: 9px;
-      padding: 6px 11px;
-      font-size: 13px;
+    .topnav a {
+      color: var(--ink-secondary);
+    }
+    .topnav a:hover {
+      color: var(--accent);
+    }
+
+    /* Mission / Abstract */
+    .intro {
+      margin-bottom: 34px;
+    }
+    .epigraph {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 18px;
+      color: var(--ink);
+      border-left: 3px solid var(--accent);
+      padding-left: 16px;
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+    .intro p {
+      color: var(--ink-secondary);
+      margin-bottom: 12px;
+      max-width: 820px;
+    }
+    .summary-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 22px;
+      margin-top: 18px;
+      padding: 12px 16px;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+    }
+    .summary-strip strong {
+      color: var(--ink);
       font-weight: 600;
-      transition: border-color 0.15s, transform 0.15s;
-    }
-    .theme-btn:hover { border-color: var(--accent); }
-
-    .container {
-      max-width: 1140px;
-      margin: 0 auto;
-      padding: 36px 22px 84px;
     }
 
-    /* Hero */
-    .hero {
-      background: linear-gradient(155deg, color-mix(in srgb, var(--surface-elev) 96%, transparent), color-mix(in srgb, var(--surface) 88%, transparent));
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 42px 38px 36px;
-      box-shadow: var(--shadow);
-      margin-bottom: 26px;
-      position: relative;
-      overflow: hidden;
+    /* Latest Highlight */
+    .highlight {
+      background: var(--paper);
+      border: 1px solid var(--rule-strong);
+      border-radius: 6px;
+      padding: 24px 26px;
+      margin-bottom: 40px;
     }
-    .hero-eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 12px;
+    .highlight-label {
+      font-size: 11.5px;
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: var(--green);
-      background: var(--green-soft);
-      border: 1px solid color-mix(in srgb, var(--green) 35%, transparent);
-      padding: 5px 13px;
-      border-radius: 999px;
-      margin-bottom: 18px;
-    }
-    .hero h1 {
-      font-size: clamp(28px, 4.2vw, 44px);
-      font-weight: 850;
-      line-height: 1.15;
-      letter-spacing: -0.025em;
-      color: var(--text-strong);
-      margin-bottom: 16px;
-      max-width: 880px;
-    }
-    .hero h1 span {
-      background: linear-gradient(92deg, var(--accent), var(--purple), var(--green));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .hero-lead {
-      font-size: 16.5px;
-      color: var(--text);
-      max-width: 840px;
-      margin-bottom: 14px;
-    }
-    .hero-sub {
-      font-size: 14.8px;
-      color: var(--muted);
-      max-width: 840px;
-      margin-bottom: 24px;
-    }
-    .hero-cta-row {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 13.5px;
-      font-weight: 700;
-      padding: 9px 16px;
-      border-radius: 10px;
-      border: 1px solid var(--border-strong);
-      background: var(--surface);
-      color: var(--text-strong);
-      transition: all 0.16s ease;
-      text-decoration: none;
-    }
-    .btn:hover {
-      border-color: var(--accent);
       color: var(--accent);
-      text-decoration: none;
-      transform: translateY(-1px);
+      margin-bottom: 8px;
     }
-    .btn-primary {
-      background: linear-gradient(135deg, #0284c7, #2563eb);
-      border-color: transparent;
-      color: #ffffff;
-    }
-    .btn-primary:hover {
-      color: #ffffff;
-      filter: brightness(1.08);
-    }
-
-    /* KPIs */
-    .kpi-grid {
+    .highlight-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
-      margin-bottom: 30px;
-    }
-    @media (max-width: 820px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 480px) { .kpi-grid { grid-template-columns: 1fr; } }
-    .kpi {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px 20px;
-      box-shadow: var(--shadow);
-    }
-    .kpi-label {
-      font-size: 11.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.07em;
-      color: var(--muted);
-    }
-    .kpi-val {
-      font-size: 30px;
-      font-weight: 850;
-      letter-spacing: -0.02em;
-      margin: 4px 0 3px;
-      color: var(--text-strong);
-    }
-    .kpi-val.accent { color: var(--accent); }
-    .kpi-val.green { color: var(--green); }
-    .kpi-val.amber { color: var(--amber); }
-    .kpi-val.purple { color: var(--purple); }
-    .kpi-desc { font-size: 12.5px; color: var(--muted); }
-
-    /* Featured Spotlight */
-    .spotlight {
-      display: grid;
-      grid-template-columns: 1.08fr 1.12fr;
+      grid-template-columns: 1.25fr 1fr;
       gap: 24px;
       align-items: center;
-      background: var(--surface);
-      border: 1px solid color-mix(in srgb, var(--green) 36%, var(--border));
-      border-radius: 20px;
-      padding: 26px 28px;
-      margin-bottom: 36px;
-      box-shadow: var(--shadow);
     }
-    @media (max-width: 900px) {
-      .spotlight { grid-template-columns: 1fr; padding: 22px; }
-      .hero { padding: 28px 22px; }
+    @media (max-width: 760px) {
+      .highlight-grid { grid-template-columns: 1fr; }
+      .page { padding: 28px 18px 64px; }
     }
-    .spotlight-tag {
-      display: inline-block;
-      font-size: 11.5px;
-      font-weight: 750;
-      text-transform: uppercase;
-      letter-spacing: 0.07em;
-      color: var(--green);
-      background: var(--green-soft);
-      border: 1px solid color-mix(in srgb, var(--green) 35%, transparent);
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin-bottom: 12px;
+    .highlight h2 {
+      font-family: var(--serif);
+      font-size: 21px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+      margin-bottom: 8px;
     }
-    .spotlight h2 {
-      font-size: 22px;
-      font-weight: 800;
-      line-height: 1.25;
-      color: var(--text-strong);
+    .highlight-authors {
+      font-size: 13.5px;
+      color: var(--muted);
       margin-bottom: 10px;
     }
-    .spotlight p {
+    .highlight p {
       font-size: 14.3px;
-      color: var(--muted);
+      color: var(--ink-secondary);
       margin-bottom: 14px;
+      line-height: 1.62;
     }
-    .spotlight-img-wrap {
-      border-radius: 14px;
+    .figure-frame {
+      display: block;
+      border: 1px solid var(--rule-strong);
+      border-radius: 4px;
       overflow: hidden;
-      border: 1px solid var(--border-strong);
       background: #0b101b;
     }
-    .spotlight-img-wrap img {
+    .figure-frame img {
       display: block;
       width: 100%;
       height: auto;
+    }
+    .figure-caption {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+      text-align: center;
+    }
+
+    /* Section Headings */
+    .section-title {
+      font-family: var(--serif);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 14px;
     }
 
     /* Controls */
@@ -348,618 +219,547 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 14px;
       flex-wrap: wrap;
-      margin-bottom: 22px;
-    }
-    .filter-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .filter-btn {
-      cursor: pointer;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 650;
-      padding: 7px 13px;
-      border-radius: 999px;
-      transition: all 0.15s ease;
-    }
-    .filter-btn:hover {
-      border-color: var(--accent);
-      color: var(--text-strong);
-    }
-    .filter-btn.active {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-    .search-box {
-      min-width: 240px;
-      flex: 0 1 290px;
-      padding: 8px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text-strong);
-      font-size: 13.5px;
-      outline: none;
-    }
-    .search-box:focus { border-color: var(--accent); }
-    .search-box::placeholder { color: var(--muted); }
-
-    /* Track Sections */
-    .track-section { margin-bottom: 34px; }
-    .track-section.hidden { display: none; }
-    .track-header {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
       gap: 12px;
-      margin-bottom: 14px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 12px;
+      margin-bottom: 26px;
     }
-    .track-header h3 {
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--text-strong);
-      letter-spacing: -0.01em;
-    }
-    .track-count {
-      font-size: 12.5px;
-      font-weight: 650;
-      color: var(--muted);
-    }
-
-    .card-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 16px;
-    }
-    @media (max-width: 840px) { .card-grid { grid-template-columns: 1fr; } }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px 22px;
+    .tabs {
       display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
-      transition: border-color 0.16s ease, transform 0.16s ease, background 0.16s ease;
-    }
-    .card:hover {
-      border-color: var(--border-strong);
-      background: var(--surface-hover);
-      transform: translateY(-2px);
-    }
-    .card.hidden { display: none; }
-    .card-meta {
-      display: flex;
-      align-items: center;
-      gap: 8px;
       flex-wrap: wrap;
-      margin-bottom: 8px;
+      gap: 6px;
     }
-    .pill {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 999px;
-      letter-spacing: 0.02em;
+    .tab {
+      cursor: pointer;
+      background: transparent;
       border: 1px solid transparent;
-    }
-    .pill-blue { color: var(--accent); background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 30%, transparent); }
-    .pill-green { color: var(--green); background: var(--green-soft); border-color: color-mix(in srgb, var(--green) 30%, transparent); }
-    .pill-purple { color: var(--purple); background: var(--purple-soft); border-color: color-mix(in srgb, var(--purple) 30%, transparent); }
-    .pill-amber { color: var(--amber); background: var(--amber-soft); border-color: color-mix(in srgb, var(--amber) 32%, transparent); }
-    .pill-rose { color: var(--rose); background: var(--rose-soft); border-color: color-mix(in srgb, var(--rose) 30%, transparent); }
-
-    .card h4 {
-      font-size: 16.2px;
-      font-weight: 750;
-      line-height: 1.32;
-      color: var(--text-strong);
-      margin-bottom: 8px;
-    }
-    .card h4 a { color: inherit; }
-    .card h4 a:hover { color: var(--accent); text-decoration: none; }
-    .card p {
-      font-size: 13.7px;
-      color: var(--muted);
-      line-height: 1.58;
-    }
-    .card-links {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-    }
-    .chip {
-      font-size: 12.2px;
-      font-weight: 650;
+      border-radius: 4px;
       padding: 5px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: color-mix(in srgb, var(--bg) 55%, transparent);
-      color: var(--text);
-      text-decoration: none;
+      font-family: var(--sans);
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--muted);
       transition: all 0.14s ease;
     }
-    .chip:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-      text-decoration: none;
+    .tab:hover {
+      color: var(--ink);
+      background: var(--tag-bg);
     }
-    .chip.primary {
-      border-color: color-mix(in srgb, var(--accent) 45%, transparent);
-      background: var(--accent-soft);
+    .tab.active {
       color: var(--accent);
+      background: var(--accent-tint);
+      border-color: #bfdbfe;
+      font-weight: 600;
+    }
+    .search-input {
+      font-family: var(--sans);
+      font-size: 13.5px;
+      padding: 6px 11px;
+      border: 1px solid var(--rule-strong);
+      border-radius: 4px;
+      background: var(--paper);
+      color: var(--ink);
+      width: 230px;
+      outline: none;
+    }
+    .search-input:focus {
+      border-color: var(--accent);
     }
 
-    /* Philosophy & Footer */
-    .principles {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
-      margin-top: 38px;
-      margin-bottom: 34px;
+    /* Track Groups & Publication Entries */
+    .track-group {
+      margin-bottom: 36px;
     }
-    @media (max-width: 820px) { .principles { grid-template-columns: 1fr; } }
-    .principle-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px 22px;
+    .track-group.hidden { display: none; }
+
+    .track-heading {
+      font-family: var(--serif);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--rule-strong);
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
     }
-    .principle-card h4 {
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--text-strong);
-      margin-bottom: 6px;
-    }
-    .principle-card p {
-      font-size: 13.5px;
+    .track-heading span {
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 500;
       color: var(--muted);
     }
 
+    .pub-list {
+      list-style: none;
+    }
+    .pub-item {
+      padding: 18px 0;
+      border-bottom: 1px solid var(--rule);
+    }
+    .pub-item:last-child {
+      border-bottom: none;
+    }
+    .pub-item.hidden { display: none; }
+
+    .pub-title {
+      font-family: var(--serif);
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+    .pub-title a {
+      color: var(--ink);
+    }
+    .pub-title a:hover {
+      color: var(--accent);
+    }
+
+    .pub-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 7px;
+    }
+    .venue-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 1px 8px;
+      border-radius: 3px;
+      background: var(--tag-bg);
+      border: 1px solid var(--tag-border);
+      color: var(--ink-secondary);
+    }
+    .venue-tag.record {
+      background: var(--record-bg);
+      border-color: var(--record-border);
+      color: var(--record-ink);
+    }
+    .venue-tag.eprint {
+      background: var(--accent-tint);
+      border-color: #bfdbfe;
+      color: var(--accent);
+    }
+
+    .pub-abstract {
+      font-size: 14.3px;
+      color: var(--ink-secondary);
+      margin-bottom: 9px;
+      max-width: 850px;
+    }
+
+    .pub-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: var(--mono);
+    }
+    .pub-links a {
+      color: var(--accent);
+    }
+    .pub-links a::before { content: "["; color: var(--muted); font-weight: 400; }
+    .pub-links a::after { content: "]"; color: var(--muted); font-weight: 400; }
+    .pub-links a:hover::before,
+    .pub-links a:hover::after { color: var(--accent-hover); }
+
+    /* Principles */
+    .ethos {
+      margin-top: 42px;
+      padding-top: 28px;
+      border-top: 1px solid var(--rule-strong);
+    }
+    .ethos-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-top: 14px;
+    }
+    @media (max-width: 720px) { .ethos-grid { grid-template-columns: 1fr; gap: 16px; } }
+    .ethos-item h4 {
+      font-family: var(--serif);
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 5px;
+    }
+    .ethos-item p {
+      font-size: 13.8px;
+      color: var(--ink-secondary);
+      line-height: 1.58;
+    }
+
+    /* Footer */
     footer {
-      border-top: 1px solid var(--border);
-      padding-top: 24px;
+      margin-top: 48px;
+      padding-top: 18px;
+      border-top: 1px solid var(--rule);
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px;
       font-size: 13px;
       color: var(--muted);
     }
+
     .empty-state {
       display: none;
+      padding: 28px 16px;
       text-align: center;
-      padding: 40px 20px;
       color: var(--muted);
-      background: var(--surface);
-      border: 1px dashed var(--border-strong);
-      border-radius: 16px;
+      border: 1px dashed var(--rule-strong);
+      border-radius: 6px;
       margin-bottom: 24px;
+      font-size: 14px;
     }
   </style>
 </head>
 <body>
 
-<nav class="topbar">
-  <div class="topbar-inner">
-    <a class="brand" href="#top">
-      <span class="brand-dot"></span>
-      <span>Raullen Chai &middot; Open Research</span>
-    </a>
-    <div class="nav-actions">
-      <a class="nav-link" href="#featured">Featured</a>
-      <a class="nav-link" href="#tracks">Publications</a>
-      <a class="nav-link" href="#ethos">Ethos</a>
-      <a class="nav-link" href="https://github.com/raullenchai/open-research" target="_blank" rel="noopener">GitHub</a>
-      <button class="theme-btn" id="themeToggle" type="button" aria-label="Toggle color theme">Light Mode</button>
-    </div>
-  </div>
-</nav>
+<div class="page" id="top">
 
-<main class="container" id="top">
-
-  <!-- Hero / Manifesto -->
-  <header class="hero">
-    <div class="hero-eyebrow">Open &middot; Verifiable &middot; AI-Assisted Research</div>
-    <h1>Expanding Human Knowledge Through <span>Open, Verifiable Science</span></h1>
-    <p class="hero-lead">
-      Welcome to <strong>Raullen Chai’s</strong> personal open-research hub—built in collaboration with <strong>Xinxin Fan</strong>, colleagues at <strong>MachineFi Labs</strong>, and researchers and engineers around the world.
-    </p>
-    <p class="hero-sub">
-      We believe pairing human mathematical intuition with AI-assisted exploration and uncompromising verification can accelerate discovery at an unprecedented pace. Every manuscript, short note, dataset, and verifier here is released openly so anyone, anywhere can independently audit, challenge, reproduce, and build upon it—making cryptography more resilient and the world a better place.
-    </p>
-    <div class="hero-cta-row">
-      <a class="btn btn-primary" href="#tracks">Explore All 14 Works &darr;</a>
-      <a class="btn" href="https://github.com/raullenchai/open-research" target="_blank" rel="noopener">View Source on GitHub</a>
-      <a class="btn" href="https://github.com/raullenchai/open-research/issues" target="_blank" rel="noopener">Collaborate / Open Issue</a>
+  <header class="masthead">
+    <div>
+      <div class="site-title">Open Research</div>
+      <div class="site-subtitle">Raullen Chai &amp; Collaborators &middot; MachineFi Labs</div>
     </div>
+    <nav class="topnav" aria-label="Primary navigation">
+      <a href="#featured">Featured</a>
+      <a href="#publications">Publications</a>
+      <a href="#ethos">Principles</a>
+      <a href="https://github.com/raullenchai/open-research" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/raullenchai/open-research/blob/main/CITATION.cff" target="_blank" rel="noopener">Citation</a>
+    </nav>
   </header>
 
-  <!-- KPI Strip -->
-  <section class="kpi-grid" aria-label="Portfolio Highlights">
-    <div class="kpi">
-      <div class="kpi-label">Publications &amp; Artifacts</div>
-      <div class="kpi-val accent">14</div>
-      <div class="kpi-desc">Self-contained packages across 13 directories</div>
-    </div>
-    <div class="kpi">
-      <div class="kpi-label">IACR ePrint &amp; arXiv</div>
-      <div class="kpi-val purple">4 + 4</div>
-      <div class="kpi-desc">4 published preprints &middot; 4 submitted / forthcoming</div>
-    </div>
-    <div class="kpi">
-      <div class="kpi-label">Public Leaderboard #1s</div>
-      <div class="kpi-val amber">3 Records</div>
-      <div class="kpi-desc">CurveSmash BN254 (&times;2) &amp; ecdlp.live MNT4-126</div>
-    </div>
-    <div class="kpi">
-      <div class="kpi-label">Reproducibility Standard</div>
-      <div class="kpi-val green">100%</div>
-      <div class="kpi-desc">Offline verification scripts &amp; open witnesses</div>
+  <section class="intro">
+    <p class="epigraph">
+      Expanding the frontier of human knowledge through open, verifiable, AI-assisted research.
+    </p>
+    <p>
+      This is <strong>Raullen Chai’s</strong> personal open-research repository, developed in collaboration with <strong>Xinxin Fan</strong>, colleagues at <strong>MachineFi Labs</strong>, and researchers and engineers around the world.
+    </p>
+    <p>
+      We believe that combining human mathematical intuition with AI-assisted exploration and rigorous, independent verification can meaningfully accelerate scientific progress. Every manuscript, short note, dataset, and verification suite here is published openly so anyone, anywhere can inspect, audit, falsify, and build upon it—making cryptography more resilient and the world a better place.
+    </p>
+    <div class="summary-strip">
+      <span><strong>14</strong> publications &amp; artifacts across <strong>13</strong> directories</span>
+      <span><strong>4</strong> IACR ePrint / arXiv preprints</span>
+      <span><strong>4</strong> submitted / forthcoming</span>
+      <span><strong>3</strong> live leaderboard #1 records</span>
+      <span><strong>100%</strong> offline-verifiable</span>
     </div>
   </section>
 
-  <!-- Featured Latest Work -->
-  <section class="spotlight" id="featured">
-    <div>
-      <span class="spotlight-tag">Latest Short Note &middot; Dec 2026</span>
-      <h2>Elliptic Curve Discrete Logarithms in L[1/2, &radic;6] Time — and Why Bitcoin Is Still 100% Safe</h2>
-      <p>
-        We pushed the new deterministic subexponential ECDLP framework on Bitcoin’s <code>secp256k1</code> from <code>c = &radic;12</code> down to <strong><code>c = &radic;6</code></strong> (<code>2^107.1</code> bare leading term) and slashed <strong>&minus;6,481.6 bits</strong> off concrete runtime (<code>~2^7,971 &rarr; ~2^1,490</code>)—while proving a hard mathematical <strong>Seesaw Barrier</strong> (<code>&gt; 2^570.7</code> bare; <code>&gt; 2^234.7</code> even with an idealized oracle) showing why Bitcoin remains completely safe.
-      </p>
-      <div class="hero-cta-row">
-        <a class="btn btn-primary" href="secp256k1-lhalf/paper/secp256k1_lhalf_short_note.pdf" target="_blank" rel="noopener">Read 4-Page PDF</a>
-        <a class="btn" href="https://github.com/raullenchai/open-research/tree/main/secp256k1-lhalf" target="_blank" rel="noopener">3-Sec Verifier &amp; Notes</a>
+  <section class="highlight" id="featured">
+    <div class="highlight-label">Featured Short Note &middot; December 2026</div>
+    <div class="highlight-grid">
+      <div>
+        <h2>Elliptic Curve Discrete Logarithms in L[1/2, &radic;6] Time — and Why Bitcoin Is Still 100% Safe</h2>
+        <div class="highlight-authors">Raullen Chai and Xinxin Fan (MachineFi Labs)</div>
+        <p>
+          We strengthen the new deterministic subexponential ECDLP bound on Bitcoin’s <code>secp256k1</code> (and all fixed-CM prime-field curves) from <code>c = &radic;12</code> down to <strong><code>c = &radic;6</code></strong> (<code>2^107.1</code> bare leading term) and slash <code>&minus;6,481.6</code> bits off concrete runtime (<code>~2^7,971 &rarr; ~2^1,490</code>). Yet we prove a hard mathematical <strong>Interpolation–Voronoi Seesaw Barrier</strong> locking this entire wave-summation paradigm above <code>2^570.7</code> operations (and <code>&gt; 2^234.7</code> even with an idealized <code>2^r</code>-time lattice oracle), confirming Bitcoin remains 100% safe.
+        </p>
+        <div class="pub-links">
+          <a href="secp256k1-lhalf/paper/secp256k1_lhalf_short_note.pdf" target="_blank" rel="noopener">PDF (4 pp.)</a>
+          <a href="secp256k1-lhalf/charts/secp256k1_lhalf_sqrt6_roadmap.png" target="_blank" rel="noopener">Figure</a>
+          <a href="https://github.com/raullenchai/open-research/tree/main/secp256k1-lhalf" target="_blank" rel="noopener">3-Sec Verifier &amp; Repo</a>
+        </div>
+      </div>
+      <div>
+        <a class="figure-frame" href="secp256k1-lhalf/charts/secp256k1_lhalf_sqrt6_roadmap.png" target="_blank" rel="noopener" title="Open full-resolution figure">
+          <img src="secp256k1-lhalf/charts/secp256k1_lhalf_sqrt6_roadmap.png" alt="Classical ECDLP After L[1/2]: Pushing c = sqrt(12) to sqrt(6) vs. Why Bitcoin Remains 100% Safe" loading="lazy" />
+        </a>
+        <div class="figure-caption">Figure 1. Bare L[1/2, c] curves versus Pollard’s &rho; and the concrete D* Seesaw Wall.</div>
       </div>
     </div>
-    <a class="spotlight-img-wrap" href="secp256k1-lhalf/charts/secp256k1_lhalf_sqrt6_roadmap.png" target="_blank" rel="noopener" title="Open full-resolution chart">
-      <img src="secp256k1-lhalf/charts/secp256k1_lhalf_sqrt6_roadmap.png" alt="Classical ECDLP After L[1/2]: Pushing c = sqrt(12) to sqrt(6) vs. Why Bitcoin Remains 100% Safe" loading="lazy" />
-    </a>
   </section>
 
-  <!-- Filters & Search -->
-  <section id="tracks">
+  <section id="publications">
+    <h2 class="section-title">Publications &amp; Reproducible Artifacts</h2>
+
     <div class="controls">
-      <div class="filter-row" role="tablist" aria-label="Filter research tracks">
-        <button class="filter-btn active" data-filter="all" type="button">All (13)</button>
-        <button class="filter-btn" data-filter="ecc" type="button">Elliptic-Curve &amp; Pairing (6)</button>
-        <button class="filter-btn" data-filter="quantum" type="button">Quantum (2)</button>
-        <button class="filter-btn" data-filter="pqc" type="button">Post-Quantum (2)</button>
-        <button class="filter-btn" data-filter="sym" type="button">Symmetric &amp; Circuits (2)</button>
-        <button class="filter-btn" data-filter="zk" type="button">ZK &amp; Coding Theory (2)</button>
+      <div class="tabs" role="tablist" aria-label="Filter by research area">
+        <button class="tab active" data-filter="all" type="button">All (13)</button>
+        <button class="tab" data-filter="ecc" type="button">Elliptic-Curve &amp; Pairing (6)</button>
+        <button class="tab" data-filter="quantum" type="button">Quantum (2)</button>
+        <button class="tab" data-filter="pqc" type="button">Post-Quantum (2)</button>
+        <button class="tab" data-filter="sym" type="button">Symmetric &amp; Circuits (2)</button>
+        <button class="tab" data-filter="zk" type="button">ZK &amp; Coding Theory (2)</button>
       </div>
-      <input class="search-box" id="searchInput" type="search" placeholder="Filter by keyword, curve, ePrint..." aria-label="Search research works" />
+      <input class="search-input" id="searchInput" type="search" placeholder="Search titles, curves, ePrint..." aria-label="Filter publications" />
     </div>
 
-    <div class="empty-state" id="emptyState">No matching research entries found. Try clearing your search filter.</div>
+    <div class="empty-state" id="emptyState">No publications match your current filter.</div>
 
-    <!-- Track 1: Elliptic-Curve & Pairing -->
-    <div class="track-section" data-track="ecc">
-      <div class="track-header">
-        <h3>1. Elliptic-Curve &amp; Pairing Cryptanalysis</h3>
-        <span class="track-count">6 projects</span>
-      </div>
-      <div class="card-grid">
+    <!-- Track 1 -->
+    <div class="track-group" data-track="ecc">
+      <h3 class="track-heading">1. Elliptic-Curve &amp; Pairing Cryptanalysis <span>6 works</span></h3>
+      <ul class="pub-list">
 
-        <article class="card" data-track="ecc">
-          <div>
-            <div class="card-meta">
-              <span class="pill pill-green">Short Note</span>
-              <span class="pill pill-blue">secp256k1 &middot; L[1/2, &radic;6]</span>
-            </div>
-            <h4><a href="secp256k1-lhalf/paper/secp256k1_lhalf_short_note.pdf" target="_blank" rel="noopener">Elliptic Curve Discrete Logarithms in L[1/2, &radic;6] Time — and Why Bitcoin Is Still 100% Safe</a></h4>
-            <p>Strengthens deterministic subexponential ECDLP from c = &radic;12 to c = &radic;6 across secp256k1 and all fixed-CM curves, compresses lattice rank 16.5&times; (1,059 &rarr; 64), and proves the Interpolation–Voronoi Seesaw Barrier (&gt; 2^570.7 bare; &gt; 2^234.7 with dream oracle).</p>
+        <li class="pub-item" data-track="ecc">
+          <div class="pub-title"><a href="secp256k1-lhalf/paper/secp256k1_lhalf_short_note.pdf" target="_blank" rel="noopener">Elliptic Curve Discrete Logarithms in L[1/2, &radic;6] Time — and Why Bitcoin Is Still 100% Safe</a></div>
+          <div class="pub-meta">
+            <span>Raullen Chai, Xinxin Fan</span>
+            <span class="venue-tag">Open Research Short Note &middot; Dec 2026</span>
           </div>
-          <div class="card-links">
-            <a class="chip primary" href="secp256k1-lhalf/paper/secp256k1_lhalf_short_note.pdf" target="_blank" rel="noopener">PDF</a>
-            <a class="chip" href="secp256k1-lhalf/charts/secp256k1_lhalf_sqrt6_roadmap.png" target="_blank" rel="noopener">Chart</a>
-            <a class="chip" href="https://github.com/raullenchai/open-research/tree/main/secp256k1-lhalf" target="_blank" rel="noopener">GitHub &amp; Verifier</a>
+          <p class="pub-abstract">Strengthens deterministic subexponential ECDLP from c = &radic;12 to c = &radic;6 on secp256k1 and all fixed-CM prime-field curves, compresses lattice rank 16.5&times; (1,059 &rarr; 64; &minus;6,481.6 bits), and proves the Interpolation–Voronoi Seesaw Barrier (&gt; 2^570.7 bare; &gt; 2^234.7 with an idealized lattice oracle).</p>
+          <div class="pub-links">
+            <a href="secp256k1-lhalf/paper/secp256k1_lhalf_short_note.pdf" target="_blank" rel="noopener">PDF</a>
+            <a href="secp256k1-lhalf/charts/secp256k1_lhalf_sqrt6_roadmap.png" target="_blank" rel="noopener">Chart</a>
+            <a href="https://github.com/raullenchai/open-research/tree/main/secp256k1-lhalf" target="_blank" rel="noopener">Code &amp; Verifier</a>
           </div>
-        </article>
+        </li>
 
-        <article class="card" data-track="ecc">
-          <div>
-            <div class="card-meta">
-              <span class="pill pill-amber">#1 CurveSmash (&times;2)</span>
-              <span class="pill pill-blue">BN254 &middot; STNFS</span>
-            </div>
-            <h4><a href="https://github.com/raullenchai/open-research/tree/main/bn254-curvesmash" target="_blank" rel="noopener">BN254 on CurveSmash: Machine-Checked #1 STNFS Submissions (74.74 / 74.75 Bits)</a></h4>
-            <p>Machine-checked scalar ARMv8.7-A +ls64 C6 STNFS packages holding #1 on both <code>bn254-gt-dlp</code> (74.74 bits) and <code>bn254-pairing-inversion</code> (74.75 bits) via multiplication-free TG-CSR SpMV and 13-stage Bareiss LLL.</p>
+        <li class="pub-item" data-track="ecc">
+          <div class="pub-title"><a href="https://github.com/raullenchai/open-research/tree/main/bn254-curvesmash" target="_blank" rel="noopener">BN254 on CurveSmash: Machine-Checked #1 STNFS Submissions (74.74 / 74.75 Bits)</a></div>
+          <div class="pub-meta">
+            <span>Raullen Chai, Xinxin Fan</span>
+            <span class="venue-tag record">CurveSmash #1 (&times;2 Tracks)</span>
           </div>
-          <div class="card-links">
-            <a class="chip primary" href="https://www.yukon.org/curvesmash?track=bn254-gt-dlp#curve-results" target="_blank" rel="noopener">Leaderboard</a>
-            <a class="chip" href="https://github.com/raullenchai/open-research/tree/main/bn254-curvesmash" target="_blank" rel="noopener">GitHub &amp; Verifier</a>
-            <a class="chip" href="https://github.com/Layr-Labs/curvesma.sh/pull/6461" target="_blank" rel="noopener">PR #6461</a>
-            <a class="chip" href="https://github.com/Layr-Labs/curvesma.sh/pull/6452" target="_blank" rel="noopener">PR #6452</a>
+          <p class="pub-abstract">Machine-checked scalar ARMv8.7-A +ls64 C6 STNFS packages achieving #1 on both <code>bn254-gt-dlp</code> (74.74 bits) and <code>bn254-pairing-inversion</code> (74.75 bits) via multiplication-free TG-CSR SpMV and 13-stage Bareiss LLL.</p>
+          <div class="pub-links">
+            <a href="https://www.yukon.org/curvesmash?track=bn254-gt-dlp#curve-results" target="_blank" rel="noopener">Leaderboard</a>
+            <a href="https://github.com/Layr-Labs/curvesma.sh/pull/6461" target="_blank" rel="noopener">PR #6461</a>
+            <a href="https://github.com/Layr-Labs/curvesma.sh/pull/6452" target="_blank" rel="noopener">PR #6452</a>
+            <a href="https://github.com/raullenchai/open-research/tree/main/bn254-curvesmash" target="_blank" rel="noopener">Code &amp; Verifier</a>
           </div>
-        </article>
+        </li>
 
-        <article class="card" data-track="ecc">
-          <div>
-            <div class="card-meta">
-              <span class="pill pill-amber">#2 Worldwide &middot; ecdlp.live</span>
-              <span class="pill pill-blue">MNT6-124 &middot; 744-bit F_p6</span>
-            </div>
-            <h4><a href="https://github.com/raullenchai/open-research/tree/main/mnt6-124" target="_blank" rel="noopener">MNT6-124 Precomputed Virtual Log Table (24.62M Ideals, 744-bit Target Field)</a></h4>
-            <p>Publicly released 24,623,467-ideal C6-folded SexTNFS log table built on decentralized consumer RTX 4090s (29.85M relations, 4.60M&times;4.60M CUDA Block Wiedemann). Enables ~6 min individual-log recovery for any MNT6-124 key.</p>
+        <li class="pub-item" data-track="ecc">
+          <div class="pub-title"><a href="https://github.com/raullenchai/open-research/tree/main/mnt6-124" target="_blank" rel="noopener">MNT6-124 Precomputed Virtual Log Table (24.62M Ideals, 744-bit Target Field)</a></div>
+          <div class="pub-meta">
+            <span>Raullen Chai, Xinxin Fan</span>
+            <span class="venue-tag record">ecdlp.live #2 Worldwide</span>
           </div>
-          <div class="card-links">
-            <a class="chip primary" href="https://github.com/raullenchai/open-research/releases/tag/mnt6-124-vlogs-v1" target="_blank" rel="noopener">Download Table</a>
-            <a class="chip" href="https://ecdlp.live/curve/mnt6-124" target="_blank" rel="noopener">ecdlp.live</a>
-            <a class="chip" href="https://github.com/raullenchai/open-research/tree/main/mnt6-124" target="_blank" rel="noopener">GitHub &amp; Verifier</a>
+          <p class="pub-abstract">Public 24,623,467-ideal C6-folded SexTNFS log table built with decentralized RTX 4090 GPUs (29.85M relations, 4.60M&times;4.60M CUDA Block Wiedemann, 1,000/1,000 verified relations), enabling ~6-minute per-key discrete-log descent.</p>
+          <div class="pub-links">
+            <a href="https://github.com/raullenchai/open-research/releases/tag/mnt6-124-vlogs-v1" target="_blank" rel="noopener">Download Table</a>
+            <a href="https://ecdlp.live/curve/mnt6-124" target="_blank" rel="noopener">ecdlp.live</a>
+            <a href="https://github.com/raullenchai/open-research/tree/main/mnt6-124" target="_blank" rel="noopener">Code &amp; Verifier</a>
           </div>
-        </article>
+        </li>
 
-        <article class="card" data-track="ecc">
-          <div>
-            <div class="card-meta">
-              <span class="pill pill-amber">Global First Blood #1</span>
-              <span class="pill pill-blue">MNT4-126 &middot; 503-bit F_p4</span>
-            </div>
-            <h4><a href="https://github.com/raullenchai/open-research/tree/main/mnt4-126" target="_blank" rel="noopener">Breaking MNT4-126 on Commodity GPUs via C4-Folded STNFS</a></h4>
-            <p>End-to-end CUDA/C++ C4-folded STNFS discrete-log solver for 503-bit F_p4* (2.90M verified relations, 2,631,061-ideal precomputed table, 25/25 zero-oracle G_T verified), achieving Global First Blood &amp; All-Time Record on ecdlp.live.</p>
+        <li class="pub-item" data-track="ecc">
+          <div class="pub-title"><a href="https://github.com/raullenchai/open-research/tree/main/mnt4-126" target="_blank" rel="noopener">Breaking MNT4-126 on Commodity GPUs via C4-Folded STNFS</a></div>
+          <div class="pub-meta">
+            <span>Raullen Chai, Xinxin Fan</span>
+            <span class="venue-tag record">ecdlp.live Global First Blood #1</span>
           </div>
-          <div class="card-links">
-            <a class="chip primary" href="https://ecdlp.live/api/curve/mnt4-126" target="_blank" rel="noopener">ecdlp.live #1</a>
-            <a class="chip" href="https://github.com/raullenchai/open-research/tree/main/mnt4-126" target="_blank" rel="noopener">GitHub &amp; Table</a>
+          <p class="pub-abstract">End-to-end CUDA/C++ C4-folded STNFS discrete-log solver for 503-bit F_p4* (2.90M verified relations, 2,631,061-ideal precomputed table, 25/25 zero-oracle G_T verified), achieving Global First Blood and All-Time Record on ecdlp.live.</p>
+          <div class="pub-links">
+            <a href="https://ecdlp.live/api/curve/mnt4-126" target="_blank" rel="noopener">ecdlp.live #1</a>
+            <a href="https://github.com/raullenchai/open-research/tree/main/mnt4-126" target="_blank" rel="noopener">Code, Table &amp; Verifier</a>
           </div>
-        </article>
+        </li>
 
-        <article class="card" data-track="ecc">
-          <div>
-            <div class="card-meta">
-              <span class="pill pill-green">RTX 4090 Verified PoC</span>
-              <span class="pill pill-blue">BN-80 / 96 / 128</span>
-            </div>
-            <h4><a href="https://github.com/raullenchai/open-research/tree/main/bn80-pouw-pool" target="_blank" rel="noopener">BN-STNFS Community PoUW Pool &amp; 12D CUDA Special-q Siever</a></h4>
-            <p>Zero-trust multi-contributor Proof-of-Useful-Work GPU relation pool &amp; unified &lt;5 GiB VRAM 12D CUDA siever targeting Special48 STNFS across BN-80, BN-96, and BN-128 (0.522 Gcand/s live RTX 4090 telemetry, max_err=0).</p>
+        <li class="pub-item" data-track="ecc">
+          <div class="pub-title"><a href="https://github.com/raullenchai/open-research/tree/main/bn80-pouw-pool" target="_blank" rel="noopener">BN-STNFS Community PoUW Pool &amp; 12D CUDA Special-q Siever (BN-80 / BN-96 / BN-128)</a></div>
+          <div class="pub-meta">
+            <span>Raullen Chai, Xinxin Fan</span>
+            <span class="venue-tag">Open Research PoC &middot; RTX 4090 Verified</span>
           </div>
-          <div class="card-links">
-            <a class="chip primary" href="https://github.com/raullenchai/open-research/tree/main/bn80-pouw-pool" target="_blank" rel="noopener">GitHub &amp; CUDA Code</a>
-            <a class="chip" href="https://github.com/raullenchai/open-research/blob/main/bn80-pouw-pool/records/vast_4090_bn80_demo.log" target="_blank" rel="noopener">4090 Telemetry</a>
+          <p class="pub-abstract">Zero-trust multi-contributor Proof-of-Useful-Work GPU relation pool and unified &lt;5 GiB VRAM 12D CUDA special-q siever targeting Special48 STNFS across BN-80, BN-96, and BN-128 (0.522 Gcand/s live RTX 4090 telemetry, max_err=0).</p>
+          <div class="pub-links">
+            <a href="https://github.com/raullenchai/open-research/tree/main/bn80-pouw-pool" target="_blank" rel="noopener">Code &amp; Verifier</a>
+            <a href="https://github.com/raullenchai/open-research/blob/main/bn80-pouw-pool/records/vast_4090_bn80_demo.log" target="_blank" rel="noopener">4090 Telemetry</a>
           </div>
-        </article>
+        </li>
 
-        <article class="card" data-track="ecc">
-          <div>
-            <div class="card-meta">
-              <span class="pill pill-green">Laptop-Reproducible PoC</span>
-              <span class="pill pill-blue">conj-bn32 &middot; UP-SGE</span>
-            </div>
-            <h4><a href="https://github.com/raullenchai/open-research/tree/main/bn80-filtering-poc" target="_blank" rel="noopener">C12-Folded STNFS &amp; Z[&zeta;12] UP-SGE Filtering Verification PoC</a></h4>
-            <p>Zero-dependency C++17 verification of cyclotomic unit-pivot SGE, multiplication-free TG-CSR Block Wiedemann, and Phase-B descent on 200,097 real-sieved conj-bn32 relations (+0 cols vs. unrestricted F_r SGE).</p>
+        <li class="pub-item" data-track="ecc">
+          <div class="pub-title"><a href="https://github.com/raullenchai/open-research/tree/main/bn80-filtering-poc" target="_blank" rel="noopener">C12-Folded STNFS &amp; Z[&zeta;12] UP-SGE Filtering PoC (conj-bn32 Real E2E)</a></div>
+          <div class="pub-meta">
+            <span>Raullen Chai, Xinxin Fan</span>
+            <span class="venue-tag">Open Research PoC &middot; Laptop-Reproducible</span>
           </div>
-          <div class="card-links">
-            <a class="chip primary" href="https://github.com/raullenchai/open-research/tree/main/bn80-filtering-poc" target="_blank" rel="noopener">GitHub &amp; C++17 Code</a>
-            <a class="chip" href="https://github.com/raullenchai/open-research/blob/main/bn80-filtering-poc/REAL_E2E_RUN_REPORT.md" target="_blank" rel="noopener">Real E2E Report</a>
+          <p class="pub-abstract">Zero-dependency C++17 verification of cyclotomic torsion-unit-pivot SGE, multiplication-free TG-CSR Block Wiedemann, and Phase-B descent on 200,097 real-sieved conj-bn32 relations (+0 columns vs. unrestricted F_r SGE).</p>
+          <div class="pub-links">
+            <a href="https://github.com/raullenchai/open-research/blob/main/bn80-filtering-poc/REAL_E2E_RUN_REPORT.md" target="_blank" rel="noopener">Real E2E Report</a>
+            <a href="https://github.com/raullenchai/open-research/tree/main/bn80-filtering-poc" target="_blank" rel="noopener">C++17 Code &amp; Verifier</a>
           </div>
-        </article>
+        </li>
 
-      </div>
+      </ul>
     </div>
 
-    <!-- Track 2: Quantum Cryptanalysis -->
-    <div class="track-section" data-track="quantum">
-      <div class="track-header">
-        <h3>2. Quantum Cryptanalysis</h3>
-        <span class="track-count">2 projects</span>
-      </div>
-      <div class="card-grid">
+    <!-- Track 2 -->
+    <div class="track-group" data-track="quantum">
+      <h3 class="track-heading">2. Quantum Cryptanalysis <span>2 works</span></h3>
+      <ul class="pub-list">
 
 
-        <article class="card" data-track="quantum">
-          <div>
-            <div class="card-meta">
-              <span class="pill pill-purple">IACR ePrint (Submitted)</span>
-              <span class="pill pill-blue">Lattice Isomorphism</span>
-            </div>
-            <h4><a href="quantum-lattice-isomorphism/paper/main.pdf" target="_blank" rel="noopener">Quantum Cryptanalysis of Lattice Isomorphism</a></h4>
-            <p>Unified concrete quantum cryptanalysis across five LIP families via reversed-dual preconditioning (&minus;36 bits at m=1024; 39-qubit GPU blind statevector recoveries 100%; 0-bit practical security loss across 15 deployed PQC standards).</p>
+        <li class="pub-item" data-track="quantum">
+          <div class="pub-title"><a href="quantum-lattice-isomorphism/paper/main.pdf" target="_blank" rel="noopener">Quantum Cryptanalysis of Lattice Isomorphism</a></div>
+          <div class="pub-meta">
+            <span>Raullen Chai, Xinxin Fan</span>
+            <span class="venue-tag">IACR ePrint (Submitted)</span>
           </div>
-          <div class="card-links">
-            <a class="chip primary" href="quantum-lattice-isomorphism/paper/main.pdf" target="_blank" rel="noopener">PDF</a>
-            <a class="chip" href="https://github.com/raullenchai/open-research/tree/main/quantum-lattice-isomorphism" target="_blank" rel="noopener">GitHub &amp; Verifier</a>
+          <p class="pub-abstract">Unified concrete quantum cryptanalysis across five LIP families via reversed-dual preconditioning (&minus;36 bits at m=1024; 39-qubit GPU blind statevector recoveries 100%; 0-bit demonstrated practical security loss across 15 deployed PQC standards).</p>
+          <div class="pub-links">
+            <a href="quantum-lattice-isomorphism/paper/main.pdf" target="_blank" rel="noopener">PDF</a>
+            <a href="https://github.com/raullenchai/open-research/tree/main/quantum-lattice-isomorphism" target="_blank" rel="noopener">Code &amp; Verifier</a>
           </div>
-        </article>
+        </li>
 
-      </div>
+      </ul>
     </div>
 
-    <!-- Track 3: Post-Quantum Cryptanalysis -->
-    <div class="track-section" data-track="pqc">
-      <div class="track-header">
-        <h3>3. Post-Quantum Cryptanalysis (Code-Based &amp; Multivariate)</h3>
-        <span class="track-count">2 projects</span>
-      </div>
-      <div class="card-grid">
+    <!-- Track 3 -->
+    <div class="track-group" data-track="pqc">
+      <h3 class="track-heading">3. Post-Quantum Cryptanalysis (Code-Based &amp; Multivariate) <span>2 works</span></h3>
+      <ul class="pub-list">
 
-        <article class="card" data-track="pqc">
-          <div>
-            <div class="card-meta">
-              <span class="pill pill-purple">IACR ePrint 2026/2993</span>
-              <span class="pill pill-amber">5/5 TII Challenges</span>
-            </div>
-            <h4><a href="tii-mceliece-gpu/paper/main.pdf" target="_blank" rel="noopener">Packing Stern into L2: GPU-Accelerated Primal-Shortened ISD for High-Codimension Binary Goppa Key Recovery</a></h4>
-            <p>Cooperative L2-sized GPU Stern-style ISD solving 5/5 TII McEliece Track-2 key-recovery challenges up to mt=153 (TII-245 through TII-185) with 174,796 verified codewords and zero-dependency witness verification.</p>
+        <li class="pub-item" data-track="pqc">
+          <div class="pub-title"><a href="tii-mceliece-gpu/paper/main.pdf" target="_blank" rel="noopener">Packing Stern into L2: GPU-Accelerated Primal-Shortened ISD for High-Codimension Binary Goppa Key Recovery</a></div>
+          <div class="pub-meta">
+            <span>Raullen Chai, Xinxin Fan</span>
+            <span class="venue-tag eprint">IACR ePrint 2026/2993</span>
+            <span class="venue-tag record">5/5 TII Track-2 Challenges</span>
           </div>
-          <div class="card-links">
-            <a class="chip primary" href="tii-mceliece-gpu/paper/main.pdf" target="_blank" rel="noopener">PDF</a>
-            <a class="chip" href="tii-mceliece-gpu/explainer.html" target="_blank" rel="noopener">Visual Explainer</a>
-            <a class="chip" href="https://eprint.iacr.org/2026/2993" target="_blank" rel="noopener">ePrint</a>
-            <a class="chip" href="https://arxiv.org/abs/2611.29958" target="_blank" rel="noopener">arXiv</a>
-            <a class="chip" href="https://github.com/raullenchai/open-research/tree/main/tii-mceliece-gpu" target="_blank" rel="noopener">GitHub</a>
+          <p class="pub-abstract">Cooperative L2-sized GPU Stern-style ISD solving 5/5 TII McEliece Track-2 key-recovery challenges up to mt=153 (TII-245 through TII-185) with 174,796 verified codewords and zero-dependency witness verification.</p>
+          <div class="pub-links">
+            <a href="tii-mceliece-gpu/paper/main.pdf" target="_blank" rel="noopener">PDF</a>
+            <a href="https://eprint.iacr.org/2026/2993" target="_blank" rel="noopener">ePrint</a>
+            <a href="https://arxiv.org/abs/2611.29958" target="_blank" rel="noopener">arXiv</a>
+            <a href="tii-mceliece-gpu/explainer.html" target="_blank" rel="noopener">Visual Explainer</a>
+            <a href="https://github.com/raullenchai/open-research/tree/main/tii-mceliece-gpu" target="_blank" rel="noopener">Code</a>
           </div>
-        </article>
+        </li>
 
-        <article class="card" data-track="pqc">
-          <div>
-            <div class="card-meta">
-              <span class="pill pill-purple">IACR ePrint 2026/3111</span>
-              <span class="pill pill-amber">Fukuoka MQ Record</span>
-            </div>
-            <h4><a href="mq-type3-gpu/paper/paper.pdf" target="_blank" rel="noopener">Breaking the Fukuoka MQ Challenge Type III (n=39, m=78) Record on Commodity GPUs</a></h4>
-            <p>Hybrid k=1 matrix-free XL (D=7, N=45.38M) with packed INT8 Tensor Core Block Wiedemann, recovering an independently verified 78/78 root for <code>challenge-3-39-0</code> over GF(31) alongside a six-GPU economics study.</p>
+        <li class="pub-item" data-track="pqc">
+          <div class="pub-title"><a href="mq-type3-gpu/paper/paper.pdf" target="_blank" rel="noopener">Breaking the Fukuoka MQ Challenge Type III (n=39, m=78) Record on Commodity GPUs</a></div>
+          <div class="pub-meta">
+            <span>Raullen Chai, Xinxin Fan</span>
+            <span class="venue-tag eprint">IACR ePrint 2026/3111</span>
+            <span class="venue-tag record">Fukuoka MQ Record</span>
           </div>
-          <div class="card-links">
-            <a class="chip primary" href="mq-type3-gpu/paper/paper.pdf" target="_blank" rel="noopener">PDF</a>
-            <a class="chip" href="https://eprint.iacr.org/2026/3111" target="_blank" rel="noopener">ePrint</a>
-            <a class="chip" href="https://www.mqchallenge.org/" target="_blank" rel="noopener">MQ Challenge</a>
-            <a class="chip" href="https://github.com/raullenchai/open-research/tree/main/mq-type3-gpu" target="_blank" rel="noopener">GitHub &amp; Verifier</a>
+          <p class="pub-abstract">Hybrid k=1 matrix-free XL (D=7, N=45.38M) with packed INT8 Tensor Core Block Wiedemann, recovering an independently verified 78/78 root for <code>challenge-3-39-0</code> over GF(31) alongside a six-GPU hardware-economics study.</p>
+          <div class="pub-links">
+            <a href="mq-type3-gpu/paper/paper.pdf" target="_blank" rel="noopener">PDF</a>
+            <a href="https://eprint.iacr.org/2026/3111" target="_blank" rel="noopener">ePrint</a>
+            <a href="https://www.mqchallenge.org/" target="_blank" rel="noopener">MQ Challenge</a>
+            <a href="https://github.com/raullenchai/open-research/tree/main/mq-type3-gpu" target="_blank" rel="noopener">Code &amp; Verifier</a>
           </div>
-        </article>
+        </li>
 
-      </div>
+      </ul>
     </div>
 
-    <!-- Track 4: Symmetric & Circuit Minimization -->
-    <div class="track-section" data-track="sym">
-      <div class="track-header">
-        <h3>4. Symmetric Cryptanalysis &amp; Circuit Minimization</h3>
-        <span class="track-count">2 projects</span>
-      </div>
-      <div class="card-grid">
+    <!-- Track 4 -->
+    <div class="track-group" data-track="sym">
+      <h3 class="track-heading">4. Symmetric Cryptanalysis &amp; Circuit Minimization <span>2 works</span></h3>
+      <ul class="pub-list">
 
-        <article class="card" data-track="sym">
-          <div>
-            <div class="card-meta">
-              <span class="pill pill-purple">IACR ePrint (Submitted)</span>
-              <span class="pill pill-rose">Full-Round HIGHT</span>
-            </div>
-            <h4><a href="hight-related-key-boomerang/paper/main.pdf" target="_blank" rel="noopener">Related-Key Boomerang Attacks on Full HIGHT</a></h4>
-            <p>Full 32-round related-key weak-key boomerang attacks (2^65.34 modeled encryptions, 5 MiB buffer) plus live 25-round dual-GPU key recovery (3/3 exact 128-bit keys, mean 13.17 min) and six offline verification suites.</p>
+        <li class="pub-item" data-track="sym">
+          <div class="pub-title"><a href="hight-related-key-boomerang/paper/main.pdf" target="_blank" rel="noopener">Related-Key Boomerang Attacks on Full HIGHT</a></div>
+          <div class="pub-meta">
+            <span>Raullen Chai, Xinxin Fan</span>
+            <span class="venue-tag">IACR ePrint (Submitted)</span>
           </div>
-          <div class="card-links">
-            <a class="chip primary" href="hight-related-key-boomerang/paper/main.pdf" target="_blank" rel="noopener">PDF</a>
-            <a class="chip" href="https://github.com/raullenchai/open-research/tree/main/hight-related-key-boomerang" target="_blank" rel="noopener">GitHub &amp; Verifier</a>
+          <p class="pub-abstract">Full 32-round related-key weak-key boomerang attacks (2^65.34 modeled encryptions, 5 MiB active buffer), plus live 25-round dual-GPU key recovery (3/3 exact 128-bit keys, mean 13.17 min) and six offline verification suites.</p>
+          <div class="pub-links">
+            <a href="hight-related-key-boomerang/paper/main.pdf" target="_blank" rel="noopener">PDF</a>
+            <a href="https://github.com/raullenchai/open-research/tree/main/hight-related-key-boomerang" target="_blank" rel="noopener">Code &amp; Verifier</a>
           </div>
-        </article>
+        </li>
 
-        <article class="card" data-track="sym">
-          <div>
-            <div class="card-meta">
-              <span class="pill pill-purple">IACR ePrint (Forthcoming)</span>
-              <span class="pill pill-rose">SHA-256 &middot; DRAT + ROBDD</span>
-            </div>
-            <h4><a href="crypto-circuit-minimization/paper/main.pdf" target="_blank" rel="noopener">Algebraic SHA-256 Circuit Minimization: Carry-Save Fusion and Certified Local Bounds</a></h4>
-            <p>Certified SHA-256 Boolean circuits (21,776 AND Fixed-IV / 22,246 AND Variable-IV) with dual-machine SAT/DRAT + C++17 ROBDD equivalence proofs and 180-session EMP ZK/GC benchmarks (&minus;7.14% GC runtime vs. Bristol).</p>
+        <li class="pub-item" data-track="sym">
+          <div class="pub-title"><a href="crypto-circuit-minimization/paper/main.pdf" target="_blank" rel="noopener">Algebraic SHA-256 Circuit Minimization: Carry-Save Fusion and Certified Local Bounds</a></div>
+          <div class="pub-meta">
+            <span>Raullen Chai, Xinxin Fan</span>
+            <span class="venue-tag">IACR ePrint (Forthcoming)</span>
           </div>
-          <div class="card-links">
-            <a class="chip primary" href="crypto-circuit-minimization/paper/main.pdf" target="_blank" rel="noopener">PDF</a>
-            <a class="chip" href="https://github.com/raullenchai/open-research/tree/main/crypto-circuit-minimization" target="_blank" rel="noopener">GitHub &amp; Verifier</a>
+          <p class="pub-abstract">Certified SHA-256 Boolean circuits (21,776 AND Fixed-IV / 22,246 AND Variable-IV) with dual-machine SAT/DRAT and C++17 ROBDD equivalence proofs alongside 180-session EMP ZK/GC benchmarks (&minus;7.14% GC runtime vs. Bristol).</p>
+          <div class="pub-links">
+            <a href="crypto-circuit-minimization/paper/main.pdf" target="_blank" rel="noopener">PDF</a>
+            <a href="https://github.com/raullenchai/open-research/tree/main/crypto-circuit-minimization" target="_blank" rel="noopener">Code &amp; Verifier</a>
           </div>
-        </article>
+        </li>
 
-      </div>
+      </ul>
     </div>
 
-    <!-- Track 5: ZK & Coding Theory -->
-    <div class="track-section" data-track="zk">
-      <div class="track-header">
-        <h3>5. Zero-Knowledge &amp; Coding Theory (FRI Proximity Gaps)</h3>
-        <span class="track-count">2 papers</span>
-      </div>
-      <div class="card-grid">
+    <!-- Track 5 -->
+    <div class="track-group" data-track="zk">
+      <h3 class="track-heading">5. Zero-Knowledge &amp; Coding Theory (FRI Proximity Gaps) <span>2 papers</span></h3>
+      <ul class="pub-list">
 
-        <article class="card" data-track="zk">
-          <div>
-            <div class="card-meta">
-              <span class="pill pill-purple">IACR ePrint 2026/858</span>
-              <span class="pill pill-green">Lean 4 (0 sorry)</span>
-            </div>
-            <h4><a href="rs-proximity-gaps/paper1/paper.pdf" target="_blank" rel="noopener">FRI Soundness Above the Johnson Bound via Threshold Halving</a></h4>
-            <p>Unconditional above-Johnson FRI bound via RVW13 threshold halving (~2&times; query overhead vs. conjectured zero-loss baseline), accompanied by partial Lean 4 formalization (0 sorry, 0 custom axioms).</p>
+        <li class="pub-item" data-track="zk">
+          <div class="pub-title"><a href="rs-proximity-gaps/paper1/paper.pdf" target="_blank" rel="noopener">FRI Soundness Above the Johnson Bound via Threshold Halving</a></div>
+          <div class="pub-meta">
+            <span>Raullen Chai, Xinxin Fan</span>
+            <span class="venue-tag eprint">IACR ePrint 2026/858</span>
+            <span class="venue-tag">Lean 4 (0 sorry)</span>
           </div>
-          <div class="card-links">
-            <a class="chip primary" href="rs-proximity-gaps/paper1/paper.pdf" target="_blank" rel="noopener">PDF</a>
-            <a class="chip" href="https://eprint.iacr.org/2026/858" target="_blank" rel="noopener">ePrint</a>
-            <a class="chip" href="https://github.com/raullenchai/open-research/tree/main/rs-proximity-gaps/paper1" target="_blank" rel="noopener">GitHub &amp; Lean 4</a>
+          <p class="pub-abstract">Unconditional above-Johnson FRI bound via RVW13 threshold halving (~2&times; query overhead vs. conjectured zero-loss baseline), accompanied by partial Lean 4 formalization (0 sorry, 0 project axioms).</p>
+          <div class="pub-links">
+            <a href="rs-proximity-gaps/paper1/paper.pdf" target="_blank" rel="noopener">PDF</a>
+            <a href="https://eprint.iacr.org/2026/858" target="_blank" rel="noopener">ePrint</a>
+            <a href="https://github.com/raullenchai/open-research/tree/main/rs-proximity-gaps/paper1" target="_blank" rel="noopener">Code &amp; Lean 4</a>
           </div>
-        </article>
+        </li>
 
-        <article class="card" data-track="zk">
-          <div>
-            <div class="card-meta">
-              <span class="pill pill-purple">IACR ePrint 2026/861</span>
-              <span class="pill pill-blue">Rate 1/4 &middot; Ethereum RS</span>
-            </div>
-            <h4><a href="rs-proximity-gaps/paper2/paper.pdf" target="_blank" rel="noopener">Action-Orbit FRI Soundness above Johnson: Universal K-Bounds at Ethereum-Deployed Reed–Solomon Parameters</a></h4>
-            <p>Unconditional rate-1/4 sparse-pencil bounds (K &le; 10, K4 &le; 12, K3 &le; 9) universal in n0, paired with transparent separation of conditional Layer 2–3 conjectures and offline audit scripts.</p>
+        <li class="pub-item" data-track="zk">
+          <div class="pub-title"><a href="rs-proximity-gaps/paper2/paper.pdf" target="_blank" rel="noopener">Action-Orbit FRI Soundness above Johnson: Universal K-Bounds at Ethereum-Deployed Reed–Solomon Parameters</a></div>
+          <div class="pub-meta">
+            <span>Raullen Chai, Xinxin Fan</span>
+            <span class="venue-tag eprint">IACR ePrint 2026/861</span>
           </div>
-          <div class="card-links">
-            <a class="chip primary" href="rs-proximity-gaps/paper2/paper.pdf" target="_blank" rel="noopener">PDF</a>
-            <a class="chip" href="https://eprint.iacr.org/2026/861" target="_blank" rel="noopener">ePrint</a>
-            <a class="chip" href="https://github.com/raullenchai/open-research/tree/main/rs-proximity-gaps/paper2" target="_blank" rel="noopener">GitHub</a>
+          <p class="pub-abstract">Unconditional rate-1/4 sparse-pencil bounds (K &le; 10, K4 &le; 12, K3 &le; 9) universal in n0, paired with transparent separation of conditional Layer 2–3 conjectures and offline audit scripts.</p>
+          <div class="pub-links">
+            <a href="rs-proximity-gaps/paper2/paper.pdf" target="_blank" rel="noopener">PDF</a>
+            <a href="https://eprint.iacr.org/2026/861" target="_blank" rel="noopener">ePrint</a>
+            <a href="https://github.com/raullenchai/open-research/tree/main/rs-proximity-gaps/paper2" target="_blank" rel="noopener">Code &amp; Audits</a>
           </div>
-        </article>
+        </li>
 
-      </div>
+      </ul>
     </div>
   </section>
 
-  <!-- Research Ethos -->
-  <section class="principles" id="ethos" aria-label="Research Principles">
-    <div class="principle-card">
-      <h4>Open &amp; Collaborative</h4>
-      <p>Personal research driven in the open with collaborators across MachineFi Labs and the global cryptographic community. Issues, tighter bounds, and independent audits are always welcome.</p>
-    </div>
-    <div class="principle-card">
-      <h4>AI-Assisted Discovery</h4>
-      <p>Combining human mathematical insight with AI-assisted proof exploration, symbolic search, and GPU kernel synthesis to explore larger frontiers faster.</p>
-    </div>
-    <div class="principle-card">
-      <h4>Verifiable First</h4>
-      <p>Claims without verification are noise. Every work ships with offline verifiers, machine-checked witnesses, or reproducible telemetry so anyone can verify the math directly.</p>
+  <section class="ethos" id="ethos">
+    <h2 class="section-title">Research Principles</h2>
+    <div class="ethos-grid">
+      <div class="ethos-item">
+        <h4>Open &amp; Collaborative</h4>
+        <p>Personal and collaborative research conducted in the open with colleagues at MachineFi Labs and contributors worldwide. Tighter bounds, counterexamples, and pull requests are always welcome.</p>
+      </div>
+      <div class="ethos-item">
+        <h4>AI-Assisted Exploration</h4>
+        <p>Combining human mathematical judgment with AI-assisted proof exploration, symbolic experimentation, and GPU kernel engineering to push research boundaries faster.</p>
+      </div>
+      <div class="ethos-item">
+        <h4>Verifiable First</h4>
+        <p>Every work ships with reproducible code, machine-checked witnesses, or standalone offline verification scripts so readers can verify every claim directly from first principles.</p>
+      </div>
     </div>
   </section>
 
   <footer>
-    <div>
-      <strong>Raullen Chai</strong> &amp; Collaborators (MachineFi Labs) &middot; Apache-2.0 License
-    </div>
+    <div>Raullen Chai &amp; Collaborators &middot; MachineFi Labs &middot; Apache License 2.0</div>
     <div>
       <a href="https://github.com/raullenchai/open-research" target="_blank" rel="noopener">github.com/raullenchai/open-research</a>
       &middot;
       <a href="https://github.com/raullenchai/open-research/blob/main/CITATION.cff" target="_blank" rel="noopener">CITATION.cff</a>
     </div>
   </footer>
-</main>
+
+</div>
 
 <script>
   (function () {
-    const root = document.documentElement;
-    const toggleBtn = document.getElementById("themeToggle");
-    const saved = localStorage.getItem("open_research_theme");
-    if (saved === "light" || saved === "dark") {
-      root.setAttribute("data-theme", saved);
-    }
-    function syncLabel() {
-      toggleBtn.textContent = root.getAttribute("data-theme") === "dark" ? "Light Mode" : "Dark Mode";
-    }
-    syncLabel();
-    toggleBtn.addEventListener("click", function () {
-      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      root.setAttribute("data-theme", next);
-      localStorage.setItem("open_research_theme", next);
-      syncLabel();
-    });
-
-    const filterBtns = Array.from(document.querySelectorAll(".filter-btn"));
-    const sections = Array.from(document.querySelectorAll(".track-section"));
-    const cards = Array.from(document.querySelectorAll(".card"));
+    const tabs = Array.from(document.querySelectorAll(".tab"));
+    const groups = Array.from(document.querySelectorAll(".track-group"));
     const searchInput = document.getElementById("searchInput");
     const emptyState = document.getElementById("emptyState");
     let activeTrack = "all";
@@ -968,30 +768,30 @@
       const q = (searchInput.value || "").trim().toLowerCase();
       let visibleTotal = 0;
 
-      sections.forEach(function (sec) {
-        const track = sec.getAttribute("data-track");
+      groups.forEach(function (group) {
+        const track = group.getAttribute("data-track");
         const trackMatch = activeTrack === "all" || track === activeTrack;
-        let visibleInSec = 0;
-        const secCards = Array.from(sec.querySelectorAll(".card"));
-        secCards.forEach(function (card) {
-          const textMatch = !q || card.textContent.toLowerCase().includes(q);
+        let visibleInGroup = 0;
+        const items = Array.from(group.querySelectorAll(".pub-item"));
+        items.forEach(function (item) {
+          const textMatch = !q || item.textContent.toLowerCase().includes(q);
           const show = trackMatch && textMatch;
-          card.classList.toggle("hidden", !show);
+          item.classList.toggle("hidden", !show);
           if (show) {
-            visibleInSec++;
+            visibleInGroup++;
             visibleTotal++;
           }
         });
-        sec.classList.toggle("hidden", visibleInSec === 0);
+        group.classList.toggle("hidden", visibleInGroup === 0);
       });
 
       emptyState.style.display = visibleTotal === 0 ? "block" : "none";
     }
 
-    filterBtns.forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        activeTrack = btn.getAttribute("data-filter");
-        filterBtns.forEach(function (b) { b.classList.toggle("active", b === btn); });
+    tabs.forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        activeTrack = tab.getAttribute("data-filter");
+        tabs.forEach(function (t) { t.classList.toggle("active", t === tab); });
         applyFilter();
       });
     });
