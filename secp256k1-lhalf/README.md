@@ -90,11 +90,11 @@ Outer loops 1–5 run as streaming accumulators, so **their iteration counts mul
 
 ---
 
-## Bottom Line: What Would Actually Threaten `secp256k1`?
+## Bottom Line: Why Bitcoin Remains 100% Safe
 
-Zhang's $L[1/2, \sqrt{12}]$ proof—and our $L[1/2, \sqrt{6}]$ strengthening across CM curves—are genuine milestones in **pure complexity theory**, settling a 40-year open question about whether prime-field ECDLP is strictly exponential as $b \to \infty$.
+Asymptotically, Zhang's $L[1/2, \sqrt{12}]$ theorem—and our $L[1/2, \sqrt{6}]$ strengthening across CM curves—look mathematically beautiful, precisely because asymptotic notation sweeps the extra factor $D_*$ into a "negligible" $o(1)$ term as key sizes approach infinity.
 
-For **real-world cryptography and Bitcoin**, however, this wave-summation + lattice-coset architecture is a **complete dead end**. Any practical classical attack on 256-bit elliptic curves would have to **throw away all six nested wave-summation loops** and invent a true single-point **factor-base relation sieve** (analogous to NFS, where individual curve points factor cheaply into a small basis and sparse linear algebra finishes the job on GPUs). No such sieve exists for prime-field elliptic curves today.
+At Bitcoin's 256-bit scale, however, **that hidden $D_*$ factor is the true dominant term** (`~2^{1,383}` vs. `2^{107.1}`), is exceedingly hard to shrink any further, and is **mathematically locked in place** by our Interpolation–Voronoi Seesaw Barrier (`> 2^{570.7}` bare; `> 2^{234.7}` even with an idealized $2^r$-time lattice oracle). **Therefore, Bitcoin remains 100% safe against this entire wave-summation paradigm.** Any practical classical threat to `secp256k1` would have to discard all six nested wave-summation loops and invent a true single-point **factor-base relation sieve** (analogous to NFS, where individual curve points factor cheaply into a small basis and sparse linear algebra finishes the job on GPUs)—a completely different problem that remains wide open.
 
 ---
 
