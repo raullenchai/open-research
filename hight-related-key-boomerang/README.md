@@ -2,7 +2,7 @@
 
 **Authors:** Raullen Chai and Xinxin Fan (MachineFi Labs) · [← Open Research Index](../README.md)
 
-[Paper (PDF)](paper/main.pdf) · [Offline verifier](run_quick_verify.py)
+[IACR ePrint 2026/3341](https://eprint.iacr.org/2026/3341) · [Paper (PDF)](paper/main.pdf) · [Offline verifier](run_quick_verify.py)
 
 Disjoint three-byte periodic relays support related-key boomerang attacks on all 32 rounds of HIGHT, including whitening, over explicitly defined weak-key classes. This package contains the paper, reference implementation, verification suites, native recovery solvers, and archived experimental results.
 

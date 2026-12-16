@@ -15,8 +15,8 @@ Interested in any of these research directions or papers? Feel free to DM me on 
 ## At a Glance (2026)
 
 - **13** research papers, short notes, and artifact packages across **12** self-contained directories
-- **4** published preprints on IACR ePrint / arXiv: [2026/3111](https://eprint.iacr.org/2026/3111) · [2026/2993](https://eprint.iacr.org/2026/2993) ([arXiv:2611.29958](https://arxiv.org/abs/2611.29958)) · [2026/861](https://eprint.iacr.org/2026/861) · [2026/858](https://eprint.iacr.org/2026/858)
-- **4** additional manuscripts submitted or forthcoming on IACR ePrint
+- **5** published preprints on IACR ePrint / arXiv: [2026/3341](https://eprint.iacr.org/2026/3341) · [2026/3111](https://eprint.iacr.org/2026/3111) · [2026/2993](https://eprint.iacr.org/2026/2993) ([arXiv:2611.29958](https://arxiv.org/abs/2611.29958)) · [2026/861](https://eprint.iacr.org/2026/861) · [2026/858](https://eprint.iacr.org/2026/858)
+- **3** additional preprints / manuscripts under submission
 - **3** live public cryptanalytic leaderboard **#1** records (`CurveSmash BN254 GT-DLP`, `CurveSmash BN254 Pairing Inversion`, `ecdlp.live MNT4-126`) and **#2** worldwide on `ecdlp.live MNT6-124`
 
 ---
@@ -50,8 +50,8 @@ Interested in any of these research directions or papers? Feel free to DM me on 
 
 | Project | Venue / Status | Links | Key Result |
 | :--- | :--- | :--- | :--- |
-| **[Related-Key Boomerang Attacks on Full HIGHT](hight-related-key-boomerang/)** | IACR ePrint (submitted) | [PDF](hight-related-key-boomerang/paper/main.pdf) · [Verifier](hight-related-key-boomerang/run_quick_verify.py) | Full 32-round related-key boomerang attacks on HIGHT plus live 25-round dual-GPU key recovery (3/3 exact 128-bit keys). |
-| **[Algebraic SHA-256 Circuit Minimization: Carry-Save Fusion and Certified Local Bounds](crypto-circuit-minimization/)** | IACR ePrint (forthcoming) | [PDF](crypto-circuit-minimization/paper/main.pdf) · [Verifier](crypto-circuit-minimization/verify_all_records.py) | Certified SHA-256 Boolean circuits (21,776 / 22,246 AND gates) with SAT/DRAT and ROBDD equivalence proofs plus EMP protocol benchmarks. |
+| **[Related-Key Boomerang Attacks on Full HIGHT](hight-related-key-boomerang/)** | [IACR ePrint 2026/3341](https://eprint.iacr.org/2026/3341) | [PDF](hight-related-key-boomerang/paper/main.pdf) · [Verifier](hight-related-key-boomerang/run_quick_verify.py) | Full 32-round related-key boomerang attacks on HIGHT plus live 25-round dual-GPU key recovery (3/3 exact 128-bit keys). |
+| **[Algebraic SHA-256 Circuit Minimization: Carry-Save Fusion and Certified Local Bounds](crypto-circuit-minimization/)** | Preprint (2026) | [PDF](crypto-circuit-minimization/paper/main.pdf) · [Verifier](crypto-circuit-minimization/verify_all_records.py) | Certified SHA-256 Boolean circuits (21,776 / 22,246 AND gates) with SAT/DRAT and ROBDD equivalence proofs plus EMP protocol benchmarks. |
 
 ---
 
