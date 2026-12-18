@@ -14,9 +14,9 @@ Interested in any of these research directions or papers? Feel free to DM me on 
 
 ## At a Glance (2026)
 
-- **13** research papers, short notes, and artifact packages across **12** self-contained directories
+- **14** research papers, short notes, and artifact packages across **13** self-contained directories
 - **5** published preprints on IACR ePrint / arXiv: [2026/3341](https://eprint.iacr.org/2026/3341) · [2026/3111](https://eprint.iacr.org/2026/3111) · [2026/2993](https://eprint.iacr.org/2026/2993) ([arXiv:2611.29958](https://arxiv.org/abs/2611.29958)) · [2026/861](https://eprint.iacr.org/2026/861) · [2026/858](https://eprint.iacr.org/2026/858)
-- **2** additional draft papers with reproducible verification suites
+- **3** additional draft papers with reproducible verification suites
 - **3** live public cryptanalytic leaderboard **#1** records (`CurveSmash BN254 GT-DLP`, `CurveSmash BN254 Pairing Inversion`, `ecdlp.live MNT4-126`) and **#2** worldwide on `ecdlp.live MNT6-124`
 
 ---
@@ -27,6 +27,7 @@ Interested in any of these research directions or papers? Feel free to DM me on 
 
 | Project | Venue / Status | Links | Key Result |
 | :--- | :--- | :--- | :--- |
+| **[Galactic Algorithms Are Formalized Rube Goldberg Machines](galactic-algorithms/)** | Draft Paper | [PDF](galactic-algorithms/paper/main.pdf) · [Discriminant CLI](galactic-algorithms/scripts/galactic_discriminant.py) · [19-Benchmark Chart](galactic-algorithms/figures/fig_pipeline2_18_benchmark_dual_audit.png) | Dissects 2026's AI-assisted Lean 4 galactic wave (`secp256k1` floor `>= 2^{377.90}`, GLV `>= 2^{227.97}`), mass-produces $L[1/2]$ algorithms across 8 classic problems (incl. genus-2/3 curves), and introduces the zero-dependency `<1 s` **Galactic Discriminant** (`16/16` Red, `3/3` Green). |
 | **[Elliptic Curve Discrete Logarithms in $L[1/2, \sqrt{6}]$ Time — and Why Bitcoin Is Still 100% Safe](secp256k1-lhalf/)** | Open Research Short Note | [PDF](secp256k1-lhalf/paper/secp256k1_lhalf_short_note.pdf) · [Chart](secp256k1-lhalf/charts/secp256k1_lhalf_sqrt6_roadmap.png) · [Verifier](secp256k1-lhalf/run_quick_verify.py) | Pushes deterministic classical subexponential ECDLP from $c=\sqrt{12}$ to **$c=\sqrt{6}$** (`2^{107.1}` bare 256-bit term) and cuts `-6,481.6` bits off concrete cost (`~2^{7,971} → ~2^{1,490}`), while proving a hard **Seesaw Barrier** (`> 2^{570.7}` bare; `> 2^{234.7}` even with an idealized oracle) showing why Bitcoin remains 100% safe. |
 | **[BN254 on CurveSmash: Machine-Checked #1 STNFS Submissions](bn254-curvesmash/)** | [CurveSmash](https://www.yukon.org/curvesmash?track=bn254-gt-dlp#curve-results) (**#1** on both tracks) | [Verifier](bn254-curvesmash/run_quick_verify.py) · [GT-DLP #1](bn254-curvesmash/bn254-gt-dlp/bn254-c6-tgcsr-v138-gt/) · [Pairing-Inv #1](bn254-curvesmash/bn254-pairing-inversion/bn254-c6-tgcsr-v127-pi/) | Machine-checked scalar ARMv8.7-A `+ls64` $C_6$ STNFS packages achieving **#1** on both `bn254-gt-dlp` (**`74.74` bits**, [PR #6461](https://github.com/Layr-Labs/curvesma.sh/pull/6461)) and `bn254-pairing-inversion` (**`74.75` bits**, [PR #6452](https://github.com/Layr-Labs/curvesma.sh/pull/6452)) via multiplication-free `TG-CSR` SpMV. |
 | **[MNT6-124 Precomputed Virtual Log Table (24.62M Ideals, 744-bit $\mathbb{F}_{p^6}^\times$)](mnt6-124/)** | [ecdlp.live](https://ecdlp.live/curve/mnt6-124) (**#2** Worldwide) | [Verifier](mnt6-124/run_quick_verify.py) · [Table Release](https://github.com/raullenchai/open-research/releases/tag/mnt6-124-vlogs-v1) · [Receipt](mnt6-124/records/submission_r34829812.json) | Public **24,623,467-ideal** $C_6$-folded SexTNFS log table built with decentralized RTX 4090s (`29.85M` relations, `4.60M × 4.60M` CUDA Block Wiedemann, `1000/1000` verified relations); enables ~6 min per-key descent. |

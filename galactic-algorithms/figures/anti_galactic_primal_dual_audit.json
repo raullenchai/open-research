@@ -1,0 +1,52 @@
+{
+  "shannon_256": {
+    "problem": "Unstructured 256-Bit Information (f: {0,1}^256 -> {0,1})",
+    "tier": "Tier 1 (Information-Theoretic Wall)",
+    "baseline_log2": 256.0,
+    "global_adversary_floor_log2": 256.0,
+    "zlift_paradigm_floor_log2": 512.0,
+    "verdict": "IMPOSSIBLE_GLOBALLY",
+    "reason": "Fold-Rank = 2^(256//2) (full multilinear support 2^256); Shannon adversary proves >= 2^256-1 ops globally."
+  },
+  "subset_sum_256": {
+    "problem": "NP-Hard Density-1 Modular Subset-Sum (n=256)",
+    "tier": "Tier 2 (Combinatorial / Non-Collapsible Rank Wall)",
+    "baseline_log2": 128.0,
+    "zlift_paradigm_floor_log2": 256.0,
+    "verdict": "IMPOSSIBLE_IN_ZLIFT_PARADIGM",
+    "reason": "Intra-block Z-rank = b forces either s_dim=256 Fourier axes (>=3^256) or degree-2^256 interpolation (>=2^256.0 >> 2^128.0)."
+  },
+  "zlift_dlp_floor_256": {
+    "n_bits": 256,
+    "floor_log2": 233.26,
+    "baseline_exp_log2": 144.0,
+    "parts": {
+      "opt_a": 10,
+      "crt_floor_bits": 117.48,
+      "fourier_l1_modes_floor_bits": 115.79
+    }
+  },
+  "zlift_dlp_actual_stripped_256": 400.82,
+  "zlift_dlp_actual_raw_256": 460.58,
+  "zlift_dlp_min_crossover": 877,
+  "kummer_ecdlp_floor_256": {
+    "n_bits": 256,
+    "floor_log2": 377.9,
+    "baseline_exp_log2": 144.0,
+    "parts": {
+      "opt_a": 13,
+      "n0_crt_floor_bits": 194.42,
+      "fourier_l1_modes_floor_bits": 92.46,
+      "kummer_branch_floor_bits": 91.02
+    }
+  },
+  "kummer_ecdlp_actual_iter14_256": 540.83,
+  "kummer_ecdlp_actual_raw_256": 6500.0,
+  "kummer_ecdlp_min_crossover": 2054,
+  "native_fp_index_calculus_256": 82.35,
+  "alphaevolve_4x4": {
+    "gal": 48,
+    "strassen": 49,
+    "naive": 64
+  }
+}
