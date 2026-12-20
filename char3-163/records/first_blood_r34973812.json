@@ -1,0 +1,48 @@
+{
+  "curveId": "char3-163",
+  "round": 34973812,
+  "utcDate": "2026-12-20",
+  "publicKey": {
+    "derivationVersion": "rfc9380-v1",
+    "counter": 0,
+    "compressedHex": "02032100243efdb17b794534987f896d1ab4928553735ee21f5d6759c01d9cc02702",
+    "uncompressedHex": "04032100243efdb17b794534987f896d1ab4928553735ee21f5d6759c01d9cc0270201624be48adf30a2e8c8a28734b42fe85cf51cb71be8d4537ae6b75faa62ed5d4f",
+    "xHex": "032100243efdb17b794534987f896d1ab4928553735ee21f5d6759c01d9cc02702",
+    "yHex": "01624be48adf30a2e8c8a28734b42fe85cf51cb71be8d4537ae6b75faa62ed5d4f"
+  },
+  "submission": {
+    "handle": "Raullen",
+    "message": "ecdlp.live|v1|char3-163|34973812|Raullen",
+    "sigScheme": "ECDSA-SHA256",
+    "sigBytes": 66,
+    "signatureHex": "006d4bc3744079acca622524d41aedb6b9d8a5d53c5de85c9423f1070d14e32464015da6a585f81fce4026f76b98562d8556a14408a4529c8d3e92565134efebe485",
+    "computeMs": 545360
+  },
+  "serverResponse": {
+    "ok": true,
+    "status": "pending_validation",
+    "receipt": {
+      "id": 4,
+      "kind": "curve",
+      "curveId": "char3-163",
+      "round": 34973812,
+      "utcDate": "2026-12-20",
+      "handle": "Raullen",
+      "receivedAtMs": 1797738606809,
+      "verifiedAtMs": 1797738606827,
+      "solveMs": 13806809,
+      "computeMs": 545360,
+      "verifiedBy": "bigint-char3",
+      "signatureSha256": "927b91e073d2f27a50af5523f89b9cb8f3a58b2617f30323a871a5246aa1e6df",
+      "receiptToken": "8ae15e473568b120fc9c4e9739138933",
+      "quarantineLog": {
+        "bucketKey": "curve:2026-12-20:char3-163",
+        "leafIndex": 2,
+        "commitmentHex": "de20b78d3e544311d904d7e158ec603745e30ae21540b4fdc1edd45e9a3d550f",
+        "openingRandomizerHex": "beb292044691ab08d09c4a5b716c36d708ec8cff990a6aabc4844f96ba280901",
+        "leafHex": "020000000000000004000001a2919230d90000000000d2acd9de20b78d3e544311d904d7e158ec603745e30ae21540b4fdc1edd45e9a3d550f00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    "message": "Signature passed server verification. Your elapsed time and timestamp are locked while undergoing independent offline verification."
+  }
+}
