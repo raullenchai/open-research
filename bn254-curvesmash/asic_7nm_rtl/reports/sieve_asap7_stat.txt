@@ -1,0 +1,75 @@
+
+9. Printing statistics.
+
+=== bn254_gfirst_sieve_tile ===
+
+        +----------Local Count, excluding submodules.
+        |        +-Local Area, excluding submodules.
+        |        | 
+    63068        - wires
+    69038        - wire bits
+      394        - public wires
+     6364        - public wire bits
+       17        - ports
+      136        - port bits
+    68771 6.84E+03 cells
+     1893    165.6   A2O1A1Ixp33_ASAP7_75t_R
+      223   29.262   A2O1A1O1Ixp25_ASAP7_75t_R
+      189   16.534   AND2x2_ASAP7_75t_R
+       50    4.374   AND3x1_ASAP7_75t_R
+       44    5.132   AND4x2_ASAP7_75t_R
+      856   74.883   AO21x1_ASAP7_75t_R
+        1     0.16   AO221x2_ASAP7_75t_R
+       93   12.203   AO22x1_ASAP7_75t_R
+        1    0.233   AO31x2_ASAP7_75t_R
+       49    5.715   AO32x1_ASAP7_75t_R
+     2336  204.353   AOI211xp5_ASAP7_75t_R
+     4694  342.193   AOI21xp33_ASAP7_75t_R
+      574   58.582   AOI221xp5_ASAP7_75t_R
+     2335  204.266   AOI22xp33_ASAP7_75t_R
+       54    5.511   AOI311xp33_ASAP7_75t_R
+     1853    162.1   AOI31xp33_ASAP7_75t_R
+      135   13.778   AOI32xp33_ASAP7_75t_R
+      213   15.528   BUFx2_ASAP7_75t_R
+      307  116.378   DFFASRHQNx1_ASAP7_75t_R
+     5856 2.13E+03   DFFHQx4_ASAP7_75t_R
+     1655    96.52   HB1xp67_ASAP7_75t_R
+     8115  591.584   HB2xp67_ASAP7_75t_R
+       15    0.656   INVx1_ASAP7_75t_R
+     2567  112.281   INVxp33_ASAP7_75t_R
+      273   11.941   INVxp67_ASAP7_75t_R
+       30    3.062   MAJIxp5_ASAP7_75t_R
+     9919  578.476   NAND2xp33_ASAP7_75t_R
+       46    2.683   NAND2xp5_ASAP7_75t_R
+        1    0.087   NAND2xp67_ASAP7_75t_R
+      820   59.778   NAND3xp33_ASAP7_75t_R
+      266    23.27   NAND4xp25_ASAP7_75t_R
+      230   23.474   NAND5xp2_ASAP7_75t_R
+     6259  365.025   NOR2xp33_ASAP7_75t_R
+      145   12.685   NOR2xp67_ASAP7_75t_R
+      440   32.076   NOR3xp33_ASAP7_75t_R
+      151   13.209   NOR4xp25_ASAP7_75t_R
+       71    7.246   NOR5xp2_ASAP7_75t_R
+     2148  187.907   O2A1O1Ixp33_ASAP7_75t_R
+      534   62.286   OA211x2_ASAP7_75t_R
+      125   12.757   OA21x2_ASAP7_75t_R
+        3    0.437   OA22x2_ASAP7_75t_R
+     1466  128.246   OAI211xp5_ASAP7_75t_R
+     6641  484.129   OAI21xp33_ASAP7_75t_R
+      445   45.417   OAI221xp5_ASAP7_75t_R
+     1698  148.541   OAI22xp33_ASAP7_75t_R
+      133   13.574   OAI311xp33_ASAP7_75t_R
+     2546  222.724   OAI31xp33_ASAP7_75t_R
+      170    17.35   OAI32xp33_ASAP7_75t_R
+        5    0.583   OR2x4_ASAP7_75t_R
+       18    1.575   OR3x1_ASAP7_75t_R
+        2    0.233   OR4x2_ASAP7_75t_R
+       20    3.208   XNOR2x2_ASAP7_75t_R
+       54    8.661   XOR2x2_ASAP7_75t_R
+        4        -   sram_4096x8
+
+   Area for cell type \sram_4096x8 is unknown!
+
+   Chip area for module '\bn254_gfirst_sieve_tile': 6842.977200
+     of which used for sequential elements: 2250.889560 (32.89%)
+

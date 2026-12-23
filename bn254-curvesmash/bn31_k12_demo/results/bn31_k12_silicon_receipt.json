@@ -1,0 +1,29 @@
+{
+  "curve": "BN-31 (u0 = 78 = 0x4e)",
+  "p": "1349772373",
+  "r": "1349735869",
+  "p_bits": 31,
+  "fp12_bits": 372,
+  "p_mod_35": 33,
+  "frobenius_sign_sP": -1,
+  "tower": "K_{6,35}^+ (exact BN254 base field, p%35=33, s_P=-1, C_12=Gamma_4 x Gamma_3)",
+  "grumpkin_2cycle_verified": true,
+  "pairing_bilinearity_verified": true,
+  "schirokauer_lf_rank": 4,
+  "schirokauer_lg_rank": 0,
+  "rtx4090_12d_sieve_benchmark": {
+    "gpu": "NVIDIA GeForce RTX 4090 (24 GB)",
+    "shmem_slice_bytes": 42875,
+    "total_12d_candidates": 509783750,
+    "gpu_sec": 1.894,
+    "cpu_gmp_cofac_sec": 19.318,
+    "total_sec": 21.27,
+    "gpu_raw_gcand_per_s": 0.2691,
+    "e2e_gcand_per_s": 0.024,
+    "exact_c12_decomposed_rels": 156,
+    "unique_after_unit_rank5_dedup": 1,
+    "observed_unit_c12_multiplicity": 156,
+    "norm_verification": "20/20 bit-exact GMP == Python",
+    "degree48_Lf_norm_floor_bits": "133-165 bits at rad=2..3 (independent of u0; proves B>=23 required for full K_{6,35}^+ Phase-A)"
+  }
+}

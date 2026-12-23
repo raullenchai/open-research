@@ -1,0 +1,17 @@
+[Self-Test PASS] GMP exact_gf_norms_mpz bit-exact vs Python K_{6,35}^+ reference!
+[BN-43 12D Sieve] Built 3672 L_g Type-1 sieve ideals (q<=32768) and 972 L_f ideals (q<=8192)
+[BN-31 Cofac] small_primes=564 (<=4096), big_g_t1=7140, big_f_t1=3551 (<=524288)
+[BN-43 12D Sieve] Sweeping 11890 outer c1 slices x 42875 inner c0 cells = 0.510B 12D lattice points
+  Batch 1024/11890: surv=927486, exact_rels=10 (cum_rels=10, GPU=0.17s, CPU=2.02s)
+  Batch 2048/11890: surv=984088, exact_rels=14 (cum_rels=24, GPU=0.34s, CPU=4.20s)
+  Batch 3072/11890: surv=701556, exact_rels=20 (cum_rels=44, GPU=0.51s, CPU=5.74s)
+  Batch 4096/11890: surv=524554, exact_rels=18 (cum_rels=62, GPU=0.68s, CPU=6.87s)
+  Batch 5120/11890: surv=766298, exact_rels=10 (cum_rels=72, GPU=0.83s, CPU=8.53s)
+  Batch 6144/11890: surv=919230, exact_rels=10 (cum_rels=82, GPU=0.98s, CPU=10.57s)
+  Batch 7168/11890: surv=1013516, exact_rels=12 (cum_rels=94, GPU=1.15s, CPU=12.80s)
+  Batch 8192/11890: surv=846286, exact_rels=18 (cum_rels=112, GPU=1.32s, CPU=14.63s)
+  Batch 9216/11890: surv=511132, exact_rels=8 (cum_rels=120, GPU=1.49s, CPU=15.74s)
+  Batch 10240/11890: surv=810014, exact_rels=18 (cum_rels=138, GPU=1.65s, CPU=17.50s)
+  Batch 11264/11890: surv=573902, exact_rels=16 (cum_rels=154, GPU=1.80s, CPU=18.74s)
+  Batch 11890/11890: surv=276740, exact_rels=2 (cum_rels=156, GPU=1.89s, CPU=19.32s)
+{"bn43_12d_sieve":true,"total_cands":509783750,"survivors":8854802,"exact_rels":156,"gpu_sec":1.894,"cpu_sec":19.318,"total_sec":21.270,"gpu_gcand_per_s":0.2691,"e2e_gcand_per_s":0.0240}

@@ -1,0 +1,77 @@
+
+8. Printing statistics.
+
+=== bn254_tgcsr_spmv_core ===
+
+        +----------Local Count, excluding submodules.
+        |        +-Local Area, excluding submodules.
+        |        | 
+    86394        - wires
+    88768        - wire bits
+       33        - public wires
+     2407        - public wire bits
+       13        - ports
+     1099        - port bits
+    86619  7.1E+03 cells
+      875   76.545   A2O1A1Ixp33_ASAP7_75t_R
+      683   89.623   A2O1A1O1Ixp25_ASAP7_75t_R
+     1312  114.774   AND2x2_ASAP7_75t_R
+      521   45.577   AND3x1_ASAP7_75t_R
+       23    2.683   AND4x2_ASAP7_75t_R
+     1483  129.733   AO21x1_ASAP7_75t_R
+        3    0.481   AO221x2_ASAP7_75t_R
+       49     6.43   AO22x1_ASAP7_75t_R
+        2    0.467   AO31x2_ASAP7_75t_R
+       28    3.266   AO32x1_ASAP7_75t_R
+      481   42.078   AOI211xp5_ASAP7_75t_R
+     7715  562.424   AOI21xp33_ASAP7_75t_R
+      314   32.047   AOI221xp5_ASAP7_75t_R
+     2060  180.209   AOI22xp33_ASAP7_75t_R
+       37    3.776   AOI311xp33_ASAP7_75t_R
+      478   41.815   AOI31xp33_ASAP7_75t_R
+      233    23.78   AOI32xp33_ASAP7_75t_R
+      136    9.914   BUFx2_ASAP7_75t_R
+        1    0.087   BUFx3_ASAP7_75t_R
+        2    0.204   BUFx4_ASAP7_75t_R
+     2594  983.334   DFFASRHQNx1_ASAP7_75t_R
+      990   57.737   HB1xp67_ASAP7_75t_R
+     2341  170.659   HB2xp67_ASAP7_75t_R
+       44    3.849   HB3xp67_ASAP7_75t_R
+        2    0.204   HB4xp67_ASAP7_75t_R
+       13    0.569   INVx1_ASAP7_75t_R
+        1    0.058   INVx2_ASAP7_75t_R
+    12963  567.002   INVxp33_ASAP7_75t_R
+      191    8.354   INVxp67_ASAP7_75t_R
+     1575  160.744   MAJIxp5_ASAP7_75t_R
+       65    9.477   MAJx3_ASAP7_75t_R
+    12046  702.523   NAND2xp33_ASAP7_75t_R
+       19    1.108   NAND2xp5_ASAP7_75t_R
+     2628  191.581   NAND3xp33_ASAP7_75t_R
+      429   37.529   NAND4xp25_ASAP7_75t_R
+      142   14.493   NAND5xp2_ASAP7_75t_R
+    13920  811.814   NOR2xp33_ASAP7_75t_R
+       17    1.487   NOR2xp67_ASAP7_75t_R
+     1986  144.779   NOR3xp33_ASAP7_75t_R
+      138   12.072   NOR4xp25_ASAP7_75t_R
+       43    4.389   NOR5xp2_ASAP7_75t_R
+      605   52.925   O2A1O1Ixp33_ASAP7_75t_R
+       76    8.865   OA211x2_ASAP7_75t_R
+      706   72.054   OA21x2_ASAP7_75t_R
+       35    5.103   OA22x2_ASAP7_75t_R
+      467   40.853   OAI211xp5_ASAP7_75t_R
+     7995  582.836   OAI21xp33_ASAP7_75t_R
+        4    0.292   OAI21xp5_ASAP7_75t_R
+      350   35.721   OAI221xp5_ASAP7_75t_R
+     1135    99.29   OAI22xp33_ASAP7_75t_R
+      115   11.737   OAI311xp33_ASAP7_75t_R
+      393    34.38   OAI31xp33_ASAP7_75t_R
+      971     99.1   OAI32xp33_ASAP7_75t_R
+      109   12.714   OR2x4_ASAP7_75t_R
+      280   24.494   OR3x1_ASAP7_75t_R
+        7    0.816   OR4x2_ASAP7_75t_R
+     1429  229.183   XNOR2x2_ASAP7_75t_R
+     3359  538.716   XOR2x2_ASAP7_75t_R
+
+   Chip area for module '\bn254_tgcsr_spmv_core': 7098.754140
+     of which used for sequential elements: 983.333520 (13.85%)
+

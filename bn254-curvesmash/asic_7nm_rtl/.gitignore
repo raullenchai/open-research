@@ -1,0 +1,11 @@
+# Ignore Verilator temporary C++ build directories & binaries
+obj_*/
+sim_spmv
+__pycache__/
+*.pyc
+
+# Ignore bulky downloaded third-party ASAP7 Liberty (.lib) & raw multi-tens-of-MB gate dumps
+synth/pdk/*.lib
+reports/*_7nm_netlist.v
+reports/*_7nm_placed.def
+reports/*.log
